@@ -58,3 +58,4 @@ Status is blank until work starts, 🔄 once development starts, and ✅ once th
 | KIMP-022 | Maintain compatibility with CommonMark and supported Markdown extensions | Markdown Processing | |
 | KIMP-023 | Preserve unsupported Markdown content whenever possible to prevent unintended data loss | Markdown Processing | |
 | KIMP-024 | Provide a seamless editing experience without requiring a separate Markdown preview pane | Document Editing | |
+| KIMP-025 | Browse an opened folder in an explorer side panel (collapsible tree, file filter, current file highlighted) and open files from it | Document Management | |
