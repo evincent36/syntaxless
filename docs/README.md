@@ -12,7 +12,7 @@
 
 ## Where new material goes
 
-- **A new feature:** copy an existing file in `02-requirements/` to `KIMP-nnn-short-name.md`, using the ID from the project scope.
+- **A new feature:** add a row to the project scope, then copy an existing file in `02-requirements/` to `KIMP-nnn-short-name.md` with a new two-letter code for its requirement IDs. Start it as Draft with open questions for anything undecided.
 - **A design decision:** a new ADR in `03-design/decisions/` (copy the [template](03-design/decisions/template.md)).
 - **Anything else:** add a folder in the matching phase (`03-design/ux/`, `04-development/guides/`, `06-deployment/`) when there's something to put in it.
 

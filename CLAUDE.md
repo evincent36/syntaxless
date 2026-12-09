@@ -9,7 +9,7 @@ It's a client-side web app built with React, TypeScript, Vite and Milkdown. Ther
 Context is cleared before each feature, so start here:
 
 1. Find the feature in `docs/01-product/project-scope.md`: its row, the delivery order, the layout and the primary-use section.
-2. Read its requirements in `docs/02-requirements/KIMP-nnn-short-name.md`. If the file is missing or still `TODO:`, draft the requirements from the scope row and agree them with the user before writing code.
+2. Read its requirements in `docs/02-requirements/KIMP-nnn-short-name.md` (linked from the scope table), and the requirements of anything in its "Depends on" line that isn't ✅ yet. If the file says **Status: Draft**, go through its open questions with the user first, write the answers into the requirements, and replace the Draft line with `**Status:** Agreed`.
 3. Read `docs/03-design/architecture/tech-stack.md`. `.claude/rules/frontend.md` loads automatically when you touch `src/` or `tests/`; read it first if those folders don't exist yet.
 4. If `package.json` doesn't exist, the app hasn't been created yet: set up the Vite app at the repo root with the stack, scripts and layout those two files describe, as part of the first feature.
 5. Set the feature's status to 🔄 in the scope. When it meets the definition of done, set it to ✅ and commit.

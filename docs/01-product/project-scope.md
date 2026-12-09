@@ -43,37 +43,37 @@ Status is blank until work starts, 🔄 once development starts, and ✅ once th
 
 | ID | Feature | Module | Status |
 |---|---|---|---|
-| KIMP-001 | Create new Markdown documents | Document Management | |
-| KIMP-002 | Open and load existing Markdown files | Document Management | |
-| KIMP-003 | Save and update Markdown documents | Document Management | |
-| KIMP-004 | Export documents as Markdown files | Document Management | |
-| KIMP-005 | Edit formatted content directly within a WYSIWYG interface | Document Editing | |
-| KIMP-006 | Provide a comprehensive application menu system | Document Editing | |
-| KIMP-007 | Provide a rich formatting toolbar | Document Editing | |
-| KIMP-008 | Support headings and paragraph formatting | Document Editing | |
-| KIMP-009 | Support bold, italic, strikethrough, and inline code formatting | Document Editing | |
-| KIMP-010 | Support ordered, unordered, and task lists | Document Editing | |
-| KIMP-011 | Create and edit Markdown tables | Document Editing | |
-| KIMP-012 | Insert and edit hyperlinks | Document Editing | |
-| KIMP-013 | Insert and manage images | Document Editing | |
-| KIMP-014 | Create and format fenced code blocks | Document Editing | |
-| KIMP-015 | Support blockquotes and horizontal rules | Document Editing | |
-| KIMP-016 | Provide undo and redo functionality | Document Editing | |
-| KIMP-017 | Support standard keyboard shortcuts | Document Editing | |
-| KIMP-018 | Automatically generate Markdown syntax from visual document content | Markdown Processing | |
-| KIMP-019 | Parse existing Markdown into an editable document representation | Markdown Processing | |
-| KIMP-020 | Synchronize visual document changes with the underlying Markdown representation | Markdown Processing | |
-| KIMP-021 | Preserve document structure and supported formatting when opening and saving files | Markdown Processing | |
-| KIMP-022 | Maintain compatibility with CommonMark and supported Markdown extensions | Markdown Processing | |
-| KIMP-023 | Preserve unsupported Markdown content whenever possible to prevent unintended data loss | Markdown Processing | |
-| KIMP-024 | Provide a seamless editing experience without requiring a separate Markdown preview pane | Document Editing | |
-| KIMP-025 | Browse an opened folder in an explorer side panel (collapsible tree including dot-folders such as `.claude/`, file filter, current file highlighted, `.git` and `node_modules` hidden). The editor shows the file that has focus in the tree, one file at a time | Document Management | |
-| KIMP-026 | Detect files changed on disk by other tools (such as Claude Code), reload unedited files, and warn before overwriting external changes | Document Management | |
-| KIMP-027 | Preserve YAML frontmatter and Claude Code syntax such as `@path` imports | Markdown Processing | |
-| KIMP-028 | Save with minimal changes so Git diffs show only what was edited (line endings, final newline, list and table formatting) | Markdown Processing | |
-| KIMP-029 | Follow relative links between Markdown files to open the linked file | Document Editing | |
-| KIMP-030 | Show a document outline of the current file's headings, highlighting the current section and jumping to a heading when clicked | Document Editing | |
-| KIMP-031 | Autosave the current file after a pause in editing and before switching files | Document Management | |
+| [KIMP-001](../02-requirements/KIMP-001-create-document.md) | Create new Markdown documents | Document Management | |
+| [KIMP-002](../02-requirements/KIMP-002-open-file.md) | Open and load existing Markdown files | Document Management | |
+| [KIMP-003](../02-requirements/KIMP-003-save-file.md) | Save and update Markdown documents | Document Management | |
+| [KIMP-004](../02-requirements/KIMP-004-export-document.md) | Export documents as Markdown files | Document Management | |
+| [KIMP-005](../02-requirements/KIMP-005-wysiwyg-editing.md) | Edit formatted content directly within a WYSIWYG interface | Document Editing | |
+| [KIMP-006](../02-requirements/KIMP-006-application-menu.md) | Provide a comprehensive application menu system | Document Editing | |
+| [KIMP-007](../02-requirements/KIMP-007-formatting-toolbar.md) | Provide a rich formatting toolbar | Document Editing | |
+| [KIMP-008](../02-requirements/KIMP-008-headings-paragraphs.md) | Support headings and paragraph formatting | Document Editing | |
+| [KIMP-009](../02-requirements/KIMP-009-inline-formatting.md) | Support bold, italic, strikethrough, and inline code formatting | Document Editing | |
+| [KIMP-010](../02-requirements/KIMP-010-lists.md) | Support ordered, unordered, and task lists | Document Editing | |
+| [KIMP-011](../02-requirements/KIMP-011-tables.md) | Create and edit Markdown tables | Document Editing | |
+| [KIMP-012](../02-requirements/KIMP-012-hyperlinks.md) | Insert and edit hyperlinks | Document Editing | |
+| [KIMP-013](../02-requirements/KIMP-013-images.md) | Insert and manage images | Document Editing | |
+| [KIMP-014](../02-requirements/KIMP-014-code-blocks.md) | Create and format fenced code blocks | Document Editing | |
+| [KIMP-015](../02-requirements/KIMP-015-blockquotes-rules.md) | Support blockquotes and horizontal rules | Document Editing | |
+| [KIMP-016](../02-requirements/KIMP-016-undo-redo.md) | Provide undo and redo functionality | Document Editing | |
+| [KIMP-017](../02-requirements/KIMP-017-keyboard-shortcuts.md) | Support standard keyboard shortcuts | Document Editing | |
+| [KIMP-018](../02-requirements/KIMP-018-markdown-generation.md) | Automatically generate Markdown syntax from visual document content | Markdown Processing | |
+| [KIMP-019](../02-requirements/KIMP-019-markdown-parsing.md) | Parse existing Markdown into an editable document representation | Markdown Processing | |
+| [KIMP-020](../02-requirements/KIMP-020-markdown-sync.md) | Synchronize visual document changes with the underlying Markdown representation | Markdown Processing | |
+| [KIMP-021](../02-requirements/KIMP-021-structure-preservation.md) | Preserve document structure and supported formatting when opening and saving files | Markdown Processing | |
+| [KIMP-022](../02-requirements/KIMP-022-commonmark-compatibility.md) | Maintain compatibility with CommonMark and supported Markdown extensions | Markdown Processing | |
+| [KIMP-023](../02-requirements/KIMP-023-unsupported-content.md) | Preserve unsupported Markdown content whenever possible to prevent unintended data loss | Markdown Processing | |
+| [KIMP-024](../02-requirements/KIMP-024-no-preview-pane.md) | Provide a seamless editing experience without requiring a separate Markdown preview pane | Document Editing | |
+| [KIMP-025](../02-requirements/KIMP-025-explorer.md) | Browse an opened folder in an explorer side panel (collapsible tree including dot-folders such as `.claude/`, file filter, current file highlighted, `.git` and `node_modules` hidden). The editor shows the file that has focus in the tree, one file at a time | Document Management | |
+| [KIMP-026](../02-requirements/KIMP-026-external-changes.md) | Detect files changed on disk by other tools (such as Claude Code), reload unedited files, and warn before overwriting external changes | Document Management | |
+| [KIMP-027](../02-requirements/KIMP-027-frontmatter-imports.md) | Preserve YAML frontmatter and Claude Code syntax such as `@path` imports | Markdown Processing | |
+| [KIMP-028](../02-requirements/KIMP-028-minimal-diff-save.md) | Save with minimal changes so Git diffs show only what was edited (line endings, final newline, list and table formatting) | Markdown Processing | |
+| [KIMP-029](../02-requirements/KIMP-029-follow-links.md) | Follow relative links between Markdown files to open the linked file | Document Editing | |
+| [KIMP-030](../02-requirements/KIMP-030-outline.md) | Show a document outline of the current file's headings, highlighting the current section and jumping to a heading when clicked | Document Editing | |
+| [KIMP-031](../02-requirements/KIMP-031-autosave.md) | Autosave the current file after a pause in editing and before switching files | Document Management | |
 
 ## Delivery order
 

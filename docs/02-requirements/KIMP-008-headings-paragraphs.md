@@ -1,0 +1,35 @@
+# KIMP-008 Support headings and paragraph formatting
+
+**Module:** Document Editing · **Depends on:** KIMP-005, KIMP-028 · **Status:** Draft. Resolve the open questions with the user before implementing.
+
+## High-level requirements
+
+| HLR | Capability |
+|---|---|
+| HLR-HD-01 | Show and edit headings and paragraphs |
+| HLR-HD-02 | Change a block between paragraph and heading levels |
+
+## Detailed and functional requirements
+
+### HLR-HD-01: Show and edit headings and paragraphs
+
+- **DR-HD-01.1** Headings level 1 to 6 are shown with distinct sizes. Paragraphs are shown as body text.
+- **DR-HD-01.2** Hard line breaks inside a paragraph (two trailing spaces or a backslash) are shown as line breaks and kept on save.
+  - **FR-HD-001** Shift+Enter inserts a hard line break.
+- **DR-HD-01.3** Existing heading syntax is kept on save: ATX (`##`) or setext (underlined), and any closing `#`s (KIMP-028).
+
+### HLR-HD-02: Change a block between paragraph and heading levels
+
+- **DR-HD-02.1** The block type can be set from the toolbar dropdown, the Format menu and shortcuts.
+  - **FR-HD-002** `Ctrl+Alt+1` to `Ctrl+Alt+6` set heading levels 1 to 6, and `Ctrl+Alt+0` sets a paragraph.
+  - **FR-HD-003** Typing `#` to `######` followed by a space at the start of a paragraph converts it to a heading.
+- **DR-HD-02.2** New headings are written in ATX style (`## Heading`).
+- **DR-HD-02.3** Changing a heading's text or level updates the outline (KIMP-030).
+
+## Out of scope
+
+- Heading numbering and custom heading IDs (`{#id}`).
+
+## Open questions
+
+- **OQ-01** Are the `Ctrl+Alt+1` to `6` shortcuts acceptable? They're the common choice, but check they don't clash with other tools you run.
