@@ -16,35 +16,28 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  backend:
-    name: Backend (.NET)
+  app:
+    name: App (React)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-dotnet@v6
+      # Skips the remaining steps until the app exists. Remove once package.json is committed.
+      - id: app
+        run: if [ -f package.json ]; then echo "exists=true" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.app.outputs.exists == 'true'
+        uses: actions/setup-node@v7
         with:
-          dotnet-version: 10.0.x
-      # Create the solution (KimeruMD.slnx at the repo root) before the first code PR.
-      # Integration tests use Testcontainers; Docker is available on ubuntu-latest.
-      - run: dotnet build KimeruMD.slnx
-      - run: dotnet test KimeruMD.slnx --no-build
-
-  # Turn on when the web app exists in web/.
-  # frontend:
-  #   name: Front end (React)
-  #   runs-on: ubuntu-latest
-  #   defaults:
-  #     run:
-  #       working-directory: web
-  #   steps:
-  #     - uses: actions/checkout@v7
-  #     - uses: pnpm/action-setup@v6
-  #     - uses: actions/setup-node@v7
-  #       with:
-  #         node-version: 24
-  #         cache: pnpm
-  #         cache-dependency-path: web/pnpm-lock.yaml
-  #     - run: pnpm install --frozen-lockfile
-  #     - run: pnpm build
-  #     - run: pnpm lint
-  #     - run: pnpm test
+          node-version: 24
+          cache: npm
+      - if: steps.app.outputs.exists == 'true'
+        run: npm ci
+      - if: steps.app.outputs.exists == 'true'
+        run: npm run build
+      - if: steps.app.outputs.exists == 'true'
+        run: npm run lint
+      - if: steps.app.outputs.exists == 'true'
+        run: npm run test
+      - if: steps.app.outputs.exists == 'true'
+        run: npx playwright install --with-deps
+      - if: steps.app.outputs.exists == 'true'
+        run: npm run test:e2e

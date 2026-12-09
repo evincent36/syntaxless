@@ -1,27 +1,27 @@
 # KimeruMD
 
-TODO: one-line description of the product.
+A WYSIWYG Markdown editor that runs in the browser: edit formatted content as in a word processor, and KimeruMD writes the Markdown. Built with React, TypeScript, Vite and Milkdown.
 
 ## Repository layout
 
 | Folder | Holds |
 |---|---|
-| `src/` | The .NET solution: `KimeruMD.Api` (feature slices, domain, infrastructure), `KimeruMD.AppHost` and `KimeruMD.ServiceDefaults` (Aspire) |
-| `web/` | The React app, organised by feature |
-| `tests/` | `KimeruMD.Api.UnitTests`, `KimeruMD.Api.IntegrationTests` and `KimeruMD.ArchitectureTests` |
+| `src/` | The React app, organised by module (`src/modules/`) |
+| `tests/e2e/` | Playwright end-to-end tests. Unit and component tests sit next to the code they cover |
 | `docs/` | Documentation by SDLC phase. Start at [`docs/README.md`](docs/README.md) |
 | `scripts/` | Developer and maintenance scripts |
-| `sql/` | Hand-written SQL: seed data and ad-hoc queries |
 | `.claude/` | Claude Code config: path-scoped rules, project skills and hooks |
 | `.github/workflows/` | CI |
 
 ## Getting started
 
-Prerequisites: .NET 10 SDK, Node and pnpm, Docker Desktop (running), and the Aspire CLI (`dotnet tool install -g Aspire.Cli`).
+Prerequisites: Node.js LTS and npm.
 
 ```bash
-aspire run      # starts the database, the API and the web app; prints the dashboard URL
-dotnet test     # integration tests need Docker
+npm install
+npm run dev        # Vite dev server
+npm run test       # unit and component tests
+npm run test:e2e   # Playwright
 ```
 
 ## Contributing

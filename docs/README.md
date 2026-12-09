@@ -19,10 +19,9 @@ The docs follow the software development life cycle. The folders are numbered in
 | The product scope | [`01-product/project-scope.md`](01-product/project-scope.md) |
 | A feature's requirements | `02-requirements/<KIMP-nnn>/Requirements.md` |
 | A feature's HLR status (🔄/✅) | `02-requirements/<KIMP-nnn>/Status.md`, e.g. [KIMP-001](02-requirements/KIMP-001-first-feature/Status.md) |
-| What a domain term means | `02-requirements/<KIMP-nnn>/Ubiquitous_Language.md` |
+| What a term means | `02-requirements/<KIMP-nnn>/Ubiquitous_Language.md` |
 | A feature's acceptance test scripts (AS-nn) | `02-requirements/<KIMP-nnn>/Prototype_Reference_Data.md` |
-| The architecture, patterns and code style | [`03-design/architecture/vertical-slice-architecture.md`](03-design/architecture/vertical-slice-architecture.md) |
-| The tech stack | [`03-design/architecture/tech-stack.md`](03-design/architecture/tech-stack.md) |
+| The tech stack and architecture | [`03-design/architecture/tech-stack.md`](03-design/architecture/tech-stack.md) |
 | Why we chose X | [`03-design/decisions/`](03-design/decisions/README.md) (ADRs) |
 | What a screen should look like | [`03-design/ux/`](03-design/ux/README.md) (foundation, mock-ups, UX reviews) |
 | How to get a change merged | [`04-development/workflow.md`](04-development/workflow.md) |
@@ -31,7 +30,6 @@ The docs follow the software development life cycle. The folders are numbered in
 | How a pattern is implemented | [`04-development/guides/`](04-development/guides/) |
 | A reusable AI prompt | [`04-development/prompts/`](04-development/prompts/) |
 | What's tested, and how to run it | [`05-testing/test-strategy.md`](05-testing/test-strategy.md) |
-| How to call the API by hand | [`05-testing/api-requests/`](05-testing/api-requests/README.md) |
 | Known issues and deferred work | GitHub issues (longer write-ups in [`07-maintenance/backlog/`](07-maintenance/backlog/README.md)) |
 
 ## Where new material goes
@@ -41,12 +39,12 @@ The docs follow the software development life cycle. The folders are numbered in
 - **UX work:** cross-feature foundation in `03-design/ux/foundation/`, mock-ups in `03-design/ux/mockups/<name>/`, and feature UX reviews in `03-design/ux/reviews/` (see the [UX README](03-design/ux/README.md) for naming).
 - **A plan for a multi-step change:** `04-development/plans/`, linking its ADR.
 - **A how-to for developers:** `04-development/guides/`.
-- **Test approach or API checks:** `05-testing/` (`api-requests/` for `.http` files).
+- **Test approach:** `05-testing/`.
 - **Deployment and operations:** create `06-deployment/` when hosting is designed.
 - **A deferred issue:** open a GitHub issue. Only if it needs a longer write-up, add a file to `07-maintenance/backlog/` and link it from the issue.
 
 ## Conventions
 
 - Phase folders are numbered `NN-name`. New folders are lowercase kebab-case, with no spaces or underscores, except feature folders (`KIMP-nnn-short-name`).
-- New file names are kebab-case. The exceptions are `README.md`, ADRs (`ADR-nnnn-short-name.md`), UX review reports (`KIMP-nnn-UX-Review-vN.md`), PascalCase `.http` files and folders in `05-testing/api-requests/`, and each feature's spec set: `Requirements.md`, `Status.md`, `Ubiquitous_Language.md` and `Prototype_Reference_Data.md`.
+- New file names are kebab-case. The exceptions are `README.md`, ADRs (`ADR-nnnn-short-name.md`), UX review reports (`KIMP-nnn-UX-Review-vN.md`), and each feature's spec set: `Requirements.md`, `Status.md`, `Ubiquitous_Language.md` and `Prototype_Reference_Data.md`.
 - Link between documents with relative paths, so links work in the editor and on GitHub.

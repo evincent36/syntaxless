@@ -1,21 +1,58 @@
-# KimeruMD: project scope
+# KimeruMD: Project Scope
 
-TODO: one-line description of the product.
+**KimeruMD** is a full-featured WYSIWYG Markdown editor that enables users to create, edit, and manage Markdown documents through an intuitive, word processor-like interface without requiring knowledge of Markdown syntax.
 
 ## Problem
 
-TODO: who has the problem, and what it costs them today.
+Markdown is widely used for technical documentation, software development, knowledge management, and content creation. However, traditional Markdown editors often require users to understand Markdown syntax or work with separate editing and preview interfaces.
+
+This creates several challenges:
+
+- **Learning curve:** Users must understand Markdown syntax to create and format documents effectively.
+- **Interrupted workflows:** Switching between Markdown source code and rendered previews disrupts the writing experience.
+- **Limited visual editing:** Many Markdown editors lack the familiar formatting tools and interactions found in traditional word processors.
+- **Document complexity:** Creating tables, inserting images, formatting code blocks, and managing document structure can require manual syntax manipulation.
+- **Content preservation:** Editing existing Markdown files through visual interfaces can unintentionally alter formatting, document structure, or unsupported Markdown elements.
+
+These limitations reduce productivity and make Markdown less accessible to users accustomed to traditional word processing applications.
 
 ## Solution
 
-TODO: what KimeruMD does about it, in a paragraph.
+KimeruMD provides a comprehensive WYSIWYG Markdown editing experience that combines the simplicity and familiarity of Microsoft Word with the flexibility and portability of Markdown.
+
+Users can create, open, edit, format, and save Markdown documents directly within a visual editing environment. A comprehensive menu system and formatting toolbar provide access to standard Markdown capabilities, including headings, paragraphs, lists, tables, hyperlinks, images, and code blocks.
+
+As users interact with the document, KimeruMD automatically generates and maintains the underlying Markdown syntax, eliminating the need to write or understand Markdown code.
+
+The application prioritizes intuitive interaction, accurate Markdown generation, document compatibility, and content preservation.
+
+**The primary objective is to allow users to focus entirely on creating content while KimeruMD handles Markdown syntax automatically and transparently.**
 
 ## Features
 
-| ID | Feature | Bounded context |
+| ID | Feature | Module |
 |---|---|---|
-| KIMP-001 | TODO | TODO |
-
-## Out of scope
-
-- TODO
+| KIMP-001 | Create new Markdown documents | Document Management |
+| KIMP-002 | Open and load existing Markdown files | Document Management |
+| KIMP-003 | Save and update Markdown documents | Document Management |
+| KIMP-004 | Export documents as Markdown files | Document Management |
+| KIMP-005 | Edit formatted content directly within a WYSIWYG interface | Document Editing |
+| KIMP-006 | Provide a comprehensive application menu system | Document Editing |
+| KIMP-007 | Provide a rich formatting toolbar | Document Editing |
+| KIMP-008 | Support headings and paragraph formatting | Document Editing |
+| KIMP-009 | Support bold, italic, strikethrough, and inline code formatting | Document Editing |
+| KIMP-010 | Support ordered, unordered, and task lists | Document Editing |
+| KIMP-011 | Create and edit Markdown tables | Document Editing |
+| KIMP-012 | Insert and edit hyperlinks | Document Editing |
+| KIMP-013 | Insert and manage images | Document Editing |
+| KIMP-014 | Create and format fenced code blocks | Document Editing |
+| KIMP-015 | Support blockquotes and horizontal rules | Document Editing |
+| KIMP-016 | Provide undo and redo functionality | Document Editing |
+| KIMP-017 | Support standard keyboard shortcuts | Document Editing |
+| KIMP-018 | Automatically generate Markdown syntax from visual document content | Markdown Processing |
+| KIMP-019 | Parse existing Markdown into an editable document representation | Markdown Processing |
+| KIMP-020 | Synchronize visual document changes with the underlying Markdown representation | Markdown Processing |
+| KIMP-021 | Preserve document structure and supported formatting when opening and saving files | Markdown Processing |
+| KIMP-022 | Maintain compatibility with CommonMark and supported Markdown extensions | Markdown Processing |
+| KIMP-023 | Preserve unsupported Markdown content whenever possible to prevent unintended data loss | Markdown Processing |
+| KIMP-024 | Provide a seamless editing experience without requiring a separate Markdown preview pane | Document Editing |

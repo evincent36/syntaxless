@@ -1,94 +1,68 @@
 ---
 paths:
-  - "web/**"
+  - "src/**"
+  - "tests/**"
+  - "package.json"
+  - "vite.config.ts"
 ---
 
-# KimeruMD frontend rules (React, Vertical Slice Architecture)
+# KimeruMD frontend rules (React, Milkdown)
 
-The frontend half of KimeruMD's Vertical Slice Architecture. The shared principles and API conventions are in `docs/03-design/architecture/vertical-slice-architecture.md`. The examples use an illustrative Orders domain.
+KimeruMD is a client-side app with no backend. The approved libraries, the modules and the document-processing rules are in `docs/03-design/architecture/tech-stack.md`. Check it before adding a dependency.
 
 ## Commands
 
 ```bash
-pnpm --dir web dev       # prefer `aspire run`, which also sets the API address
-pnpm --dir web build
-pnpm --dir web lint
-pnpm --dir web test
+npm run dev        # Vite dev server
+npm run build
+npm run lint
+npm run test       # Vitest: unit and component tests
+npm run test:e2e   # Playwright
 ```
 
 ## 1. Layout
 
-The React app is sliced by feature. A frontend feature corresponds to a backend feature area.
+```
+src/
+  app/
+    App.tsx                    // App shell: menu bar, toolbar, editor area
+    shortcuts.ts               // Keyboard shortcut map, shared by the menu and toolbar
+  components/
+    ui/                        // shadcn/ui generated components; change only via the shadcn CLI
+  lib/
+    utils.ts                   // cn() and other small generic helpers
+  modules/
+    document-management/       // New, open, save, export; browser file APIs
+    document-editing/          // Milkdown editor, menu and toolbar commands, undo/redo
+    markdown-processing/       // Milkdown/Remark configuration, round-trip and preservation
+tests/
+  e2e/                         // Playwright specs
+```
 
-```
-web/
-  src/
-    app/
-      router.tsx                 // Combines each feature's routes
-      providers.tsx              // QueryClientProvider, theme, etc.
-      layout/                    // App shell, navigation
-    components/
-      ui/                        // shadcn/ui generated components; change only via the shadcn CLI
-    lib/
-      api-client.ts              // Shared axios instance
-      utils.ts                   // cn() and other small generic helpers
-    features/
-      orders/
-        api/
-          order-keys.ts          // Query key factory
-          use-order.ts           // useQuery hooks
-          use-place-order.ts     // useMutation hooks
-        schemas/
-          place-order.ts         // Zod schema + inferred type
-        components/              // Feature-specific components
-        pages/                   // Route-level components
-        routes.tsx               // Feature routes, mounted by app/router.tsx
-        index.ts                 // Public surface: routes and anything other features may use
-```
+Each module exposes its public surface from `index.ts`.
 
 ## 2. Rules
 
-- Code inside a feature imports only from its own folder, `components/ui`, `lib`, and `app` providers.
-- Avoid cross-feature imports. If one is unavoidable, import only from the other feature's `index.ts`, never a deep path. Code needed by three or more features moves to `components/` or `lib/`.
-- **Data fetching:** all HTTP calls go through `lib/api-client.ts` and are wrapped in TanStack Query hooks in the feature's `api/` folder. Components never call axios directly.
-- **Query keys:** each feature has a key factory. Mutations invalidate the narrowest keys that are affected.
-
-  ```ts
-  export const orderKeys = {
-    all: ['orders'] as const,
-    lists: () => [...orderKeys.all, 'list'] as const,
-    detail: (id: string) => [...orderKeys.all, 'detail', id] as const,
-  };
-  ```
-
-- **Forms:** React Hook Form + `zodResolver` + shadcn `Form` components. The Zod schema mirrors the backend request contract and its validator rules, and form types come from `z.infer`.
-- **Server validation errors:** map ProblemDetails `errors` (400 validation problem) back onto form fields with `setError`.
-- **Routing:** each feature exports its routes from `routes.tsx`, and `app/router.tsx` combines them. Lazy-load route pages per feature.
-- **Styling:** Tailwind v4 utility classes and shadcn components. No per-feature CSS files unless unavoidable.
+- **Module boundaries:** code inside a module imports only from its own folder, `components/ui`, `lib`, and other modules' `index.ts`. Never import a deep path from another module.
+- **File access** lives only in `document-management`. Editor code never calls browser file APIs directly.
+- **Milkdown first:** use Milkdown's commands, plugins and presets before writing custom ProseMirror or Remark code. Look up the current API with Context7. Custom Markdown processing needs a documented requirement Milkdown can't meet.
+- **Editor state:** Milkdown's document is the authoritative editing state. Don't mirror document content in React state. Use React state and hooks only for UI state (open dialogs, current file name, unsaved changes).
+- **One command, many triggers:** a formatting action is defined once in `document-editing` and called from the menu, the toolbar and its keyboard shortcut.
+- **Unsaved changes:** warn before discarding them (new, open, closing the tab).
+- **Styling:** Tailwind utility classes and shadcn components. Icons from Lucide React. No per-module CSS files unless unavoidable.
 - **File naming:** `kebab-case` files, `PascalCase` components, hooks named `use-*.ts` / `useXxx`.
-- **API address:** `vite.config.ts` proxies `/api` to the address Aspire injects (`API_HTTPS` / `API_HTTP`). Never hard-code a port. `api-client.ts` sets `withCredentials: true` if auth uses cookies.
 
-## 3. Example: query hook
+## 3. Testing
 
-```ts
-// features/orders/api/use-order.ts
-export function useOrder(orderId: string) {
-  return useQuery({
-    queryKey: orderKeys.detail(orderId),
-    queryFn: async () => (await apiClient.get<Order>(`/api/orders/${orderId}`)).data,
-  });
-}
-```
+- **Round-trip tests (required):** every editor feature has Vitest tests that parse Markdown, apply the change and serialise, and check that the output is correct and unrelated content is unchanged. Keep sample documents as fixtures in `markdown-processing`.
+- **Component tests:** Vitest and React Testing Library, next to the code they cover.
+- **End to end:** Playwright in `tests/e2e/` for open, edit and save workflows.
 
-## 4. Testing
+## 4. Checklist: adding a feature
 
-Test feature components, forms and hooks with Vitest + Testing Library, using MSW to mock the API. Keep tests next to the code they cover.
-
-## 5. Checklist: adding a frontend feature
-
-1. Add or extend the query key factory and the `useQuery`/`useMutation` hook in `features/<area>/api/`.
-2. Add the Zod schema in `schemas/`, mirroring the backend request contract.
-3. Build components and pages using shadcn/ui and React Hook Form.
-4. Register the route in `features/<area>/routes.tsx`.
-5. Add Vitest tests for the form and its behaviour.
-6. Check that the feature imports nothing from another feature except through its `index.ts`.
+1. Check the feature's requirements in `docs/02-requirements/<KIMP-nnn>/`.
+2. Find the Milkdown plugin or command that provides it (Context7).
+3. Write the round-trip tests first, including content the feature must leave alone.
+4. Add the command in `document-editing`, and wire it to the menu, the toolbar and a shortcut.
+5. Add component tests, and a Playwright test if the workflow involves files.
+6. Run `npm run lint` and `npm run test`, and update the feature's `Status.md`.

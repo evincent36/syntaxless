@@ -4,4 +4,4 @@ The terms used for this feature in the code, the UI and the docs. Each term has 
 
 ## TODO term
 
-TODO: definition, and the aggregate or entity it maps to.
+TODO: definition.
