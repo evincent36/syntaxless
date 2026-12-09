@@ -91,6 +91,8 @@ These mechanisms must not introduce unnecessary distributed-system abstractions.
 
 ### Development Commands
 
+The app lives in `KimeruMD-WebApp/` ([ADR-0003](../decisions/ADR-0003-app-folder.md)). Run these commands from that folder.
+
 - `npm install` installs project dependencies.
 - `npm run dev` starts the Vite development server.
 - `npm run build` generates the production build.
@@ -100,7 +102,7 @@ These mechanisms must not introduce unnecessary distributed-system abstractions.
 - `npm run lint` executes ESLint.
 - `npm run format` formats source files using Prettier.
 
-These commands must be configured in `package.json`.
+These commands must be configured in `KimeruMD-WebApp/package.json`.
 
 .NET Aspire is not used: there are no backend services, databases or containers to orchestrate.
 
@@ -117,6 +119,8 @@ The application is organized around three primary responsibilities:
 | Markdown Processing | Parsing, generating and preserving Markdown, including frontmatter, `@path` imports and minimal-change saving |
 
 These modules represent logical responsibilities rather than independent DDD bounded contexts.
+
+The folder layout (`KimeruMD-WebApp/src/` and `KimeruMD-WebApp/tests/`) and the import rules between modules are in [`.claude/rules/frontend.md`](../../../.claude/rules/frontend.md).
 
 The application must avoid introducing unnecessary architectural patterns, including CQRS, domain event infrastructure, repositories, or distributed services.
 

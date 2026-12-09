@@ -94,13 +94,13 @@ A recommended order. Change it freely, but do the foundation first, because it t
 
 ### Project setup
 
-Setup creates a working, tested shell so the first feature starts on real work. It's done when `package.json` doesn't exist yet, and it has no row in the features table.
+Setup creates a working, tested shell so the first feature starts on real work. It's done when `KimeruMD-WebApp/package.json` doesn't exist yet, and it has no row in the features table.
 
-1. Create the Vite React TypeScript app at the repo root, with the npm scripts in [tech-stack.md](../03-design/architecture/tech-stack.md).
+1. Create the Vite React TypeScript app in `KimeruMD-WebApp/` ([ADR-0003](../03-design/decisions/ADR-0003-app-folder.md)), not at the repo root, with the npm scripts in [tech-stack.md](../03-design/architecture/tech-stack.md).
 2. Install the approved stack: React, Milkdown Crepe, Tailwind, Lucide, `shadcn init` (components are added by the features that need them), Vitest, React Testing Library, Playwright, ESLint and Prettier. Don't install a library no feature needs yet: Mermaid waits for KIMP-037 and its ADR.
-3. Create the folder layout in `.claude/rules/frontend.md`: `src/app`, `src/components/ui`, `src/lib`, the three `src/modules/*` folders and `tests/e2e`.
+3. Create the folder layout in `.claude/rules/frontend.md`, inside `KimeruMD-WebApp/`: `src/app`, `src/components/ui`, `src/lib`, the three `src/modules/*` folders and `tests/e2e`.
 4. Add a smoke check: the app opens with an empty Crepe editor, one Vitest test and one Playwright test pass, and `npm run lint` and `npm run build` succeed.
-5. Check that the CI workflow runs its steps now that `package.json` exists.
+5. Point the CI workflow at `KimeruMD-WebApp/` and check that it runs its steps now that `package.json` exists.
 6. Commit as "Project setup".
 
 The Crepe round-trip spike isn't part of setup: it belongs to the Foundation features.

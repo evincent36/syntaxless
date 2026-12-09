@@ -1,9 +1,9 @@
 ---
 paths:
-  - "src/**"
-  - "tests/**"
-  - "package.json"
-  - "vite.config.ts"
+  - "KimeruMD-WebApp/src/**"
+  - "KimeruMD-WebApp/tests/**"
+  - "KimeruMD-WebApp/package.json"
+  - "KimeruMD-WebApp/vite.config.ts"
 ---
 
 # KimeruMD frontend rules (React, Milkdown)
@@ -11,6 +11,8 @@ paths:
 KimeruMD is a client-side app with no backend. The approved libraries, the modules and the document-processing rules are in `docs/03-design/architecture/tech-stack.md`. Check it before adding a dependency.
 
 ## Commands
+
+The whole app lives in `KimeruMD-WebApp/` ([ADR-0003](../../docs/03-design/decisions/ADR-0003-app-folder.md)). Run these from that folder:
 
 ```bash
 npm run dev        # Vite dev server
@@ -21,6 +23,8 @@ npm run test:e2e   # Playwright
 ```
 
 ## 1. Layout
+
+Paths are relative to `KimeruMD-WebApp/`, which also holds `package.json`, `index.html`, `public/` and the tool configs. Nothing from the app goes in the repository root.
 
 ```
 src/
@@ -37,6 +41,8 @@ src/
     document-editing/          // Crepe editor and toolbars, commands for menu/toolbar/shortcuts, undo/redo,
                                // find/replace, outline panel, link following, back/forward
     markdown-processing/       // Milkdown/Remark configuration, frontmatter, round-trip and preservation
+  test/
+    setup.ts                   // Vitest setup (jest-dom matchers)
 tests/
   e2e/                         // Playwright specs
 ```

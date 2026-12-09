@@ -10,8 +10,8 @@ Context is cleared before each feature, so start here:
 
 1. Find the feature in `docs/01-product/project-scope.md`: its row, the delivery order, the layout and the primary-use section.
 2. Read its requirements in `docs/02-requirements/KIMP-nnn-short-name.md` (linked from the scope table), and the requirements of anything in its "Depends on" line that isn't ✅ yet. If the file says **Status: Draft**, go through its open questions with the user first, write the answers into the requirements, and replace the Draft line with `**Status:** Agreed`.
-3. Read `docs/03-design/architecture/tech-stack.md`. `.claude/rules/frontend.md` loads automatically when you touch `src/` or `tests/`; read it first if those folders don't exist yet.
-4. If `package.json` doesn't exist, the app hasn't been created yet: do [Project setup](docs/01-product/project-scope.md#project-setup) first, as its own commit, then start the feature in a fresh session.
+3. Read `docs/03-design/architecture/tech-stack.md`. The app lives in `KimeruMD-WebApp/` ([ADR-0003](docs/03-design/decisions/ADR-0003-app-folder.md)). `.claude/rules/frontend.md` loads automatically when you touch its `src/` or `tests/`; read it first if those folders don't exist yet.
+4. If `KimeruMD-WebApp/package.json` doesn't exist, the app hasn't been created yet: do [Project setup](docs/01-product/project-scope.md#project-setup) first, as its own commit, then start the feature in a fresh session.
 5. Set the feature's status to 🔄 in the scope. When it meets the definition of done, set it to ✅ and commit.
 
 ## Docs
@@ -26,7 +26,7 @@ Context is cleared before each feature, so start here:
 
 ## Rules
 
-- Organise code by module (`src/modules/<module>/`): Document Management, Document Editing and Markdown Processing.
+- Organise code by module (`KimeruMD-WebApp/src/modules/<module>/`): Document Management, Document Editing and Markdown Processing.
 - Use Milkdown's existing capabilities before writing custom editing or Markdown processing. Add custom processing only for a documented requirement Milkdown can't meet.
 - Never lose or change document content the user didn't edit. KimeruMD writes one fixed Markdown style, and a one-off restyle on a file's first save is accepted (ADR-0002); after that, saves change only what was edited. Any change to parsing, serialisation or editing needs a round-trip test.
 - The editor is Milkdown Crepe: configure Crepe's features before writing custom editor code.

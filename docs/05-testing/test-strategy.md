@@ -10,7 +10,7 @@ Once the repo is on GitHub, CI (`.github/workflows/ci.yml`) runs every suite on 
 
 ## Choosing what to run at commit
 
-A commit runs only what the diff needs, and CI runs everything afterwards:
+A commit runs only what the diff needs, and CI runs everything afterwards. Run the commands from `KimeruMD-WebApp/`:
 
 | Changed | Run |
 |---|---|
