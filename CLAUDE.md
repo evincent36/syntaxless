@@ -1,23 +1,35 @@
 # KimeruMD
 
-A WYSIWYG Markdown editor for personal use: users edit formatted content and KimeruMD writes the Markdown. It's a client-side web app built with React, TypeScript, Vite and Milkdown. There is no backend, database or API. Documents are `.md` files read and written through browser file APIs.
+A WYSIWYG Markdown editor for personal use: the user edits formatted content and KimeruMD writes the Markdown. Its main job is maintaining the Markdown files in software repositories (`CLAUDE.md`, `docs/`, `.claude/rules/`) while Claude Code edits the same files. So it works on a whole folder, expects files to change on disk underneath it, and must save without disturbing lines the user didn't edit, keeping Git diffs clean.
 
-Run it with `npm run dev`. The other commands are in `docs/03-design/architecture/tech-stack.md`.
+It's a client-side web app built with React, TypeScript, Vite and Milkdown. There is no backend, database or API. Files are read and written through the browser's File System Access API (Edge or Chrome).
 
-## Docs (read when relevant)
+## Starting a feature
 
-- `docs/03-design/architecture/tech-stack.md`: approved libraries, modules and document-processing rules (source of truth). Read before adding a dependency or a module.
-- `docs/01-product/project-scope.md`: product context, the feature list (KIMP-001 to KIMP-024) and each feature's status.
-- `docs/02-requirements/KIMP-nnn-short-name.md`: a feature's requirements.
-- `docs/glossary.md`: the terms to use in code and the UI.
+Context is cleared before each feature, so start here:
+
+1. Find the feature in `docs/01-product/project-scope.md`: its row, the delivery order, the layout and the primary-use section.
+2. Read its requirements in `docs/02-requirements/KIMP-nnn-short-name.md`. If the file is missing or still `TODO:`, draft the requirements from the scope row and agree them with the user before writing code.
+3. Read `docs/03-design/architecture/tech-stack.md`. `.claude/rules/frontend.md` loads automatically when you touch `src/` or `tests/`; read it first if those folders don't exist yet.
+4. If `package.json` doesn't exist, the app hasn't been created yet: set up the Vite app at the repo root with the stack, scripts and layout those two files describe, as part of the first feature.
+5. Set the feature's status to 🔄 in the scope. When it meets the definition of done, set it to ✅ and commit.
+
+## Docs
+
+- `docs/01-product/project-scope.md`: purpose, primary use, the features (KIMP-001 to KIMP-031) with status, delivery order, layout and future considerations.
+- `docs/02-requirements/`: one requirements file per feature, plus reference images such as `tree_view.png` (the explorer's look).
+- `docs/03-design/architecture/tech-stack.md`: approved libraries, modules, file-access approach and known risks (source of truth). Read before adding a dependency or a module.
 - `docs/03-design/decisions/`: ADRs. Read before changing the stack or the architecture.
-- `.claude/rules/frontend.md`: layout and coding rules. It loads automatically for files under `src/` and `tests/`.
+- `docs/glossary.md`: the terms to use in code and the UI.
+- `docs/05-testing/test-strategy.md`: test levels and what to run at commit.
+- `.claude/rules/frontend.md`: folder layout, module boundaries, workspace state, autosave and external-change rules, testing checklist.
 
 ## Rules
 
 - Organise code by module (`src/modules/<module>/`): Document Management, Document Editing and Markdown Processing.
 - Use Milkdown's existing capabilities before writing custom editing or Markdown processing. Add custom processing only for a documented requirement Milkdown can't meet.
-- Never lose document content. Any change to parsing, serialisation or editing needs a Markdown round-trip test.
+- Never lose document content, and never rewrite lines the user didn't edit. Any change to parsing, serialisation or editing needs a round-trip test.
+- Never silently overwrite a file that changed on disk since it was loaded.
 - Don't add a backend, a database, CQRS, repositories, an event bus or other server-style patterns.
 - Don't add a library that isn't in tech-stack.md without asking.
 - Use Context7 for library docs before writing code against a library (Milkdown especially). Don't rely on memory for APIs.

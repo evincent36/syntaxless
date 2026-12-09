@@ -75,9 +75,20 @@ Status is blank until work starts, 🔄 once development starts, and ✅ once th
 | KIMP-030 | Show a document outline of the current file's headings, highlighting the current section and jumping to a heading when clicked | Document Editing | |
 | KIMP-031 | Autosave the current file after a pause in editing and before switching files | Document Management | |
 
+## Delivery order
+
+A recommended order. Change it freely, but do the foundation first, because it tests the biggest risk: whether Milkdown can save without reformatting untouched lines (see the known risks in [tech-stack.md](../03-design/architecture/tech-stack.md#known-risks)).
+
+1. **Foundation:** create the app, then prove clean round-trips on real repository files: KIMP-019, 018, 021, 027 and 028. KIMP-020, 022 and 023 are covered by these tests and stay in force for every later feature.
+2. **Workspace:** KIMP-025 (explorer), 002 (open), 003 (save), 031 (autosave), 026 (external changes), 001 (new) and 004 (export).
+3. **Editing:** KIMP-005, 008 to 015, 016, 017, 006 (menu), 007 (toolbar) and 024.
+4. **Navigation:** KIMP-029 (links) and 030 (outline).
+
 ## Layout
 
-The explorer panel is on the left, the editor in the middle and the outline panel on the right. Both panels can be collapsed.
+The explorer panel is on the left, the editor in the middle and the outline panel on the right. Both panels can be collapsed. Only one file is open at a time: the one that has focus in the explorer.
+
+The explorer should look like the file panel in the Claude Code desktop app: see [`tree_view.png`](../02-requirements/tree_view.png). Its Git status badges (such as `M`) are out of scope, because a browser app can't read Git status.
 
 ## Future considerations
 
