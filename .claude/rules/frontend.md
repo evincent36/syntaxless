@@ -25,16 +25,18 @@ npm run test:e2e   # Playwright
 ```
 src/
   app/
-    App.tsx                    // App shell: menu bar, toolbar, editor area
+    App.tsx                    // App shell: menu bar, toolbar, explorer (left), editor, outline (right), status bar
     shortcuts.ts               // Keyboard shortcut map, shared by the menu and toolbar
   components/
     ui/                        // shadcn/ui generated components; change only via the shadcn CLI
   lib/
     utils.ts                   // cn() and other small generic helpers
   modules/
-    document-management/       // New, open, save, export; browser file APIs
-    document-editing/          // Milkdown editor, menu and toolbar commands, undo/redo
-    markdown-processing/       // Milkdown/Remark configuration, round-trip and preservation
+    document-management/       // Workspace context, explorer tree, new/open/save/export, autosave,
+                               // external-change detection; the only module using browser file APIs
+    document-editing/          // Milkdown editor, commands for menu/toolbar/shortcuts, undo/redo,
+                               // outline panel, link following
+    markdown-processing/       // Milkdown/Remark configuration, frontmatter, round-trip and preservation
 tests/
   e2e/                         // Playwright specs
 ```
@@ -46,9 +48,14 @@ Each module exposes its public surface from `index.ts`.
 - **Module boundaries:** code inside a module imports only from its own folder, `components/ui`, `lib`, and other modules' `index.ts`. Never import a deep path from another module.
 - **File access** lives only in `document-management`. Editor code never calls browser file APIs directly.
 - **Milkdown first:** use Milkdown's commands, plugins and presets before writing custom ProseMirror or Remark code. Look up the current API with Context7. Custom Markdown processing needs a documented requirement Milkdown can't meet.
-- **Editor state:** Milkdown's document is the authoritative editing state. Don't mirror document content in React state. Use React state and hooks only for UI state (open dialogs, current file name, unsaved changes).
+- **Editor state:** Milkdown's document is the authoritative editing state. Don't mirror document content in React state. Use React state and hooks only for UI state (open dialogs, panel visibility, save status).
 - **One command, many triggers:** a formatting action is defined once in `document-editing` and called from the menu, the toolbar and its keyboard shortcut.
-- **Unsaved changes:** warn before discarding them (new, open, closing the tab).
+- **Workspace state:** one React context in `document-management` holds the open folder, the current file, the text and modified time as last loaded or saved, and the save status. Other modules read it through `document-management`'s `index.ts`.
+- **One document at a time:** the editor always shows the file that has focus in the explorer, whether selected by mouse or keyboard. There are no tabs. Switching files autosaves the current file first, then loads the new one.
+- **Autosave:** save after a short pause in typing and before switching files. `Ctrl+S` saves at once. Write only when the content has changed, so untouched files keep their modified time and Git sees no change.
+- **External changes:** before saving, check whether the file changed on disk since it was loaded (Claude Code may have edited it). If there are no local edits, reload it. If both changed, don't overwrite: warn and let the user choose.
+- **Panels:** the explorer is on the left and the outline on the right by default. Both can be collapsed.
+- **No session persistence:** don't store folder handles, the current file or panel state between sessions (no IndexedDB or localStorage). This may be revisited later (see the project scope).
 - **Styling:** Tailwind utility classes and shadcn components. Icons from Lucide React. No per-module CSS files unless unavoidable.
 - **File naming:** `kebab-case` files, `PascalCase` components, hooks named `use-*.ts` / `useXxx`.
 
@@ -56,7 +63,7 @@ Each module exposes its public surface from `index.ts`.
 
 - **Round-trip tests (required):** every editor feature has Vitest tests that parse Markdown, apply the change and serialise, and check that the output is correct and unrelated content is unchanged. Keep sample documents as fixtures in `markdown-processing`.
 - **Component tests:** Vitest and React Testing Library, next to the code they cover.
-- **End to end:** Playwright in `tests/e2e/` for open, edit and save workflows.
+- **End to end:** Playwright in `tests/e2e/` for open, edit, autosave, file-switch and external-change workflows.
 
 ## 4. Checklist: adding a feature
 
