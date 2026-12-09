@@ -19,25 +19,19 @@ jobs:
   app:
     name: App (React)
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: KimeruMD-WebApp
     steps:
       - uses: actions/checkout@v7
-      # Skips the remaining steps until the app exists. Remove once package.json is committed.
-      - id: app
-        run: if [ -f package.json ]; then echo "exists=true" >> "$GITHUB_OUTPUT"; fi
-      - if: steps.app.outputs.exists == 'true'
-        uses: actions/setup-node@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
-      - if: steps.app.outputs.exists == 'true'
-        run: npm ci
-      - if: steps.app.outputs.exists == 'true'
-        run: npm run build
-      - if: steps.app.outputs.exists == 'true'
-        run: npm run lint
-      - if: steps.app.outputs.exists == 'true'
-        run: npm run test
-      - if: steps.app.outputs.exists == 'true'
-        run: npx playwright install --with-deps
-      - if: steps.app.outputs.exists == 'true'
-        run: npm run test:e2e
+          cache-dependency-path: KimeruMD-WebApp/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - run: npm run lint
+      - run: npm run test
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e

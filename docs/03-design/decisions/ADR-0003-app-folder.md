@@ -1,7 +1,7 @@
 # ADR-0003: The front-end app lives in `KimeruMD-WebApp/`
 
 **Status:** Accepted
-**Carried out:** Not yet
+**Carried out:** 2026-12-09
 **Date:** 2026-12-09
 
 ## Context
