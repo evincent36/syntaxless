@@ -21,7 +21,7 @@ Repository docs link to each other constantly (for example `[ADR-0001](../decisi
   - **FR-FL-001** Paths are resolved relative to the current file. Paths starting with `/` are resolved from the workspace root.
   - **FR-FL-002** URL-encoded characters (for example `%20`) are decoded.
 - **DR-FL-01.3** `@path` references in `CLAUDE.md` follow the same rules (KIMP-027).
-- **DR-FL-01.4** Alt+Left goes back to the previous file. See OQ-01.
+- **DR-FL-01.4** Each followed link adds a navigation history entry, so `Alt+Left` returns to the previous file (KIMP-035).
 
 ### HLR-FL-02: Jump to headings
 
@@ -41,4 +41,4 @@ Repository docs link to each other constantly (for example `[ADR-0001](../decisi
 
 ## Open questions
 
-- **OQ-01** Is back and forward navigation between followed links wanted (Alt+Left and Alt+Right)? It's cheap to add with link following.
+- **OQ-01 Decided (2026-12-09):** yes; added as KIMP-035.

@@ -18,7 +18,7 @@ Parsing turns a file's text into Milkdown's document model. It's the first half 
 
 - **DR-PR-01.1** All elements listed in KIMP-022 are parsed into editable nodes.
 - **DR-PR-01.2** Frontmatter, `@path` imports (KIMP-027) and unsupported content (KIMP-023) are parsed into nodes that keep their original text.
-- **DR-PR-01.3** Parsing records what's needed for clean saving (KIMP-028): line endings, the final newline, the byte order mark, and each block's original source text.
+- **DR-PR-01.3** Parsing records the file-level conventions KIMP-028 always keeps: line endings, the final newline and the byte order mark.
 
 ### HLR-PR-02: Never fail to open a file
 

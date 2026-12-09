@@ -27,10 +27,10 @@ GFM tables are used heavily in repository docs (feature lists, ADR indexes, test
 - **DR-TA-02.3** Column alignment (left, centre, right, none) can be set per column.
 - **DR-TA-02.4** The whole table can be deleted.
 
-### HLR-TA-03: Save tables without reformatting untouched ones
+### HLR-TA-03: Write tables in the fixed style
 
-- **DR-TA-03.1** A table the user didn't edit is saved exactly as it was, including its column padding and delimiter row (KIMP-028).
-- **DR-TA-03.2** An edited table is written in a consistent style. See OQ-01.
+- **DR-TA-03.1** Tables are written compact (`| a | b |`, no padding), as in this repo's docs (KIMP-018). Padded tables in an existing file may be normalised on first save (KIMP-028).
+- **DR-TA-03.2** Cell content and column alignment are never changed by normalisation.
 
 ## Out of scope
 
@@ -38,4 +38,4 @@ GFM tables are used heavily in repository docs (feature lists, ADR indexes, test
 
 ## Open questions
 
-- **OQ-01** When a table is edited, should it be written compact (`| a | b |`, as in this repo's docs) or with padded, aligned columns? Aligned columns make every edit touch every row in the diff.
+- **OQ-01 Decided (2026-12-09), following the fixed style:** compact tables, so editing one cell changes one line in the diff.

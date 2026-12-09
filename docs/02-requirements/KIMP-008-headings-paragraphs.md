@@ -16,14 +16,13 @@
 - **DR-HD-01.1** Headings level 1 to 6 are shown with distinct sizes. Paragraphs are shown as body text.
 - **DR-HD-01.2** Hard line breaks inside a paragraph (two trailing spaces or a backslash) are shown as line breaks and kept on save.
   - **FR-HD-001** Shift+Enter inserts a hard line break.
-- **DR-HD-01.3** Existing heading syntax is kept on save: ATX (`##`) or setext (underlined), and any closing `#`s (KIMP-028).
+- **DR-HD-01.3** Headings are written in ATX style (`## Heading`). Setext headings and closing `#`s in an existing file may be normalised on first save (KIMP-018, KIMP-028). Heading text is never changed.
 
 ### HLR-HD-02: Change a block between paragraph and heading levels
 
 - **DR-HD-02.1** The block type can be set from the toolbar dropdown, the Format menu and shortcuts.
   - **FR-HD-002** `Ctrl+Alt+1` to `Ctrl+Alt+6` set heading levels 1 to 6, and `Ctrl+Alt+0` sets a paragraph.
   - **FR-HD-003** Typing `#` to `######` followed by a space at the start of a paragraph converts it to a heading.
-- **DR-HD-02.2** New headings are written in ATX style (`## Heading`).
 - **DR-HD-02.3** Changing a heading's text or level updates the outline (KIMP-030).
 
 ## Out of scope

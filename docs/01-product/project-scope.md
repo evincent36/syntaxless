@@ -8,7 +8,7 @@ KimeruMD is a personal tool for maintaining the Markdown files in software repos
 
 - **Work on a folder, not a single file.** Open a repository folder and move between its Markdown files from an explorer panel.
 - **Expect files to change underneath.** Claude Code edits the same files while they are open, so KimeruMD must notice external changes and never silently overwrite them.
-- **Keep Git diffs clean.** Saving must change only what was edited. Reformatting untouched lines creates noise in every commit.
+- **Keep Git diffs clean.** Saving must never change content the user didn't edit. A file may be restyled once, on its first save, to KimeruMD's fixed Markdown style; after that, saves change only what was edited ([ADR-0002](../03-design/decisions/ADR-0002-crepe-and-markdown-style.md)).
 - **Respect the files' conventions.** YAML frontmatter, `@path` imports in `CLAUDE.md`, tables and fenced code blocks must survive editing unchanged.
 
 ## Problem
@@ -74,15 +74,22 @@ Status is blank until work starts, 🔄 once development starts, and ✅ once th
 | [KIMP-029](../02-requirements/KIMP-029-follow-links.md) | Follow relative links between Markdown files to open the linked file | Document Editing | |
 | [KIMP-030](../02-requirements/KIMP-030-outline.md) | Show a document outline of the current file's headings, highlighting the current section and jumping to a heading when clicked | Document Editing | |
 | [KIMP-031](../02-requirements/KIMP-031-autosave.md) | Autosave the current file after a pause in editing and before switching files | Document Management | |
+| [KIMP-032](../02-requirements/KIMP-032-find-replace.md) | Find and replace in the current file | Document Editing | |
+| [KIMP-033](../02-requirements/KIMP-033-manage-files.md) | Manage files and folders in the explorer: create folders, rename and delete | Document Management | |
+| [KIMP-034](../02-requirements/KIMP-034-quick-open.md) | Quick open: find and open a workspace file by name (`Ctrl+P`) | Document Management | |
+| [KIMP-035](../02-requirements/KIMP-035-back-forward-navigation.md) | Go back and forward between files opened in the session | Document Editing | |
+| [KIMP-036](../02-requirements/KIMP-036-syntax-highlighting.md) | Syntax highlighting in code blocks | Document Editing | |
+| [KIMP-037](../02-requirements/KIMP-037-mermaid-diagrams.md) | Render Mermaid diagrams in code blocks | Document Editing | |
 
 ## Delivery order
 
-A recommended order. Change it freely, but do the foundation first, because it tests the biggest risk: whether Milkdown can save without reformatting untouched lines (see the known risks in [tech-stack.md](../03-design/architecture/tech-stack.md#known-risks)).
+A recommended order. Change it freely, but do the foundation first, because it tests the biggest risk: that saving never changes content, and that reformatting is limited to a one-off style change (see the known risks in [tech-stack.md](../03-design/architecture/tech-stack.md#known-risks)).
 
-1. **Foundation:** create the app, then prove clean round-trips on real repository files: KIMP-019, 018, 021, 027 and 028. KIMP-020, 022 and 023 are covered by these tests and stay in force for every later feature.
-2. **Workspace:** KIMP-025 (explorer), 002 (open), 003 (save), 031 (autosave), 026 (external changes), 001 (new) and 004 (export).
-3. **Editing:** KIMP-005, 008 to 015, 016, 017, 006 (menu), 007 (toolbar) and 024.
-4. **Navigation:** KIMP-029 (links) and 030 (outline).
+1. **Foundation:** create the app with Crepe, then prove round-trips on real repository files: KIMP-019, 018, 021, 027 and 028. KIMP-020, 022 and 023 are covered by these tests and stay in force for every later feature.
+2. **Workspace:** KIMP-025 (explorer), 002 (open), 003 (save), 031 (autosave), 026 (external changes), 001 (new), 033 (manage files), 034 (quick open) and 004 (export).
+3. **Editing:** KIMP-005, 008 to 015, 036 (syntax highlighting), 016, 017, 006 (menu), 007 (toolbar), 032 (find and replace) and 024.
+4. **Navigation:** KIMP-029 (links), 035 (back and forward) and 030 (outline).
+5. **Later:** KIMP-037 (Mermaid diagrams, which needs a new library and an ADR).
 
 ## Layout
 

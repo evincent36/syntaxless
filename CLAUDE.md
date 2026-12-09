@@ -16,7 +16,7 @@ Context is cleared before each feature, so start here:
 
 ## Docs
 
-- `docs/01-product/project-scope.md`: purpose, primary use, the features (KIMP-001 to KIMP-031) with status, delivery order, layout and future considerations.
+- `docs/01-product/project-scope.md`: purpose, primary use, the features (KIMP-001 to KIMP-037) with status, delivery order, layout and future considerations.
 - `docs/02-requirements/`: one requirements file per feature, plus reference images such as `tree_view.png` (the explorer's look).
 - `docs/03-design/architecture/tech-stack.md`: approved libraries, modules, file-access approach and known risks (source of truth). Read before adding a dependency or a module.
 - `docs/03-design/decisions/`: ADRs. Read before changing the stack or the architecture.
@@ -28,7 +28,8 @@ Context is cleared before each feature, so start here:
 
 - Organise code by module (`src/modules/<module>/`): Document Management, Document Editing and Markdown Processing.
 - Use Milkdown's existing capabilities before writing custom editing or Markdown processing. Add custom processing only for a documented requirement Milkdown can't meet.
-- Never lose document content, and never rewrite lines the user didn't edit. Any change to parsing, serialisation or editing needs a round-trip test.
+- Never lose or change document content the user didn't edit. KimeruMD writes one fixed Markdown style, and a one-off restyle on a file's first save is accepted (ADR-0002); after that, saves change only what was edited. Any change to parsing, serialisation or editing needs a round-trip test.
+- The editor is Milkdown Crepe: configure Crepe's features before writing custom editor code.
 - Never silently overwrite a file that changed on disk since it was loaded.
 - Don't add a backend, a database, CQRS, repositories, an event bus or other server-style patterns.
 - Don't add a library that isn't in tech-stack.md without asking.

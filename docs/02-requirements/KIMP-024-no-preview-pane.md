@@ -30,4 +30,4 @@ KimeruMD has one editing surface. What you see is what's saved, so there's no sp
 ## Open questions
 
 - **OQ-01** Should there be a read-only "View Markdown source" toggle for checking what will be saved? It's useful when debugging clean saves (KIMP-028), but it's a second view.
-- **OQ-02** When switching back to a file, should the scroll position be restored?
+- **OQ-02** When switching back to a file from the explorer, should the scroll position be restored? (Back and forward navigation restores it: KIMP-035.)

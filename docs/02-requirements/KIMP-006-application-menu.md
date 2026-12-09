@@ -16,11 +16,11 @@ A menu bar at the top of the page, styled like a desktop app's (File, Edit, Form
 ### HLR-MN-01: Give access to every command from a menu bar
 
 - **DR-MN-01.1** The menus contain:
-  - **FR-MN-001** **File:** New file, Open folder, Open file, Save, Save a copy.
-  - **FR-MN-002** **Edit:** Undo, Redo, Cut, Copy, Paste, Paste as plain text, Select all.
+  - **FR-MN-001** **File:** New file, New folder, Open folder, Open file, Quick open (KIMP-034), Save, Save a copy, Rename, Delete (KIMP-033).
+  - **FR-MN-002** **Edit:** Undo, Redo, Cut, Copy, Paste, Paste as plain text, Select all, Find, Replace (KIMP-032).
   - **FR-MN-003** **Format:** Bold, Italic, Strikethrough, Inline code, Paragraph, Heading 1 to 6, Blockquote.
   - **FR-MN-004** **Insert:** Link, Image, Table, Code block, Horizontal rule, Bulleted list, Numbered list, Task list.
-  - **FR-MN-005** **View:** Show or hide the explorer, Show or hide the outline.
+  - **FR-MN-005** **View:** Show or hide the explorer, Show or hide the outline, Go back, Go forward (KIMP-035).
   - **FR-MN-006** **Help:** Keyboard shortcuts (KIMP-017), About.
 - **DR-MN-01.2** Menu items reflect the current state.
   - **FR-MN-007** Each item shows its shortcut. Items that can't apply are disabled (for example Format items with no file open, Redo with nothing to redo). Toggles show a check mark when active.

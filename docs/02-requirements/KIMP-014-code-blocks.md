@@ -16,15 +16,15 @@ Code blocks are everywhere in repository docs: commands, config, folder layouts 
 ### HLR-CB-01: Insert and edit code blocks
 
 - **DR-CB-01.1** A code block can be inserted from the toolbar, Insert > Code block, `Ctrl+Alt+C`, or by typing three backticks and Enter.
-- **DR-CB-01.2** Code blocks use a monospace font and keep whitespace. `Tab` inserts indentation inside a code block instead of moving focus.
+- **DR-CB-01.2** Code blocks are provided by Crepe's CodeMirror feature (KIMP-005), with syntax highlighting (KIMP-036). They use a monospace font and keep whitespace. `Tab` inserts indentation inside a code block instead of moving focus.
 - **DR-CB-01.3** The language (info string) can be set or changed from a field on the block, with suggestions for common languages (`bash`, `powershell`, `ts`, `tsx`, `json`, `yaml`, `csharp`, `md`).
 - **DR-CB-01.4** Code blocks have a copy button.
 
 ### HLR-CB-02: Keep code block content and syntax exactly
 
 - **DR-CB-02.1** The content is saved byte for byte. No escaping, trimming or tab conversion.
-- **DR-CB-02.2** Untouched blocks keep their fence character (backticks or tildes), fence length and full info string (KIMP-028).
-- **DR-CB-02.3** Indented code blocks (four spaces) are shown as code blocks and kept indented.
+- **DR-CB-02.2** The full info string is always kept. Fences are written with backticks (KIMP-018); tilde fences in an existing file may be normalised on first save (KIMP-028).
+- **DR-CB-02.3** Indented code blocks (four spaces) are shown as code blocks. They may be normalised to fenced blocks on first save; their content is unchanged.
 - **DR-CB-02.4** A fenced block containing three backticks is written with a longer fence so it stays valid.
 
 ## Out of scope
@@ -33,5 +33,5 @@ Code blocks are everywhere in repository docs: commands, config, folder layouts 
 
 ## Open questions
 
-- **OQ-01** Is syntax highlighting wanted? It's not in the tech stack yet. If Crepe is chosen (KIMP-005 OQ-01) it may come with it.
-- **OQ-02** Should Mermaid diagrams (` ```mermaid `) render as diagrams? That needs a new library and an ADR.
+- **OQ-01 Decided (2026-12-09):** syntax highlighting is wanted; added as KIMP-036, provided by Crepe.
+- **OQ-02 Decided (2026-12-09):** Mermaid rendering is wanted; added as KIMP-037.

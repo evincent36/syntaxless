@@ -46,6 +46,6 @@ The main way in is to open a repository folder, which becomes the workspace, and
 
 ## Open questions
 
-- **OQ-01** Should the explorer show non-Markdown files? If so, should clicking them do nothing, show a message, or open them read-only as plain text?
+- **OQ-01 Decided (2026-12-09):** non-Markdown files are hidden in the explorer (KIMP-025), so only Markdown files can be opened.
 - **OQ-02** What file size should trigger the warning, if any? Repository docs are usually small.
 - **OQ-03** Should dragging a file or folder onto the window open it?

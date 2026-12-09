@@ -11,7 +11,7 @@ The application follows a modular frontend architecture, prioritizing simplicity
 - **Framework:** React + TypeScript
 - **Build Tool:** Vite
 - **Package Manager:** npm
-- **Markdown Editor:** Milkdown
+- **Markdown Editor:** Milkdown **Crepe** (Milkdown's ready-made editor), configured through its feature flags; Latex and AI features off ([ADR-0002](../decisions/ADR-0002-crepe-and-markdown-style.md)). Packages Crepe brings with it (such as CodeMirror for code blocks) are approved along with it
 - **Editor Engine:** ProseMirror (provided through Milkdown)
 - **Markdown Processing:** Remark ecosystem (provided through Milkdown)
 - **UI Components:** shadcn/ui (the packages a shadcn component installs are approved along with it)
@@ -112,8 +112,8 @@ The application is organized around three primary responsibilities:
 
 | Module | Responsibility |
 |---|---|
-| Document Management | The workspace (open folder, current file, save status), the explorer, creating, opening, saving, autosave, exporting, and detecting external changes. The only module that uses browser file APIs |
-| Document Editing | The Milkdown editor, formatting commands shared by the menu, toolbar and shortcuts, undo and redo, the outline panel, and following links |
+| Document Management | The workspace (open folder, current file, save status), the explorer, quick open, creating, renaming and deleting files and folders, opening, saving, autosave, exporting, and detecting external changes. The only module that uses browser file APIs |
+| Document Editing | The Crepe editor and its toolbars, formatting commands shared by the menu, toolbar and shortcuts, undo and redo, find and replace, code highlighting and diagrams, the outline panel, following links, and back and forward navigation |
 | Markdown Processing | Parsing, generating and preserving Markdown, including frontmatter, `@path` imports and minimal-change saving |
 
 These modules represent logical responsibilities rather than independent DDD bounded contexts.
@@ -139,7 +139,7 @@ Custom Markdown processing must only be introduced when existing Milkdown capabi
 
 ### Known risks
 
-- **Reformatting on save (KIMP-027, 028).** Milkdown rebuilds the Markdown from its document model when saving, so untouched lines may come back reformatted (list markers, emphasis characters, table alignment, blank lines), and frontmatter or `@path` lines may be changed or dropped. The foundation work must test this on real repository files (`CLAUDE.md`, `.claude/rules/*.md`, `docs/`): open, save without editing, and expect an empty `git diff`. If Milkdown can't achieve that through configuration, record the chosen approach in an ADR before building editing features.
+- **Changes on save (KIMP-027, 028).** Milkdown rebuilds the Markdown from its document model when saving. A one-off restyle to KimeruMD's fixed style on a file's first save is accepted ([ADR-0002](../decisions/ADR-0002-crepe-and-markdown-style.md)). The risk is changes to *content*: text, link targets, code, frontmatter or `@path` lines altered or dropped. The foundation work must test real repository files (`CLAUDE.md`, `.claude/rules/*.md`, `docs/`): the first save may only change style, and a second save without edits must change nothing. Fix any content change before building editing features, and record the findings in ADR-0002.
 - **Folder access prompts.** The browser asks for permission to read and write the opened folder, and asks again in each new session.
 
 ## Deployment

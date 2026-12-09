@@ -33,10 +33,10 @@ Creating a file is mostly done inside the open workspace, such as adding a new d
 ## Out of scope
 
 - Templates for new files (for example a starter `CLAUDE.md` or rules file with frontmatter).
-- Creating folders. See OQ-02.
+- Creating folders: see KIMP-033.
 
 ## Open questions
 
 - **OQ-01** Which shortcut should "New file" use? Browsers reserve `Ctrl+N` in a normal tab. A suggestion is `Alt+N`.
-- **OQ-02** Should the explorer also be able to create folders (for example a new `docs/03-design/ux/`)?
+- **OQ-02 Decided (2026-12-09):** yes; added as KIMP-033.
 - **OQ-03** Should file templates be added later, for example "New rule file" with a `paths:` frontmatter block?

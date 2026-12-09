@@ -25,7 +25,7 @@ KimeruMD's files are read by GitHub, VS Code and Claude Code, so it follows Comm
 
 ### HLR-CM-03: Define what isn't supported
 
-- **DR-CM-03.1** Anything else is unsupported content and is preserved as described in KIMP-023: footnotes, math (`$…$`), definition lists, GitHub alerts (until KIMP-015 OQ-01 is decided), emoji shortcodes, and wiki links.
+- **DR-CM-03.1** Anything else is unsupported content and is preserved as described in KIMP-023: footnotes, math (`$…$`; Crepe's Latex feature is turned off, see KIMP-005), definition lists, GitHub alerts (until KIMP-015 OQ-01 is decided), emoji shortcodes, and wiki links.
 
 ## Out of scope
 

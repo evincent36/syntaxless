@@ -22,13 +22,28 @@ Generation (serialisation) turns the editor's document back into Markdown text f
 
 ### HLR-GN-02: Use consistent, conventional syntax for new content
 
-- **DR-GN-02.1** New content uses: ATX headings, `-` bullets, `1.` numbering, `**bold**`, `*italic*`, `~~strike~~`, fenced code blocks with backticks, `---` rules, inline links, and compact tables. See OQ-01.
-- **DR-GN-02.2** Paragraph text isn't wrapped at a fixed width. Lines stay as the user typed them.
+- **DR-GN-02.1** KimeruMD writes one fixed style ([ADR-0002](../03-design/decisions/ADR-0002-crepe-and-markdown-style.md)), for new content, edited blocks and any element whose original style can't be kept (KIMP-028):
+
+  | Element | Fixed style |
+  |---|---|
+  | Headings | ATX (`## Heading`), no closing `#`s |
+  | Bullets | `-` |
+  | Numbered lists | `1.`, `2.`, `3.` |
+  | Bold, italic, strikethrough | `**bold**`, `*italic*`, `~~strike~~` |
+  | Code blocks | Fenced with three backticks (longer if the content contains backticks) |
+  | Horizontal rules | `---` |
+  | Links and images | Inline (`[text](url)`); existing reference definitions are kept |
+  | Tables | Compact: `\| a \| b \|` with a `\|---\|---\|` delimiter row, no padding |
+  | Blank lines | One between blocks |
+
+- **DR-GN-02.2** The fixed style is configured in one place in `markdown-processing`, and is covered by a test that generates every element.
+- **DR-GN-02.3** Paragraph text isn't wrapped at a fixed width. Lines stay as the user typed them.
 
 ## Out of scope
 
 - Generating other formats (HTML, PDF).
+- Copying each file's own style (decided against in ADR-0002).
 
 ## Open questions
 
-- **OQ-01** Should new content follow these fixed defaults, or copy the style already used in the file (for example `*` bullets if the file uses them)?
+- **OQ-01 Decided (2026-12-09):** use fixed styles, not the file's existing style.
