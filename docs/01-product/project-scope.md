@@ -72,3 +72,4 @@ Status is blank until work starts, 🔄 once development starts, and ✅ once th
 | KIMP-027 | Preserve YAML frontmatter and Claude Code syntax such as `@path` imports | Markdown Processing | |
 | KIMP-028 | Save with minimal changes so Git diffs show only what was edited (line endings, final newline, list and table formatting) | Markdown Processing | |
 | KIMP-029 | Follow relative links between Markdown files to open the linked file | Document Editing | |
+| KIMP-030 | Show a document outline of the current file's headings, highlighting the current section and jumping to a heading when clicked | Document Editing | |
