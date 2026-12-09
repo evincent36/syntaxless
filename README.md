@@ -9,7 +9,6 @@ A WYSIWYG Markdown editor that runs in the browser: edit formatted content as in
 | `src/` | The React app, organised by module (`src/modules/`) |
 | `tests/e2e/` | Playwright end-to-end tests. Unit and component tests sit next to the code they cover |
 | `docs/` | Documentation by SDLC phase. Start at [`docs/README.md`](docs/README.md) |
-| `scripts/` | Developer and maintenance scripts |
 | `.claude/` | Claude Code config: path-scoped rules, project skills and hooks |
 | `.github/workflows/` | CI |
 

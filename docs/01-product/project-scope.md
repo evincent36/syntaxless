@@ -30,29 +30,31 @@ The application prioritizes intuitive interaction, accurate Markdown generation,
 
 ## Features
 
-| ID | Feature | Module |
-|---|---|---|
-| KIMP-001 | Create new Markdown documents | Document Management |
-| KIMP-002 | Open and load existing Markdown files | Document Management |
-| KIMP-003 | Save and update Markdown documents | Document Management |
-| KIMP-004 | Export documents as Markdown files | Document Management |
-| KIMP-005 | Edit formatted content directly within a WYSIWYG interface | Document Editing |
-| KIMP-006 | Provide a comprehensive application menu system | Document Editing |
-| KIMP-007 | Provide a rich formatting toolbar | Document Editing |
-| KIMP-008 | Support headings and paragraph formatting | Document Editing |
-| KIMP-009 | Support bold, italic, strikethrough, and inline code formatting | Document Editing |
-| KIMP-010 | Support ordered, unordered, and task lists | Document Editing |
-| KIMP-011 | Create and edit Markdown tables | Document Editing |
-| KIMP-012 | Insert and edit hyperlinks | Document Editing |
-| KIMP-013 | Insert and manage images | Document Editing |
-| KIMP-014 | Create and format fenced code blocks | Document Editing |
-| KIMP-015 | Support blockquotes and horizontal rules | Document Editing |
-| KIMP-016 | Provide undo and redo functionality | Document Editing |
-| KIMP-017 | Support standard keyboard shortcuts | Document Editing |
-| KIMP-018 | Automatically generate Markdown syntax from visual document content | Markdown Processing |
-| KIMP-019 | Parse existing Markdown into an editable document representation | Markdown Processing |
-| KIMP-020 | Synchronize visual document changes with the underlying Markdown representation | Markdown Processing |
-| KIMP-021 | Preserve document structure and supported formatting when opening and saving files | Markdown Processing |
-| KIMP-022 | Maintain compatibility with CommonMark and supported Markdown extensions | Markdown Processing |
-| KIMP-023 | Preserve unsupported Markdown content whenever possible to prevent unintended data loss | Markdown Processing |
-| KIMP-024 | Provide a seamless editing experience without requiring a separate Markdown preview pane | Document Editing |
+Status is blank until work starts, 🔄 once development starts, and ✅ once the feature meets the [definition of done](../04-development/workflow.md#definition-of-done). Each feature's requirements are in `docs/02-requirements/KIMP-nnn-short-name.md`.
+
+| ID | Feature | Module | Status |
+|---|---|---|---|
+| KIMP-001 | Create new Markdown documents | Document Management | |
+| KIMP-002 | Open and load existing Markdown files | Document Management | |
+| KIMP-003 | Save and update Markdown documents | Document Management | |
+| KIMP-004 | Export documents as Markdown files | Document Management | |
+| KIMP-005 | Edit formatted content directly within a WYSIWYG interface | Document Editing | |
+| KIMP-006 | Provide a comprehensive application menu system | Document Editing | |
+| KIMP-007 | Provide a rich formatting toolbar | Document Editing | |
+| KIMP-008 | Support headings and paragraph formatting | Document Editing | |
+| KIMP-009 | Support bold, italic, strikethrough, and inline code formatting | Document Editing | |
+| KIMP-010 | Support ordered, unordered, and task lists | Document Editing | |
+| KIMP-011 | Create and edit Markdown tables | Document Editing | |
+| KIMP-012 | Insert and edit hyperlinks | Document Editing | |
+| KIMP-013 | Insert and manage images | Document Editing | |
+| KIMP-014 | Create and format fenced code blocks | Document Editing | |
+| KIMP-015 | Support blockquotes and horizontal rules | Document Editing | |
+| KIMP-016 | Provide undo and redo functionality | Document Editing | |
+| KIMP-017 | Support standard keyboard shortcuts | Document Editing | |
+| KIMP-018 | Automatically generate Markdown syntax from visual document content | Markdown Processing | |
+| KIMP-019 | Parse existing Markdown into an editable document representation | Markdown Processing | |
+| KIMP-020 | Synchronize visual document changes with the underlying Markdown representation | Markdown Processing | |
+| KIMP-021 | Preserve document structure and supported formatting when opening and saving files | Markdown Processing | |
+| KIMP-022 | Maintain compatibility with CommonMark and supported Markdown extensions | Markdown Processing | |
+| KIMP-023 | Preserve unsupported Markdown content whenever possible to prevent unintended data loss | Markdown Processing | |
+| KIMP-024 | Provide a seamless editing experience without requiring a separate Markdown preview pane | Document Editing | |

@@ -1,6 +1,6 @@
 # Architecture decision records
 
-Each significant technical decision gets one short record: what was decided, why, and what it costs. Plans in [`04-development/plans/`](../../04-development/plans/) say how a decision is carried out, and link to its ADR.
+Each significant technical decision gets one short record: what was decided, why, and what it costs.
 
 | ADR | Decision | Status | Date | Carried out |
 |---|---|---|---|---|

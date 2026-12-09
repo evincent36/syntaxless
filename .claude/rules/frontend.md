@@ -60,9 +60,9 @@ Each module exposes its public surface from `index.ts`.
 
 ## 4. Checklist: adding a feature
 
-1. Check the feature's requirements in `docs/02-requirements/<KIMP-nnn>/`.
+1. Check the feature's requirements in `docs/02-requirements/KIMP-nnn-short-name.md`, and the terms in `docs/glossary.md`.
 2. Find the Milkdown plugin or command that provides it (Context7).
 3. Write the round-trip tests first, including content the feature must leave alone.
 4. Add the command in `document-editing`, and wire it to the menu, the toolbar and a shortcut.
 5. Add component tests, and a Playwright test if the workflow involves files.
-6. Run `npm run lint` and `npm run test`, and update the feature's `Status.md`.
+6. Run `npm run lint` and `npm run test`, and update the feature's status in `docs/01-product/project-scope.md`.

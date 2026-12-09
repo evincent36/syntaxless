@@ -7,8 +7,9 @@ Run it with `npm run dev`. The other commands are in `docs/03-design/architectur
 ## Docs (read when relevant)
 
 - `docs/03-design/architecture/tech-stack.md`: approved libraries, modules and document-processing rules (source of truth). Read before adding a dependency or a module.
-- `docs/01-product/project-scope.md`: product context and the feature list (KIMP-001 to KIMP-024).
-- `docs/02-requirements/<KIMP-nnn>/`: a feature's requirements, status and terms.
+- `docs/01-product/project-scope.md`: product context, the feature list (KIMP-001 to KIMP-024) and each feature's status.
+- `docs/02-requirements/KIMP-nnn-short-name.md`: a feature's requirements.
+- `docs/glossary.md`: the terms to use in code and the UI.
 - `docs/03-design/decisions/`: ADRs. Read before changing the stack or the architecture.
 - `.claude/rules/frontend.md`: layout and coding rules. It loads automatically for files under `src/` and `tests/`.
 
