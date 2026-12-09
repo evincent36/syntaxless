@@ -2,6 +2,15 @@
 
 **KimeruMD** is a full-featured WYSIWYG Markdown editor that enables users to create, edit, and manage Markdown documents through an intuitive, word processor-like interface without requiring knowledge of Markdown syntax.
 
+## Primary use
+
+KimeruMD is a personal tool for maintaining the Markdown files in software repositories while working with an AI coding assistant (Claude Code): `CLAUDE.md`, the `docs/` tree, `.claude/rules/` and similar files. That shapes the priorities:
+
+- **Work on a folder, not a single file.** Open a repository folder and move between its Markdown files from an explorer panel.
+- **Expect files to change underneath.** Claude Code edits the same files while they are open, so KimeruMD must notice external changes and never silently overwrite them.
+- **Keep Git diffs clean.** Saving must change only what was edited. Reformatting untouched lines creates noise in every commit.
+- **Respect the files' conventions.** YAML frontmatter, `@path` imports in `CLAUDE.md`, tables and fenced code blocks must survive editing unchanged.
+
 ## Problem
 
 Markdown is widely used for technical documentation, software development, knowledge management, and content creation. However, traditional Markdown editors often require users to understand Markdown syntax or work with separate editing and preview interfaces.
@@ -58,4 +67,8 @@ Status is blank until work starts, 🔄 once development starts, and ✅ once th
 | KIMP-022 | Maintain compatibility with CommonMark and supported Markdown extensions | Markdown Processing | |
 | KIMP-023 | Preserve unsupported Markdown content whenever possible to prevent unintended data loss | Markdown Processing | |
 | KIMP-024 | Provide a seamless editing experience without requiring a separate Markdown preview pane | Document Editing | |
-| KIMP-025 | Browse an opened folder in an explorer side panel (collapsible tree, file filter, current file highlighted) and open files from it | Document Management | |
+| KIMP-025 | Browse an opened folder in an explorer side panel (collapsible tree including dot-folders such as `.claude/`, file filter, current file highlighted, `.git` and `node_modules` hidden) and open files from it | Document Management | |
+| KIMP-026 | Detect files changed on disk by other tools (such as Claude Code), reload unedited files, and warn before overwriting external changes | Document Management | |
+| KIMP-027 | Preserve YAML frontmatter and Claude Code syntax such as `@path` imports | Markdown Processing | |
+| KIMP-028 | Save with minimal changes so Git diffs show only what was edited (line endings, final newline, list and table formatting) | Markdown Processing | |
+| KIMP-029 | Follow relative links between Markdown files to open the linked file | Document Editing | |
