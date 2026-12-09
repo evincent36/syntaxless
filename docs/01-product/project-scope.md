@@ -85,11 +85,25 @@ Status is blank until work starts, 🔄 once development starts, and ✅ once th
 
 A recommended order. Change it freely, but do the foundation first, because it tests the biggest risk: that saving never changes content, and that reformatting is limited to a one-off style change (see the known risks in [tech-stack.md](../03-design/architecture/tech-stack.md#known-risks)).
 
-1. **Foundation:** create the app with Crepe, then prove round-trips on real repository files: KIMP-019, 018, 021, 027 and 028. KIMP-020, 022 and 023 are covered by these tests and stay in force for every later feature.
-2. **Workspace:** KIMP-025 (explorer), 002 (open), 003 (save), 031 (autosave), 026 (external changes), 001 (new), 033 (manage files), 034 (quick open) and 004 (export).
-3. **Editing:** KIMP-005, 008 to 015, 036 (syntax highlighting), 016, 017, 006 (menu), 007 (toolbar), 032 (find and replace) and 024.
-4. **Navigation:** KIMP-029 (links), 035 (back and forward) and 030 (outline).
-5. **Later:** KIMP-037 (Mermaid diagrams, which needs a new library and an ADR).
+1. **Project setup:** done once, before any feature, as its own commit. See [Project setup](#project-setup).
+2. **Foundation:** prove round-trips with Crepe on real repository files: KIMP-019, 018, 021, 027 and 028. KIMP-020, 022 and 023 are covered by these tests and stay in force for every later feature.
+3. **Workspace:** KIMP-025 (explorer), 002 (open), 003 (save), 031 (autosave), 026 (external changes), 001 (new), 033 (manage files), 034 (quick open) and 004 (export).
+4. **Editing:** KIMP-005, 008 to 015, 036 (syntax highlighting), 016, 017, 006 (menu), 007 (toolbar), 032 (find and replace) and 024.
+5. **Navigation:** KIMP-029 (links), 035 (back and forward) and 030 (outline).
+6. **Later:** KIMP-037 (Mermaid diagrams, which needs a new library and an ADR).
+
+### Project setup
+
+Setup creates a working, tested shell so the first feature starts on real work. It's done when `package.json` doesn't exist yet, and it has no row in the features table.
+
+1. Create the Vite React TypeScript app at the repo root, with the npm scripts in [tech-stack.md](../03-design/architecture/tech-stack.md).
+2. Install the approved stack: React, Milkdown Crepe, Tailwind, Lucide, `shadcn init` (components are added by the features that need them), Vitest, React Testing Library, Playwright, ESLint and Prettier. Don't install a library no feature needs yet: Mermaid waits for KIMP-037 and its ADR.
+3. Create the folder layout in `.claude/rules/frontend.md`: `src/app`, `src/components/ui`, `src/lib`, the three `src/modules/*` folders and `tests/e2e`.
+4. Add a smoke check: the app opens with an empty Crepe editor, one Vitest test and one Playwright test pass, and `npm run lint` and `npm run build` succeed.
+5. Check that the CI workflow runs its steps now that `package.json` exists.
+6. Commit as "Project setup".
+
+The Crepe round-trip spike isn't part of setup: it belongs to the Foundation features.
 
 ## Layout
 
