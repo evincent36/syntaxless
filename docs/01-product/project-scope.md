@@ -92,6 +92,14 @@ A recommended order. Change it freely, but do the foundation first, because it t
 5. **Navigation:** KIMP-029 (links), 035 (back and forward) and 030 (outline).
 6. **Later:** KIMP-037 (Mermaid diagrams, which needs a new library and an ADR).
 
+**One feature or a group per session:** build features one at a time, unless they share a test setup or can't be checked on their own. Then group them, as long as the group fits one session, including going through its Draft questions. Natural groups:
+
+- **Foundation:** all of it. Parsing (019) and generation (018) are one round-trip test, and 021, 027 and 028 add assertions on the same fixtures.
+- **Workspace:** open and save (002, 003), then autosave and external changes (031, 026).
+- **Editing:** the simple formatting features (008, 009, 015), two or three at a time. The menu and toolbar (006, 007) share commands. Tables (011), images (013) and code blocks (014) each get their own session.
+
+A feature in a group is still marked Agreed, set to ✅ and committed on its own.
+
 ### Project setup
 
 Setup creates a working, tested shell so the first feature starts on real work. It's done when `KimeruMD-WebApp/package.json` doesn't exist yet, and it has no row in the features table.
