@@ -1,6 +1,6 @@
 # KIMP-027 Preserve YAML frontmatter and Claude Code syntax
 
-**Module:** Markdown Processing · **Depends on:** KIMP-019, KIMP-023 · **Status:** Draft. Resolve the open questions with the user before implementing.
+**Module:** Markdown Processing · **Depends on:** KIMP-019, KIMP-023 · **Status:** Agreed
 
 Claude Code's files use syntax that generic Markdown editors mangle. Rules and skills start with YAML frontmatter (for example `paths:` in `.claude/rules/*.md`), and `CLAUDE.md` pulls in other files with `@path` lines (for example `@docs/04-development/workflow.md`).
 
@@ -34,9 +34,10 @@ Claude Code's files use syntax that generic Markdown editors mangle. Rules and s
 ## Out of scope
 
 - Validating frontmatter fields against Claude Code's schema.
-- TOML (`+++`) frontmatter. See OQ-01.
+- TOML (`+++`) frontmatter. A `+++` block is ordinary content and is preserved like any other.
+- Editing frontmatter as a form (key-value fields). Text editing is enough.
 
 ## Open questions
 
-- **OQ-01** Is TOML frontmatter needed anywhere you work?
-- **OQ-02** Should frontmatter be editable as a form (key-value fields) later, or is text editing enough?
+- **OQ-01 Decided (2026-12-09):** YAML only; TOML frontmatter isn't needed.
+- **OQ-02 Decided (2026-12-09):** editing frontmatter as text is enough; no form view.

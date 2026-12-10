@@ -1,6 +1,6 @@
 # KIMP-018 Automatically generate Markdown syntax from visual document content
 
-**Module:** Markdown Processing · **Depends on:** KIMP-019 · **Status:** Draft. Resolve the open questions with the user before implementing.
+**Module:** Markdown Processing · **Depends on:** KIMP-019 · **Status:** Agreed
 
 Generation (serialisation) turns the editor's document back into Markdown text for saving. It's half of the round-trip, and its output must satisfy the clean-save rules in KIMP-028.
 

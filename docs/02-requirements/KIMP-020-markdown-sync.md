@@ -1,6 +1,6 @@
 # KIMP-020 Synchronize visual document changes with the underlying Markdown representation
 
-**Module:** Markdown Processing · **Depends on:** KIMP-018, KIMP-019 · **Status:** Draft. Resolve the open questions with the user before implementing.
+**Module:** Markdown Processing · **Depends on:** KIMP-018, KIMP-019 · **Status:** Agreed
 
 The editor's document is the source of truth while editing. Markdown is generated from it whenever it's needed: autosave, `Ctrl+S`, "Save a copy", and the outline.
 

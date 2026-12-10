@@ -1,6 +1,6 @@
 # KIMP-023 Preserve unsupported Markdown content whenever possible to prevent unintended data loss
 
-**Module:** Markdown Processing · **Depends on:** KIMP-019, KIMP-022 · **Status:** Draft. Resolve the open questions with the user before implementing.
+**Module:** Markdown Processing · **Depends on:** KIMP-019, KIMP-022 · **Status:** Agreed
 
 Anything KimeruMD can't show as formatted content must still survive editing, and the user must be able to see that it's there.
 
@@ -27,8 +27,8 @@ Anything KimeruMD can't show as formatted content must still survive editing, an
 
 ## Out of scope
 
-- Rendering HTML blocks visually. See OQ-01.
+- Rendering HTML visually. HTML, including simple tags such as `<details>` and `<br>`, is always shown raw.
 
 ## Open questions
 
-- **OQ-01** Should simple HTML (for example `<details>`, `<br>`, `<img width=…>`) be rendered, or always shown raw? Rendering it is risky for round-trips.
+- **OQ-01 Decided (2026-12-09):** HTML is always shown raw, never rendered.

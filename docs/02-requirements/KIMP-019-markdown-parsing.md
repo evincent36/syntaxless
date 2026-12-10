@@ -1,6 +1,6 @@
 # KIMP-019 Parse existing Markdown into an editable document representation
 
-**Module:** Markdown Processing · **Depends on:** none · **Status:** Draft. Resolve the open questions with the user before implementing.
+**Module:** Markdown Processing · **Depends on:** none · **Status:** Agreed
 
 Parsing turns a file's text into Milkdown's document model. It's the first half of the round-trip and part of the foundation work.
 
@@ -23,7 +23,7 @@ Parsing turns a file's text into Milkdown's document model. It's the first half 
 ### HLR-PR-02: Never fail to open a file
 
 - **DR-PR-02.1** Any UTF-8 text opens. Markdown can't be "invalid", so whatever the parser can't map is kept as unsupported content rather than dropped or causing an error.
-- **DR-PR-02.2** Files that aren't valid UTF-8 show a warning and open read-only. See OQ-01.
+- **DR-PR-02.2** Files that aren't valid UTF-8 show a warning and open read-only: they're never saved, so bytes the decoder replaced can't be written back.
 - **DR-PR-02.3** A typical repository doc (under 100 KB) opens in under 500 ms.
 
 ### HLR-PR-03: Prove parsing against real files
@@ -37,4 +37,4 @@ Parsing turns a file's text into Milkdown's document model. It's the first half 
 
 ## Open questions
 
-- **OQ-01** Should non-UTF-8 files open read-only with a warning, or not open at all?
+- **OQ-01 Decided (2026-12-09):** non-UTF-8 files open read-only with a warning.

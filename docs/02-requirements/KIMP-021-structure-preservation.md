@@ -1,6 +1,6 @@
 # KIMP-021 Preserve document structure and supported formatting when opening and saving files
 
-**Module:** Markdown Processing · **Depends on:** KIMP-018, KIMP-019 · **Status:** Draft. Resolve the open questions with the user before implementing.
+**Module:** Markdown Processing · **Depends on:** KIMP-018, KIMP-019 · **Status:** Agreed
 
 KIMP-021 guarantees that the *meaning* of a document survives a round-trip. KIMP-028 goes further and guarantees the *bytes* of untouched content survive too.
 

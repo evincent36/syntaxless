@@ -1,6 +1,6 @@
 # KIMP-028 Save with minimal changes so Git diffs show only what was edited
 
-**Module:** Markdown Processing · **Depends on:** KIMP-018, KIMP-019 · **Status:** Draft. Resolve the open questions with the user before implementing.
+**Module:** Markdown Processing · **Depends on:** KIMP-018, KIMP-019 · **Status:** Agreed
 
 Milkdown rebuilds the Markdown from its document model when saving, so untouched lines can come back reformatted (see Known risks in [tech-stack.md](../03-design/architecture/tech-stack.md#known-risks)).
 
@@ -49,4 +49,4 @@ Milkdown rebuilds the Markdown from its document model when saving, so untouched
 ## Open questions
 
 - **OQ-01 Decided (2026-12-09):** a one-off reformatting diff is acceptable when an element's original style can't be preserved.
-- **OQ-02** Should KimeruMD warn the first time it's about to restyle a file (for example "This file will be reformatted to KimeruMD's style on first save"), or just do it?
+- **OQ-02 Decided (2026-12-09):** no warning: KimeruMD restyles on the first save without asking. The Git diff shows the restyle, and it's committed on its own (ADR-0002).
