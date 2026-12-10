@@ -62,6 +62,16 @@ export interface Notice {
   message: string
 }
 
+/**
+ * The outcome of creating or renaming a file or folder (KIMP-001, KIMP-033). `error` is a problem
+ * with the name, shown inline while the name stays open for editing. Otherwise the name editing
+ * ends; `path` is where the item now is, if it was created or renamed.
+ */
+export interface ItemResult {
+  path?: string
+  error?: string
+}
+
 export interface PendingLargeFile {
   path: string
   size: number
@@ -87,6 +97,8 @@ export interface Workspace {
   canOpenFolder: boolean
   /** False in browsers without file handles: Open file uses an upload instead (FR-OP-012). */
   canPickFile: boolean
+  /** Whether New file works with no folder open: it needs the browser's save dialog (HLR-CD-02). */
+  canCreateSingleFile: boolean
   openFolder: () => Promise<void>
   openFile: () => Promise<void>
   openUploadedFile: (file: File) => Promise<void>
@@ -102,6 +114,18 @@ export interface Workspace {
   saveMineAsCopy: () => Promise<void>
   saveAgain: () => Promise<void>
   closeFile: () => Promise<void>
+  /** KIMP-001 HLR-CD-02: asks where to save a new file, then opens it on its own. */
+  newSingleFile: () => Promise<void>
+  /** KIMP-001 HLR-CD-01: creates an empty Markdown file in the folder and opens it. */
+  createFile: (folderPath: string, name: string) => Promise<ItemResult>
+  /** KIMP-033 HLR-MF-01. */
+  createFolder: (folderPath: string, name: string) => Promise<ItemResult>
+  /** KIMP-033 HLR-MF-02. The caller has confirmed a Markdown file losing its extension (FR-MF-001). */
+  renameItem: (path: string, name: string) => Promise<ItemResult>
+  /** KIMP-033 HLR-MF-03. The caller has asked for confirmation. */
+  deleteItem: (path: string) => Promise<void>
+  /** The number of files in a folder at any depth, for the delete confirmation (DR-MF-03.2). */
+  countFiles: (path: string) => Promise<number>
 }
 
 export const WorkspaceContext = createContext<Workspace | null>(null)

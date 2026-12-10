@@ -39,6 +39,24 @@ Reorganising docs means creating folders, renaming files and deleting old ones w
 - Moving files by drag and drop. See OQ-01; it may become its own feature later.
 - Updating links in other files when a file is renamed.
 
+## Verification
+
+Tests are in `KimeruMD-WebApp/`: `src/app/manage-files.test.tsx` (the whole app, against an in-memory file system), `src/modules/document-management/manage-files.test.ts` (disk operations, with and without `move()`) and `tests/e2e/manage-files.spec.ts` (real Chromium file handles, where folders are copied because `move()` fails on them).
+
+| Requirement | How |
+|---|---|
+| DR-MF-01.1 | `manage-files.test.tsx` "creates a folder from the header", "validates the name like file names, and starts with Alt+Shift+N"; `manage-files.spec.ts` "the context menu creates a folder" |
+| DR-MF-01.2 | `manage-files.test.tsx` "…and keeps it while empty" (after a rescan); `manage-files.spec.ts` "…that stays while empty" |
+| DR-MF-02.1 | `manage-files.test.tsx` "renames with F2 and Enter, and cancels with Escape", "renames from the context menu" |
+| FR-MF-001 | `manage-files.test.tsx` "asks before a Markdown file loses its extension" (cancel and confirm) |
+| FR-MF-002 | `manage-files.test.tsx` "rejects a name that exists, ignoring case, and changes nothing" |
+| DR-MF-02.2 | `manage-files.test.tsx` "saves the current file first, and keeps it open under its new name", "renames the folder holding the current file"; `manage-files.spec.ts` "F2 renames the current file, which stays open" |
+| DR-MF-02.3 | `manage-files.test.ts` renaming with `move()` and by copy and delete (bytes kept exactly, case-only renames, folders when `move()` works only on files); `manage-files.spec.ts` "renames a folder with its non-Markdown files" |
+| FR-MF-003 | `manage-files.test.ts` "keeps the original and reports the partial copy"; `manage-files.test.tsx` "reports a partial folder copy and keeps the original" |
+| DR-MF-03.1 | `manage-files.test.tsx` "asks first, naming the file and warning there is no Recycle Bin"; `manage-files.spec.ts` "Delete asks…" |
+| DR-MF-03.2 | `manage-files.test.tsx` "counts the files in a folder, and deletes it with them"; `manage-files.test.ts` "counts every file at any depth" |
+| DR-MF-03.3 | `manage-files.test.tsx` "deleting the current file clears the editor and moves to the next item"; `manage-files.spec.ts` "…clears the editor". The cursor moves to the next item without opening it |
+
 ## Open questions
 
 - **OQ-01 Decided (2026-12-09):** not in KIMP-033. Drag-and-drop moving is listed under future considerations in the project scope, as a possible feature of its own.

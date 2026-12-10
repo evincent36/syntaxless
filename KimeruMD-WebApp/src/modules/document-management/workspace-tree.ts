@@ -66,15 +66,22 @@ export async function listFolder(dir: FileSystemDirectoryHandle, path = ''): Pro
   return sortNodes(nodes)
 }
 
-/** The whole tree of Markdown files. Folders with no Markdown at any depth are left out (DR-XP-01.3). */
-export async function scanFolder(dir: FileSystemDirectoryHandle, path = ''): Promise<TreeNode[]> {
+/**
+ * The whole tree of Markdown files. Folders with no Markdown at any depth are left out
+ * (DR-XP-01.3), except those `keep` names: folders created in this session (KIMP-033 DR-MF-01.2).
+ */
+export async function scanFolder(
+  dir: FileSystemDirectoryHandle,
+  path = '',
+  keep: (path: string) => boolean = () => false,
+): Promise<TreeNode[]> {
   const nodes: TreeNode[] = []
   for await (const handle of dir.values()) {
     const childPath = joinPath(path, handle.name)
     if (handle.kind === 'directory') {
       if (SKIPPED_FOLDERS.has(handle.name)) continue
-      const children = await scanFolder(handle, childPath)
-      if (children.length > 0) {
+      const children = await scanFolder(handle, childPath, keep)
+      if (children.length > 0 || keep(childPath)) {
         nodes.push({
           kind: 'folder',
           name: handle.name,

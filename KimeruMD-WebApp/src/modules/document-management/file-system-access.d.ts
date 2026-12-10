@@ -10,6 +10,14 @@ interface FileSystemHandlePermissionDescriptor {
 interface FileSystemHandle {
   queryPermission?(descriptor?: FileSystemHandlePermissionDescriptor): Promise<PermissionState>
   requestPermission?(descriptor?: FileSystemHandlePermissionDescriptor): Promise<PermissionState>
+  /** Renames the entry in place. Not in every browser, and not for every kind of entry. */
+  move?(newName: string): Promise<void>
+}
+
+interface SaveFilePickerOptions {
+  suggestedName?: string
+  types?: FilePickerAcceptType[]
+  excludeAcceptAllOption?: boolean
 }
 
 interface FilePickerAcceptType {
@@ -30,4 +38,5 @@ interface DirectoryPickerOptions {
 interface Window {
   showDirectoryPicker?(options?: DirectoryPickerOptions): Promise<FileSystemDirectoryHandle>
   showOpenFilePicker?(options?: OpenFilePickerOptions): Promise<FileSystemFileHandle[]>
+  showSaveFilePicker?(options?: SaveFilePickerOptions): Promise<FileSystemFileHandle>
 }

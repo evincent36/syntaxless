@@ -17,21 +17,38 @@ import {
   conflictCopyName,
   type DiskFile,
   errorMessage,
+  folderAt,
   hasAccess,
   isNotFound,
+  joinPath,
   parentFolder,
+  parentPath,
   pickFolder,
   pickMarkdownFile,
+  pickNewMarkdownFile,
   readDiskFile,
   supportsFileHandles,
   supportsFolderAccess,
+  supportsSaveFilePicker,
   writeDiskFile,
 } from './file-access'
+import {
+  countFiles as countFilesIn,
+  createEmptyFile,
+  createFolder as createFolderIn,
+  deleteEntry,
+  isNameTaken,
+  nameProblem,
+  PartialCopyError,
+  renameEntry,
+  withMarkdownExtension,
+} from './manage-files'
 import { type SavedCopy, saveFile } from './save-file'
 import {
   AUTOSAVE_DELAY_MS,
   CHECK_INTERVAL_MS,
   type Conflict,
+  type ItemResult,
   LARGE_FILE_BYTES,
   type MarkdownSource,
   type Notice,
@@ -42,7 +59,7 @@ import {
   type Workspace,
   WorkspaceContext,
 } from './workspace'
-import { findNode, listFolder, scanFolder, type TreeNode } from './workspace-tree'
+import { findNode, isMarkdownName, listFolder, scanFolder, type TreeNode } from './workspace-tree'
 
 interface LoadTarget {
   path: string
@@ -54,6 +71,14 @@ interface WorkspaceProviderProps {
   /** The editor showing the current file. */
   editor: RefObject<MarkdownSource | null>
   children: ReactNode
+}
+
+/** A new file opens with the cursor in its first line (KIMP-001 FR-CD-005). */
+const NEW_FILE_VIEW: EditorViewState = { block: 0, focused: true, scrollTop: 0 }
+
+/** Whether `path` is `folder` or inside it. */
+function isWithin(path: string, folder: string): boolean {
+  return path === folder || path.startsWith(`${folder}/`)
 }
 
 /** Every path in the tree, to tell whether a rescan found anything new. */
@@ -90,6 +115,12 @@ export function WorkspaceProvider({ editor, children }: WorkspaceProviderProps) 
   const noteTimer = useRef<number | undefined>(undefined)
   const checking = useRef(false)
   const rescanning = useRef(false)
+  // Each scan gets a number; only the latest one's result is shown, so a slow background rescan
+  // never replaces a tree refreshed after a file was created, renamed or deleted.
+  const scanIdRef = useRef(0)
+  // KIMP-033 DR-MF-01.2: folders created in this session, shown even while empty.
+  const keptFoldersRef = useRef<Set<string>>(new Set())
+  const isKept = useCallback((path: string) => keptFoldersRef.current.has(path), [])
   // Saves, loads, checks and switches run one at a time, in order.
   const queueRef = useRef<Promise<unknown>>(Promise.resolve())
 
@@ -306,15 +337,29 @@ export function WorkspaceProvider({ editor, children }: WorkspaceProviderProps) 
     const root = folderRef.current
     if (!root || rescanning.current) return
     rescanning.current = true
+    const scanId = ++scanIdRef.current
     try {
-      const next = await scanFolder(root)
-      if (folderRef.current === root) setTreeIfChanged(next)
+      const next = await scanFolder(root, '', isKept)
+      if (folderRef.current === root && scanId === scanIdRef.current) setTreeIfChanged(next)
     } catch {
       // A folder removed mid-scan: the next check tries again.
     } finally {
       rescanning.current = false
     }
-  }, [setTreeIfChanged])
+  }, [isKept, setTreeIfChanged])
+
+  /** Rescans now and waits for it: after KimeruMD itself creates, renames or deletes something. */
+  const refreshTree = useCallback(async () => {
+    const root = folderRef.current
+    if (!root) return
+    const scanId = ++scanIdRef.current
+    try {
+      const next = await scanFolder(root, '', isKept)
+      if (folderRef.current === root && scanId === scanIdRef.current) setTreeIfChanged(next)
+    } catch {
+      // The next check tries again.
+    }
+  }, [isKept, setTreeIfChanged])
 
   /** FR-EC-001: one round of checks. Skipped while the previous one is still running. */
   const checkNow = useCallback(async () => {
@@ -386,6 +431,7 @@ export function WorkspaceProvider({ editor, children }: WorkspaceProviderProps) 
       }
       if (!(await leaveCurrentFile())) return
       folderRef.current = picked
+      keptFoldersRef.current = new Set()
       setFolder(picked)
       clearCurrentFile()
       pendingTargetRef.current = null
@@ -396,9 +442,10 @@ export function WorkspaceProvider({ editor, children }: WorkspaceProviderProps) 
       setTree(shallow)
       setScanning(true)
       rescanning.current = true
+      const scanId = ++scanIdRef.current
       void scanFolder(picked)
         .then((full) => {
-          if (folderRef.current !== picked) return
+          if (folderRef.current !== picked || scanId !== scanIdRef.current) return
           treeRef.current = full
           setTree(full)
         })
@@ -418,6 +465,7 @@ export function WorkspaceProvider({ editor, children }: WorkspaceProviderProps) 
       if (!(await leaveCurrentFile())) return
       folderRef.current = null
       treeRef.current = []
+      keptFoldersRef.current = new Set()
       setFolder(null)
       setTree([])
       setScanning(false)
@@ -646,6 +694,207 @@ export function WorkspaceProvider({ editor, children }: WorkspaceProviderProps) 
     [],
   )
 
+  /** The folder at a workspace path, or null with a notice if it can't be reached. */
+  const folderFor = useCallback(async (path: string, action: string) => {
+    const root = folderRef.current
+    if (!root) return null
+    try {
+      return await folderAt(root, path)
+    } catch (error) {
+      setNotice({ kind: 'error', message: `Couldn't ${action}: ${errorMessage(error)}.` })
+      return null
+    }
+  }, [])
+
+  // KIMP-001 HLR-CD-01.
+  const createFile = useCallback(
+    (folderPath: string, rawName: string) =>
+      run(async (): Promise<ItemResult> => {
+        const typed = rawName.trim()
+        const problem = nameProblem(typed)
+        if (problem) return { error: problem }
+        const name = withMarkdownExtension(typed)
+        if (!isMarkdownName(name)) {
+          return { error: 'Use .md or .markdown, so the file shows in the explorer.' }
+        }
+        const dir = await folderFor(folderPath, `create ${name}`)
+        if (!dir) return {}
+        if (await isNameTaken(dir, name)) return { error: `${name} already exists here.` }
+        // FR-CD-005: the previous file autosaves first (KIMP-031).
+        if (!(await leaveCurrentFile())) return {}
+        const path = joinPath(folderPath, name)
+        let disk: DiskFile
+        let handle: FileSystemFileHandle
+        try {
+          handle = await createEmptyFile(dir, name)
+          disk = await readDiskFile(handle)
+        } catch (error) {
+          setNotice({ kind: 'error', message: `Couldn't create ${path}: ${errorMessage(error)}.` })
+          return {}
+        }
+        await refreshTree()
+        showLoaded({ path, name, handle }, disk.bytes, disk.lastModified, NEW_FILE_VIEW)
+        return { path }
+      }),
+    [run, folderFor, leaveCurrentFile, refreshTree, showLoaded],
+  )
+
+  // KIMP-001 HLR-CD-02.
+  const newSingleFile = useCallback(async () => {
+    let handle: FileSystemFileHandle | null
+    try {
+      handle = await pickNewMarkdownFile()
+    } catch (error) {
+      setNotice({ kind: 'error', message: `Couldn't create the file: ${errorMessage(error)}.` })
+      return
+    }
+    if (!handle) return
+    const picked = handle
+    await run(() =>
+      openSingle(async () => {
+        let disk: DiskFile
+        try {
+          // The save dialog has asked about replacing an existing file. A new file starts empty.
+          await writeDiskFile(picked, new Uint8Array())
+          disk = await readDiskFile(picked)
+        } catch (error) {
+          setNotice({
+            kind: 'error',
+            message: `Couldn't create ${picked.name}: ${errorMessage(error)}.`,
+          })
+          return
+        }
+        showLoaded(
+          { path: picked.name, name: picked.name, handle: picked },
+          disk.bytes,
+          disk.lastModified,
+          NEW_FILE_VIEW,
+        )
+      }),
+    )
+  }, [run, openSingle, showLoaded])
+
+  // KIMP-033 HLR-MF-01.
+  const createFolder = useCallback(
+    (folderPath: string, rawName: string) =>
+      run(async (): Promise<ItemResult> => {
+        const name = rawName.trim()
+        const problem = nameProblem(name)
+        if (problem) return { error: problem }
+        const dir = await folderFor(folderPath, `create ${name}`)
+        if (!dir) return {}
+        if (await isNameTaken(dir, name)) return { error: `${name} already exists here.` }
+        const path = joinPath(folderPath, name)
+        try {
+          await createFolderIn(dir, name)
+        } catch (error) {
+          setNotice({ kind: 'error', message: `Couldn't create ${path}: ${errorMessage(error)}.` })
+          return {}
+        }
+        keptFoldersRef.current.add(path)
+        await refreshTree()
+        return { path }
+      }),
+    [run, folderFor, refreshTree],
+  )
+
+  // KIMP-033 HLR-MF-02.
+  const renameItem = useCallback(
+    (path: string, rawName: string) =>
+      run(async (): Promise<ItemResult> => {
+        const root = folderRef.current
+        const node = findNode(treeRef.current, path)
+        if (!root || !node) return {}
+        const name = rawName.trim()
+        const problem = nameProblem(name)
+        if (problem) return { error: problem }
+        if (name === node.name) return { path }
+        const parent = parentPath(path)
+        const dir = await folderFor(parent, `rename ${path}`)
+        if (!dir) return {}
+        // FR-MF-002. A change of case only is the same name to Windows, and allowed.
+        if (await isNameTaken(dir, name, node.name))
+          return { error: `${name} already exists here.` }
+        const newPath = joinPath(parent, name)
+        // DR-MF-02.2: the current file (or the folder holding it) autosaves first.
+        const current = fileRef.current
+        const movesCurrent = !!current && isWithin(current.path, path)
+        if (movesCurrent && !(await leaveCurrentFile())) return {}
+        try {
+          await renameEntry(dir, node.handle, name)
+        } catch (error) {
+          setNotice({
+            kind: 'error',
+            message:
+              error instanceof PartialCopyError
+                ? `Couldn't rename ${path}: ${error.message}. ${path} is unchanged, but a partial copy was left at ${joinPath(parent, error.copyName)}: delete it before trying again.`
+                : `Couldn't rename ${path}: ${errorMessage(error)}.`,
+          })
+          await refreshTree()
+          return {}
+        }
+        keptFoldersRef.current = new Set(
+          [...keptFoldersRef.current].map((kept) =>
+            isWithin(kept, path) ? newPath + kept.slice(path.length) : kept,
+          ),
+        )
+        if (current && movesCurrent && fileRef.current === current) {
+          // It stays open under its new path, without reloading the editor.
+          const filePath = newPath + current.path.slice(path.length)
+          const fileName = filePath.slice(filePath.lastIndexOf('/') + 1)
+          try {
+            const handle = await (await parentFolder(root, filePath)).getFileHandle(fileName)
+            const disk = await readDiskFile(handle)
+            // A copy (when move isn't available) has a new modified time, but the same text.
+            if (savedRef.current)
+              savedRef.current = { ...savedRef.current, lastModified: disk.lastModified }
+            setCurrentFile({ ...current, path: filePath, name: fileName, handle })
+          } catch (error) {
+            setNotice({
+              kind: 'error',
+              message: `Renamed, but couldn't reopen ${filePath}: ${errorMessage(error)}.`,
+            })
+            clearCurrentFile()
+          }
+        }
+        await refreshTree()
+        return { path: newPath }
+      }),
+    [run, folderFor, leaveCurrentFile, setCurrentFile, clearCurrentFile, refreshTree],
+  )
+
+  // KIMP-033 HLR-MF-03.
+  const deleteItem = useCallback(
+    (path: string) =>
+      run(async () => {
+        const node = findNode(treeRef.current, path)
+        if (!node) return
+        const dir = await folderFor(parentPath(path), `delete ${path}`)
+        if (!dir) return
+        try {
+          await deleteEntry(dir, node.name, node.handle.kind)
+        } catch (error) {
+          setNotice({ kind: 'error', message: `Couldn't delete ${path}: ${errorMessage(error)}.` })
+          await refreshTree()
+          return
+        }
+        // DR-MF-03.3: deleting the current file clears the editor. Its edits went with it.
+        const current = fileRef.current
+        if (current && isWithin(current.path, path)) clearCurrentFile()
+        keptFoldersRef.current = new Set(
+          [...keptFoldersRef.current].filter((kept) => !isWithin(kept, path)),
+        )
+        await refreshTree()
+      }),
+    [run, folderFor, clearCurrentFile, refreshTree],
+  )
+
+  const countFiles = useCallback(async (path: string) => {
+    const node = findNode(treeRef.current, path)
+    if (!node) return 0
+    return node.kind === 'file' ? 1 : countFilesIn(node.handle)
+  }, [])
+
   const confirmLargeFile = useCallback(
     () =>
       run(async () => {
@@ -695,6 +944,13 @@ export function WorkspaceProvider({ editor, children }: WorkspaceProviderProps) 
       saveMineAsCopy,
       saveAgain,
       closeFile,
+      canCreateSingleFile: supportsSaveFilePicker(),
+      newSingleFile,
+      createFile,
+      createFolder,
+      renameItem,
+      deleteItem,
+      countFiles,
     }),
     [
       folder,
@@ -723,6 +979,12 @@ export function WorkspaceProvider({ editor, children }: WorkspaceProviderProps) 
       saveMineAsCopy,
       saveAgain,
       closeFile,
+      newSingleFile,
+      createFile,
+      createFolder,
+      renameItem,
+      deleteItem,
+      countFiles,
     ],
   )
 

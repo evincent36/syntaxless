@@ -1,5 +1,5 @@
 // Public surface of the document-management module.
-export { Explorer, SETTLE_DELAY_MS } from './explorer'
+export { type CreateRequest, Explorer, SETTLE_DELAY_MS } from './explorer'
 export { FileNotices } from './file-notices'
 export { StartScreen } from './start-screen'
 export { StatusBar } from './status-bar'
@@ -12,6 +12,7 @@ export {
   saveStatusLabels,
   useWorkspace,
   type Conflict,
+  type ItemResult,
   type MarkdownSource,
   type OpenFile,
   type SaveStatus,

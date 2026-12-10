@@ -16,6 +16,13 @@ export class FakeFileSystem {
   permissionRequests = 0
   /** When set, writes fail with this DOMException name. */
   failWrites: string | null = null
+  /** When set, this many more writes succeed and the rest fail (a copy that fails partway). */
+  writesLeft: number | null = null
+  /**
+   * What handle.move() renames: everything, files only (it fails on folders), or nothing (it
+   * fails on every handle). It always exists, as in Edge and Chrome.
+   */
+  moveSupport: 'all' | 'files' | 'none' = 'all'
   /** Paths written by the app, in order. */
   readonly writes: string[] = []
   /** Paths whose File was read (getFile), in order. */
@@ -24,7 +31,7 @@ export class FakeFileSystem {
   private clock = 1_700_000_000_000
 
   constructor(name: string, tree: FakeTree) {
-    this.root = new FakeDirectoryHandle(this, name, '')
+    this.root = new FakeDirectoryHandle(this, name, null)
     this.add(this.root, tree)
   }
 
@@ -38,7 +45,7 @@ export class FakeFileSystem {
       if (typeof value === 'string' || value instanceof Uint8Array) {
         dir.files.set(name, { bytes: toBytes(value), lastModified: this.tick() })
       } else {
-        const child = new FakeDirectoryHandle(this, name, join(dir.path, name))
+        const child = new FakeDirectoryHandle(this, name, dir)
         dir.folders.set(name, child)
         this.add(child, value)
       }
@@ -55,6 +62,22 @@ export class FakeFileSystem {
       dir = next
     }
     return { dir, name }
+  }
+
+  /** Whether a file or folder exists at the path. */
+  has(path: string): boolean {
+    try {
+      const { dir, name } = this.locate(path)
+      return dir.files.has(name) || dir.folders.has(name)
+    } catch {
+      return false
+    }
+  }
+
+  /** The names in a folder (`''` for the root), folders and files, sorted. */
+  list(path = ''): string[] {
+    const dir = path ? this.locate(`${path}/_`).dir : this.root
+    return [...dir.folders.keys(), ...dir.files.keys()].sort()
   }
 
   entry(path: string): FakeEntry | undefined {
@@ -120,18 +143,26 @@ function join(parent: string, name: string) {
   return parent ? `${parent}/${name}` : name
 }
 
+function notFound(name: string) {
+  return new DOMException(`${name} not found`, 'NotFoundError')
+}
+
 class FakeDirectoryHandle {
   readonly kind = 'directory'
   readonly files = new Map<string, FakeEntry>()
   readonly folders = new Map<string, FakeDirectoryHandle>()
   private readonly fs: FakeFileSystem
-  readonly name: string
-  readonly path: string
+  name: string
+  parent: FakeDirectoryHandle | null
 
-  constructor(fs: FakeFileSystem, name: string, path: string) {
+  constructor(fs: FakeFileSystem, name: string, parent: FakeDirectoryHandle | null) {
     this.fs = fs
     this.name = name
-    this.path = path
+    this.parent = parent
+  }
+
+  get path(): string {
+    return this.parent ? join(this.parent.path, this.name) : ''
   }
 
   async *values() {
@@ -145,16 +176,42 @@ class FakeDirectoryHandle {
 
   async getFileHandle(name: string, options?: { create?: boolean }) {
     if (!this.files.has(name)) {
-      if (!options?.create) throw new DOMException(`${name} not found`, 'NotFoundError')
+      if (!options?.create) throw notFound(name)
+      if (this.folders.has(name)) throw new DOMException(name, 'TypeMismatchError')
       this.files.set(name, { bytes: new Uint8Array(), lastModified: this.fs.tick() })
     }
     return new FakeFileHandle(this.fs, this, name)
   }
 
-  async getDirectoryHandle(name: string) {
-    const folder = this.folders.get(name)
-    if (!folder) throw new DOMException(`${name} not found`, 'NotFoundError')
+  async getDirectoryHandle(name: string, options?: { create?: boolean }) {
+    let folder = this.folders.get(name)
+    if (!folder) {
+      if (!options?.create) throw notFound(name)
+      if (this.files.has(name)) throw new DOMException(name, 'TypeMismatchError')
+      folder = new FakeDirectoryHandle(this.fs, name, this)
+      this.folders.set(name, folder)
+    }
     return folder
+  }
+
+  async removeEntry(name: string, options?: { recursive?: boolean }) {
+    if (this.fs.permission !== 'granted') throw new DOMException('denied', 'NotAllowedError')
+    if (this.files.delete(name)) return
+    const folder = this.folders.get(name)
+    if (!folder) throw notFound(name)
+    if (!options?.recursive && (folder.files.size > 0 || folder.folders.size > 0))
+      throw new DOMException(`${name} isn't empty`, 'InvalidModificationError')
+    this.folders.delete(name)
+  }
+
+  async move(newName: string) {
+    if (this.fs.permission !== 'granted') throw new DOMException('denied', 'NotAllowedError')
+    if (this.fs.moveSupport !== 'all' || !this.parent)
+      throw new DOMException('move not supported', 'NotSupportedError')
+    if (!this.parent.folders.has(this.name)) throw notFound(this.name)
+    this.parent.folders.delete(this.name)
+    this.name = newName
+    this.parent.folders.set(newName, this)
   }
 
   queryPermission() {
@@ -170,7 +227,7 @@ class FakeFileHandle {
   readonly kind = 'file'
   private readonly fs: FakeFileSystem
   private readonly dir: FakeDirectoryHandle
-  readonly name: string
+  name: string
 
   constructor(fs: FakeFileSystem, dir: FakeDirectoryHandle, name: string) {
     this.fs = fs
@@ -185,7 +242,7 @@ class FakeFileHandle {
   async getFile(): Promise<File> {
     if (this.fs.permission !== 'granted') throw new DOMException('denied', 'NotAllowedError')
     const entry = this.dir.files.get(this.name)
-    if (!entry) throw new DOMException(`${this.name} not found`, 'NotFoundError')
+    if (!entry) throw notFound(this.name)
     this.fs.reads.push(this.path)
     return new File([entry.bytes as Uint8Array<ArrayBuffer>], this.name, {
       lastModified: entry.lastModified,
@@ -195,6 +252,10 @@ class FakeFileHandle {
   async createWritable() {
     if (this.fs.permission !== 'granted') throw new DOMException('denied', 'NotAllowedError')
     if (this.fs.failWrites) throw new DOMException('write failed', this.fs.failWrites)
+    if (this.fs.writesLeft !== null) {
+      if (this.fs.writesLeft <= 0) throw new DOMException('write failed', 'QuotaExceededError')
+      this.fs.writesLeft -= 1
+    }
     const chunks: Uint8Array[] = []
     return {
       write: async (data: Uint8Array | string) => {
@@ -212,6 +273,17 @@ class FakeFileHandle {
         this.fs.writes.push(this.path)
       },
     }
+  }
+
+  async move(newName: string) {
+    if (this.fs.permission !== 'granted') throw new DOMException('denied', 'NotAllowedError')
+    if (this.fs.moveSupport === 'none')
+      throw new DOMException('move not supported', 'NotSupportedError')
+    const entry = this.dir.files.get(this.name)
+    if (!entry) throw notFound(this.name)
+    this.dir.files.delete(this.name)
+    this.dir.files.set(newName, entry)
+    this.name = newName
   }
 
   queryPermission() {

@@ -3,6 +3,7 @@ import { PanelLeftOpen } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Editor, type EditorHandle } from '@/modules/document-editing'
 import {
+  type CreateRequest,
   Explorer,
   FileNotices,
   StartScreen,
@@ -26,8 +27,9 @@ export function App() {
 }
 
 function Shell({ editorRef }: { editorRef: React.RefObject<EditorHandle | null> }) {
-  const { file, folder, save, markEdited } = useWorkspace()
+  const { file, folder, save, markEdited, canCreateSingleFile, newSingleFile } = useWorkspace()
   const [explorerOpen, setExplorerOpen] = useState(true)
+  const [createRequest, setCreateRequest] = useState<CreateRequest | null>(null)
   const [explorerWidth, setExplorerWidth] = useState(EXPLORER_WIDTH.initial)
   const dragStart = useRef<{ x: number; width: number } | null>(null)
 
@@ -39,12 +41,26 @@ function Shell({ editorRef }: { editorRef: React.RefObject<EditorHandle | null> 
         void save({ ask: true })
       } else if (matchesShortcut(event, shortcuts.toggleExplorer)) {
         event.preventDefault()
+        setCreateRequest(null)
         setExplorerOpen((open) => !open)
+      } else if (
+        matchesShortcut(event, shortcuts.newFile) ||
+        matchesShortcut(event, shortcuts.newFolder)
+      ) {
+        event.preventDefault()
+        const kind = event.shiftKey ? 'folder' : 'file'
+        if (folder) {
+          // The name is typed in the explorer, so it opens if collapsed.
+          setExplorerOpen(true)
+          setCreateRequest({ kind })
+        } else if (kind === 'file' && canCreateSingleFile) {
+          void newSingleFile()
+        }
       }
     }
     window.addEventListener('keydown', onKeyDown, { capture: true })
     return () => window.removeEventListener('keydown', onKeyDown, { capture: true })
-  }, [save])
+  }, [save, folder, canCreateSingleFile, newSingleFile])
 
   const clampWidth = (width: number) =>
     Math.min(EXPLORER_WIDTH.max, Math.max(EXPLORER_WIDTH.min, width))
@@ -68,7 +84,13 @@ function Shell({ editorRef }: { editorRef: React.RefObject<EditorHandle | null> 
         {explorerOpen ? (
           <>
             <div style={{ width: explorerWidth }} className="h-full shrink-0">
-              <Explorer onCollapse={() => setExplorerOpen(false)} />
+              <Explorer
+                createRequest={createRequest}
+                onCollapse={() => {
+                  setCreateRequest(null)
+                  setExplorerOpen(false)
+                }}
+              />
             </div>
             <div
               role="separator"

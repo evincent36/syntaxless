@@ -1,22 +1,50 @@
-// The explorer panel: the workspace's Markdown files as a tree (KIMP-025).
+// The explorer panel: the workspace's Markdown files as a tree (KIMP-025), where files and
+// folders are created, renamed and deleted (KIMP-001, KIMP-033).
 
-import { type KeyboardEvent, useEffect, useMemo, useRef, useState } from 'react'
+import {
+  Fragment,
+  type KeyboardEvent,
+  type MouseEvent,
+  type ReactNode,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import {
   ChevronDown,
   ChevronRight,
+  FilePlus,
   FileText,
+  Folder,
   FolderOpen,
+  FolderPlus,
   Loader2,
   PanelLeftClose,
+  Pencil,
   Search,
+  Trash2,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuSeparator,
+  ContextMenuShortcut,
+  ContextMenuTrigger,
+} from '@/components/ui/context-menu'
 import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
+import { ConfirmDialog, type Confirmation, NameInput } from './explorer-editing'
+import { parentPath } from './file-access'
+import { nameProblem } from './manage-files'
 import { useWorkspace } from './workspace'
 import {
   ancestorPaths,
   filterTree,
+  findNode,
+  isMarkdownName,
   type TreeFolder,
   type TreeRow,
   typeAheadIndex,
@@ -26,19 +54,50 @@ import {
 /** Moving through the tree with the keyboard loads only the file the user settles on (FR-XP-005). */
 export const SETTLE_DELAY_MS = 150
 
-interface ExplorerProps {
-  onCollapse: () => void
+/** A request from outside the explorer, such as a shortcut, to start a new file or folder. */
+export interface CreateRequest {
+  kind: 'file' | 'folder'
 }
 
-export function Explorer({ onCollapse }: ExplorerProps) {
+interface ExplorerProps {
+  onCollapse: () => void
+  /** Starts typing a new name in the tree. A new object is a new request. */
+  createRequest?: CreateRequest | null
+}
+
+/** The name being typed in the tree: a new file or folder in `parent`, or a new name for `path`. */
+type Editing =
+  { mode: 'new-file' | 'new-folder'; parent: string } | { mode: 'rename'; path: string }
+
+/** Paths of `from` and everything in it, moved to `to`. */
+function movePaths(paths: ReadonlySet<string>, from: string, to: string): Set<string> {
+  return new Set(
+    [...paths].map((path) =>
+      path === from || path.startsWith(`${from}/`) ? to + path.slice(from.length) : path,
+    ),
+  )
+}
+
+export function Explorer({ onCollapse, createRequest = null }: ExplorerProps) {
   const workspace = useWorkspace()
   const { folder, tree, scanning, file, selectFile } = workspace
   const [filter, setFilter] = useState('')
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => new Set())
   const [cursor, setCursor] = useState<string | null>(null)
+  const [editing, setEditing] = useState<Editing | null>(null)
+  const [editValue, setEditValue] = useState('')
+  const [editError, setEditError] = useState<string | null>(null)
+  const [confirmation, setConfirmation] = useState<Confirmation | null>(null)
+  // The row the context menu opened on, or null for the empty part of the tree.
+  const [menuTarget, setMenuTarget] = useState<string | null>(null)
   const treeRef = useRef<HTMLDivElement>(null)
   const filterRef = useRef<HTMLInputElement>(null)
+  const nameRef = useRef<HTMLInputElement>(null)
   const settleTimer = useRef<number | undefined>(undefined)
+  // While a name is being saved or confirmed, leaving the name field doesn't cancel it.
+  const holdName = useRef(false)
+  // What a context menu item does once the menu has closed and given focus back.
+  const afterMenu = useRef<(() => void) | null>(null)
 
   // DR-XP-02.2: when the current file changes, expand its folders and put the cursor on it.
   const currentPath = file?.path ?? null
@@ -58,6 +117,8 @@ export function Explorer({ onCollapse }: ExplorerProps) {
     setExpanded(new Set())
     setCursor(null)
     setFilter('')
+    setEditing(null)
+    setConfirmation(null)
   }
 
   const rows = useMemo(() => {
@@ -104,6 +165,164 @@ export function Explorer({ onCollapse }: ExplorerProps) {
   const isOpen = (row: TreeRow) =>
     row.node.kind === 'folder' && (filter.trim() !== '' || expanded.has(row.node.path))
 
+  /** KIMP-001 FR-CD-001: the folder a new item goes in, given the selected row. */
+  const targetFolder = (path: string | null): string => {
+    const node = path === null ? null : findNode(tree, path)
+    if (!node) return ''
+    return node.kind === 'folder' ? node.path : parentPath(node.path)
+  }
+
+  const startCreate = (kind: 'file' | 'folder', from: string | null = cursor) => {
+    if (!folder) return
+    const parent = targetFolder(from)
+    setFilter('')
+    if (parent) setExpanded((previous) => new Set([...previous, ...ancestorPaths(parent), parent]))
+    setEditing({ mode: kind === 'file' ? 'new-file' : 'new-folder', parent })
+    setEditValue('')
+    setEditError(null)
+  }
+
+  const startRename = (path: string) => {
+    const node = findNode(tree, path)
+    if (!node) return
+    setCursor(path)
+    setEditing({ mode: 'rename', path })
+    setEditValue(node.name)
+    setEditError(null)
+  }
+
+  const startDelete = async (path: string) => {
+    const node = findNode(tree, path)
+    if (!node) return
+    setCursor(path)
+    const files = node.kind === 'folder' ? await workspace.countFiles(path) : 1
+    setConfirmation({ kind: 'delete', node, files })
+  }
+
+  // A new request starts a name. The shell drops the request when the explorer collapses, so
+  // showing the explorer again doesn't repeat it.
+  const [seenRequest, setSeenRequest] = useState<CreateRequest | null>(null)
+  if (createRequest !== seenRequest) {
+    setSeenRequest(createRequest)
+    if (createRequest) startCreate(createRequest.kind)
+  }
+
+  const cancelEditing = () => {
+    if (holdName.current) return
+    setEditing(null)
+    setEditError(null)
+  }
+
+  const cancelAndFocusTree = () => {
+    cancelEditing()
+    treeRef.current?.focus()
+  }
+
+  /** Runs a create or rename. A problem with the name keeps the field open with the message. */
+  const finishEditing = async (
+    action: () => Promise<{ path?: string; error?: string }>,
+    done: (path: string | undefined) => void,
+  ) => {
+    holdName.current = true
+    let result: { path?: string; error?: string }
+    try {
+      result = await action()
+    } finally {
+      holdName.current = false
+    }
+    if (result.error) {
+      setEditError(result.error)
+      nameRef.current?.focus()
+      return
+    }
+    setEditing(null)
+    setEditError(null)
+    done(result.path)
+  }
+
+  const rename = (path: string, name: string) =>
+    finishEditing(
+      () => workspace.renameItem(path, name),
+      (newPath) => {
+        if (newPath) {
+          setExpanded((previous) => movePaths(previous, path, newPath))
+          setCursor(newPath)
+        }
+        treeRef.current?.focus()
+      },
+    )
+
+  const submitName = () => {
+    if (!editing || holdName.current) return
+    if (editing.mode === 'rename') {
+      const node = findNode(tree, editing.path)
+      const name = editValue.trim()
+      const problem = nameProblem(name)
+      if (problem) {
+        setEditError(problem)
+        return
+      }
+      // KIMP-033 FR-MF-001: confirm before a Markdown file leaves the explorer.
+      if (node?.kind === 'file' && name !== node.name && !isMarkdownName(name)) {
+        holdName.current = true
+        setConfirmation({ kind: 'rename-extension', path: editing.path, name })
+        return
+      }
+      void rename(editing.path, name)
+      return
+    }
+    const { parent } = editing
+    if (editing.mode === 'new-file') {
+      void finishEditing(
+        () => workspace.createFile(parent, editValue),
+        // The new file opens with the cursor in the editor; nothing else needs focus.
+        (path) => (path ? setCursor(path) : treeRef.current?.focus()),
+      )
+    } else {
+      void finishEditing(
+        () => workspace.createFolder(parent, editValue),
+        (path) => {
+          if (path) setCursor(path)
+          treeRef.current?.focus()
+        },
+      )
+    }
+  }
+
+  const onConfirm = async (confirmed: Confirmation) => {
+    setConfirmation(null)
+    if (confirmed.kind === 'rename-extension') {
+      holdName.current = false
+      await rename(confirmed.path, confirmed.name)
+      return
+    }
+    // DR-MF-03.3: the cursor moves to the next item (or the previous one, at the end).
+    const index = rows.findIndex((row) => row.node.path === confirmed.node.path)
+    const depth = rows[index]?.depth ?? 0
+    const following = rows.slice(index + 1).find((row) => row.depth <= depth)
+    const next = following ?? rows[index - 1]
+    await workspace.deleteItem(confirmed.node.path)
+    setCursor(next?.node.path ?? null)
+    treeRef.current?.focus()
+  }
+
+  const onCancelConfirmation = () => {
+    const cancelled = confirmation
+    setConfirmation(null)
+    if (cancelled?.kind === 'rename-extension') {
+      // Back to the name, to change it or press Escape.
+      holdName.current = false
+      window.setTimeout(() => nameRef.current?.focus())
+    }
+  }
+
+  const onTreeContextMenu = (event: MouseEvent<HTMLDivElement>) => {
+    const row = (event.target as HTMLElement).closest<HTMLElement>('[data-path]')
+    const path = row?.dataset.path ?? null
+    setMenuTarget(path)
+    if (path) setCursor(path)
+  }
+
   const onTreeKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const index = cursorIndex
     const row = rows[index]
@@ -141,6 +360,14 @@ export function Explorer({ onCollapse }: ExplorerProps) {
         if (row?.node.kind === 'folder') setFolderOpen(row.node.path, !isOpen(row))
         else if (row) openNow(row.node.path)
         break
+      case 'F2':
+        // KIMP-033 DR-MF-02.1.
+        if (row) startRename(row.node.path)
+        break
+      case 'Delete':
+        // KIMP-033 DR-MF-03.1.
+        if (row) void startDelete(row.node.path)
+        break
       default:
         if (
           event.key.length === 1 &&
@@ -168,6 +395,41 @@ export function Explorer({ onCollapse }: ExplorerProps) {
     }
   }
 
+  const nameInput = (label: string): ReactNode => (
+    <NameInput
+      label={label}
+      value={editValue}
+      error={editError}
+      inputRef={nameRef}
+      onChange={(value) => {
+        setEditValue(value)
+        setEditError(null)
+      }}
+      onSubmit={submitName}
+      onCancel={cancelAndFocusTree}
+      onBlur={cancelEditing}
+    />
+  )
+
+  /** The row where a new file or folder's name is typed, at the top of its folder. */
+  const newItemRow = (depth: number): ReactNode => {
+    const isFile = editing?.mode === 'new-file'
+    const Icon = isFile ? FileText : Folder
+    return (
+      <div
+        key="new-item"
+        role="treeitem"
+        aria-level={depth + 1}
+        aria-selected={false}
+        style={{ paddingLeft: `${depth * 14 + 8}px` }}
+        className="flex min-h-7 items-start gap-1.5 py-0.5 pr-2 text-sm"
+      >
+        <Icon className="mt-1.5 size-3.5 shrink-0 text-muted-foreground" />
+        {nameInput(isFile ? 'New file name' : 'New folder name')}
+      </div>
+    )
+  }
+
   const title = file?.name ?? folder?.name ?? 'Explorer'
 
   return (
@@ -185,6 +447,28 @@ export function Explorer({ onCollapse }: ExplorerProps) {
             role="status"
             className="size-3.5 animate-spin text-muted-foreground"
           />
+        )}
+        {folder && (
+          <>
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              aria-label="New file"
+              title="New file (Alt+N)"
+              onClick={() => startCreate('file')}
+            >
+              <FilePlus />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              aria-label="New folder"
+              title="New folder (Alt+Shift+N)"
+              onClick={() => startCreate('folder')}
+            >
+              <FolderPlus />
+            </Button>
+          </>
         )}
         {folder && workspace.canOpenFolder && (
           <Button
@@ -217,6 +501,12 @@ export function Explorer({ onCollapse }: ExplorerProps) {
               Open folder
             </Button>
           )}
+          {workspace.canCreateSingleFile && (
+            <Button variant="outline" size="sm" onClick={() => void workspace.newSingleFile()}>
+              <FilePlus data-icon="inline-start" />
+              New file
+            </Button>
+          )}
         </div>
       ) : (
         <>
@@ -232,62 +522,131 @@ export function Explorer({ onCollapse }: ExplorerProps) {
               className="h-7 pl-7 text-sm"
             />
           </div>
-          <div
-            ref={treeRef}
-            role="tree"
-            aria-label="Markdown files"
-            tabIndex={0}
-            aria-activedescendant={cursorIndex >= 0 ? rowId(cursorIndex) : undefined}
-            onKeyDown={onTreeKeyDown}
-            className="min-h-0 flex-1 overflow-auto px-1 pb-2 outline-none"
-          >
-            {rows.length === 0 && !scanning && (
-              <p className="px-3 py-2 text-sm text-muted-foreground">
-                {filter ? 'No matching files.' : 'No Markdown files in this folder.'}
-              </p>
-            )}
-            {rows.map((row, index) => {
-              const { node } = row
-              const isFolder = node.kind === 'folder'
-              const open = isOpen(row)
-              const current = node.kind === 'file' && node.path === file?.path
-              return (
-                <div
-                  key={node.path}
-                  id={rowId(index)}
-                  role="treeitem"
-                  aria-level={row.depth + 1}
-                  aria-expanded={isFolder ? open : undefined}
-                  aria-selected={current}
-                  aria-current={current ? 'page' : undefined}
-                  title={node.path}
-                  onClick={() => {
-                    setCursor(node.path)
-                    treeRef.current?.focus()
-                    if (isFolder) setFolderOpen(node.path, !open)
-                    else openNow(node.path)
-                  }}
-                  style={{ paddingLeft: `${row.depth * 14 + 8}px` }}
-                  className={cn(
-                    'flex h-7 cursor-pointer items-center gap-1.5 rounded-md pr-2 text-sm select-none hover:bg-sidebar-accent/70',
-                    current && 'bg-sidebar-accent font-medium text-sidebar-accent-foreground',
-                    index === cursorIndex && 'ring-1 ring-sidebar-ring ring-inset',
-                  )}
-                >
-                  {isFolder ? (
-                    open ? (
-                      <ChevronDown className="size-3.5 shrink-0 text-muted-foreground" />
-                    ) : (
-                      <ChevronRight className="size-3.5 shrink-0 text-muted-foreground" />
-                    )
-                  ) : (
-                    <FileText className="size-3.5 shrink-0 text-muted-foreground" />
-                  )}
-                  <span className="truncate">{node.name}</span>
-                </div>
-              )
-            })}
-          </div>
+          <ContextMenu>
+            <ContextMenuTrigger asChild>
+              <div
+                ref={treeRef}
+                role="tree"
+                aria-label="Markdown files"
+                tabIndex={0}
+                aria-activedescendant={cursorIndex >= 0 ? rowId(cursorIndex) : undefined}
+                onKeyDown={onTreeKeyDown}
+                onContextMenu={onTreeContextMenu}
+                className="min-h-0 flex-1 overflow-auto px-1 pb-2 outline-none"
+              >
+                {editing?.mode !== 'rename' && editing?.parent === '' && newItemRow(0)}
+                {rows.length === 0 && !scanning && !editing && (
+                  <p className="px-3 py-2 text-sm text-muted-foreground">
+                    {filter ? 'No matching files.' : 'No Markdown files in this folder.'}
+                  </p>
+                )}
+                {rows.map((row, index) => {
+                  const { node } = row
+                  const isFolder = node.kind === 'folder'
+                  const open = isOpen(row)
+                  const current = node.kind === 'file' && node.path === file?.path
+                  const renaming = editing?.mode === 'rename' && editing.path === node.path
+                  return (
+                    <Fragment key={node.path}>
+                      <div
+                        id={rowId(index)}
+                        role="treeitem"
+                        aria-level={row.depth + 1}
+                        aria-expanded={isFolder ? open : undefined}
+                        aria-selected={current}
+                        aria-current={current ? 'page' : undefined}
+                        title={node.path}
+                        data-path={node.path}
+                        onClick={() => {
+                          if (renaming) return
+                          setCursor(node.path)
+                          treeRef.current?.focus()
+                          if (isFolder) setFolderOpen(node.path, !open)
+                          else openNow(node.path)
+                        }}
+                        style={{ paddingLeft: `${row.depth * 14 + 8}px` }}
+                        className={cn(
+                          'flex min-h-7 cursor-pointer items-center gap-1.5 rounded-md pr-2 text-sm select-none hover:bg-sidebar-accent/70',
+                          current && 'bg-sidebar-accent font-medium text-sidebar-accent-foreground',
+                          index === cursorIndex && 'ring-1 ring-sidebar-ring ring-inset',
+                        )}
+                      >
+                        {isFolder ? (
+                          open ? (
+                            <ChevronDown className="size-3.5 shrink-0 text-muted-foreground" />
+                          ) : (
+                            <ChevronRight className="size-3.5 shrink-0 text-muted-foreground" />
+                          )
+                        ) : (
+                          <FileText className="size-3.5 shrink-0 text-muted-foreground" />
+                        )}
+                        {renaming ? (
+                          nameInput('New name')
+                        ) : (
+                          <span className="truncate">{node.name}</span>
+                        )}
+                      </div>
+                      {isFolder &&
+                        open &&
+                        editing?.mode !== 'rename' &&
+                        editing?.parent === node.path &&
+                        newItemRow(row.depth + 1)}
+                    </Fragment>
+                  )
+                })}
+              </div>
+            </ContextMenuTrigger>
+            {/* Menu items act once the menu has closed, so their name field or dialog keeps focus. */}
+            <ContextMenuContent
+              onCloseAutoFocus={(event) => {
+                const action = afterMenu.current
+                afterMenu.current = null
+                if (!action) return
+                event.preventDefault()
+                action()
+              }}
+            >
+              <ContextMenuItem
+                onSelect={() => (afterMenu.current = () => startCreate('file', menuTarget))}
+              >
+                <FilePlus />
+                New file
+                <ContextMenuShortcut>Alt+N</ContextMenuShortcut>
+              </ContextMenuItem>
+              <ContextMenuItem
+                onSelect={() => (afterMenu.current = () => startCreate('folder', menuTarget))}
+              >
+                <FolderPlus />
+                New folder
+                <ContextMenuShortcut>Alt+Shift+N</ContextMenuShortcut>
+              </ContextMenuItem>
+              {menuTarget !== null && (
+                <>
+                  <ContextMenuSeparator />
+                  <ContextMenuItem
+                    onSelect={() => (afterMenu.current = () => startRename(menuTarget))}
+                  >
+                    <Pencil />
+                    Rename
+                    <ContextMenuShortcut>F2</ContextMenuShortcut>
+                  </ContextMenuItem>
+                  <ContextMenuItem
+                    variant="destructive"
+                    onSelect={() => (afterMenu.current = () => void startDelete(menuTarget))}
+                  >
+                    <Trash2 />
+                    Delete
+                    <ContextMenuShortcut>Del</ContextMenuShortcut>
+                  </ContextMenuItem>
+                </>
+              )}
+            </ContextMenuContent>
+          </ContextMenu>
+          <ConfirmDialog
+            confirmation={confirmation}
+            onConfirm={(confirmed) => void onConfirm(confirmed)}
+            onCancel={onCancelConfirmation}
+          />
         </>
       )}
     </aside>

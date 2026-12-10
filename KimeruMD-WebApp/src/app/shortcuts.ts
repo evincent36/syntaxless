@@ -13,6 +13,10 @@ export const shortcuts = {
   save: { key: 's', ctrl: true, label: 'Ctrl+S' },
   /** Collapse or show the explorer (KIMP-025 DR-XP-01.5). */
   toggleExplorer: { key: 'e', ctrl: true, shift: true, label: 'Ctrl+Shift+E' },
+  /** New file: browsers reserve Ctrl+N (KIMP-001 DR-CD-01.1, OQ-01). */
+  newFile: { key: 'n', alt: true, label: 'Alt+N' },
+  /** New folder (KIMP-033 DR-MF-01.1). */
+  newFolder: { key: 'n', alt: true, shift: true, label: 'Alt+Shift+N' },
 } satisfies Record<string, Shortcut>
 
 export function matchesShortcut(event: KeyboardEvent, shortcut: Shortcut): boolean {

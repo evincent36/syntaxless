@@ -21,14 +21,32 @@ export function isNotFound(error: unknown): boolean {
   return error instanceof DOMException && error.name === 'NotFoundError'
 }
 
+/** A folder, given its path relative to the workspace root (`''` for the root). */
+export async function folderAt(
+  root: FileSystemDirectoryHandle,
+  path: string,
+): Promise<FileSystemDirectoryHandle> {
+  let dir = root
+  for (const part of path ? path.split('/') : []) dir = await dir.getDirectoryHandle(part)
+  return dir
+}
+
 /** The folder holding a file, given its path relative to the workspace root. */
 export async function parentFolder(
   root: FileSystemDirectoryHandle,
   path: string,
 ): Promise<FileSystemDirectoryHandle> {
-  let dir = root
-  for (const part of path.split('/').slice(0, -1)) dir = await dir.getDirectoryHandle(part)
-  return dir
+  return folderAt(root, parentPath(path))
+}
+
+/** `a/b/c.md` gives `a/b`; a name at the root gives `''`. */
+export function parentPath(path: string): string {
+  const slash = path.lastIndexOf('/')
+  return slash < 0 ? '' : path.slice(0, slash)
+}
+
+export function joinPath(parent: string, name: string): string {
+  return parent ? `${parent}/${name}` : name
 }
 
 /** `name.kimeru-conflict.md`, or `name.kimeru-conflict-2.md` and so on if that exists (FR-EC-008). */
@@ -67,6 +85,25 @@ export async function pickMarkdownFile(): Promise<FileSystemFileHandle | null> {
       multiple: false,
     })
     return handles?.[0] ?? null
+  } catch (error) {
+    if (isAbort(error)) return null
+    throw error
+  }
+}
+
+export function supportsSaveFilePicker(): boolean {
+  return typeof window.showSaveFilePicker === 'function'
+}
+
+/** KIMP-001 FR-CD-006: where to save a new file when no folder is open. Null if cancelled. */
+export async function pickNewMarkdownFile(): Promise<FileSystemFileHandle | null> {
+  try {
+    return (
+      (await window.showSaveFilePicker?.({
+        suggestedName: 'untitled.md',
+        types: MARKDOWN_PICKER_TYPES,
+      })) ?? null
+    )
   } catch (error) {
     if (isAbort(error)) return null
     throw error
