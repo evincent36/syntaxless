@@ -24,7 +24,7 @@ Claude Code's files use syntax that generic Markdown editors mangle. Rules and s
 ### HLR-FM-02: Preserve `@path` imports
 
 - **DR-FM-02.1** A line containing an `@path` reference (for example `@docs/04-development/workflow.md` or `@~/.claude/my-instructions.md`) is saved exactly as written: no escaping, and it isn't turned into a link or email address.
-- **DR-FM-02.2** `@path` references are shown styled as references, and `Ctrl+click` opens the referenced file when it's inside the workspace (KIMP-029).
+- **DR-FM-02.2** `@path` references are shown styled as references. Following them with `Ctrl+click` is KIMP-029 DR-FL-01.3 (moved there on 2026-12-09, because it needs the workspace).
 
 ### HLR-FM-03: Preserve other syntax Claude Code relies on
 
@@ -36,6 +36,20 @@ Claude Code's files use syntax that generic Markdown editors mangle. Rules and s
 - Validating frontmatter fields against Claude Code's schema.
 - TOML (`+++`) frontmatter. A `+++` block is ordinary content and is preserved like any other.
 - Editing frontmatter as a form (key-value fields). Text editing is enough.
+
+## Verification
+
+Tests are in `KimeruMD-WebApp/src/modules/markdown-processing/` unless another folder is named.
+
+| Requirement | How |
+|---|---|
+| DR-FM-01.1, FR-FM-001 | `frontmatter.test.ts`; `round-trip.test.ts` (fixtures with frontmatter, in every variant); `document-editing/editor.test.tsx` |
+| DR-FM-01.2 | `document-editing/properties-block.test.tsx`, `document-editing/editor.test.tsx` |
+| FR-FM-002 | `frontmatter.test.ts` "saves invalid YAML as typed"; `document-editing/properties-block.test.tsx` "warns about invalid YAML" |
+| DR-FM-02.1 | `keep-literals.test.ts`; `round-trip.test.ts` "keeps @path imports unescaped in an edited paragraph" |
+| DR-FM-02.2 | `document-editing/editor.test.tsx` "styles @path imports as references" |
+| DR-FM-03.1 | `round-trip.test.ts` "keeps HTML blocks, comments and XML-style tags next to an edited block" |
+| DR-FM-03.2 | `round-trip.test.ts` "opening and saving without edits" for `CLAUDE.md` and `.claude/rules/frontend.md` |
 
 ## Open questions
 

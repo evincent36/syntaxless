@@ -8,7 +8,7 @@ KimeruMD is a personal tool for maintaining the Markdown files in software repos
 
 - **Work on a folder, not a single file.** Open a repository folder and move between its Markdown files from an explorer panel.
 - **Expect files to change underneath.** Claude Code edits the same files while they are open, so KimeruMD must notice external changes and never silently overwrite them.
-- **Keep Git diffs clean.** Saving must never change content the user didn't edit. A file may be restyled once, on its first save, to KimeruMD's fixed Markdown style; after that, saves change only what was edited ([ADR-0002](../03-design/decisions/ADR-0002-crepe-and-markdown-style.md)).
+- **Keep Git diffs clean.** Saving must never change content the user didn't edit. Blocks the user didn't edit keep their original text, and an edited block may be restyled to KimeruMD's fixed Markdown style, so a save changes only the edited blocks' lines ([ADR-0002](../03-design/decisions/ADR-0002-crepe-and-markdown-style.md)).
 - **Respect the files' conventions.** YAML frontmatter, `@path` imports in `CLAUDE.md`, tables and fenced code blocks must survive editing unchanged.
 
 ## Problem
@@ -83,7 +83,7 @@ Status is blank until work starts, 🔄 once development starts, and ✅ once th
 
 ## Delivery order
 
-A recommended order. Change it freely, but do the foundation first, because it tests the biggest risk: that saving never changes content, and that reformatting is limited to a one-off style change (see the known risks in [tech-stack.md](../03-design/architecture/tech-stack.md#known-risks)).
+A recommended order. Change it freely, but do the foundation first, because it tests the biggest risk: that saving never changes content, and that restyling is limited to the edited blocks (see the known risks in [tech-stack.md](../03-design/architecture/tech-stack.md#known-risks)).
 
 1. **Project setup:** done once, before any feature, as its own commit. See [Project setup](#project-setup).
 2. **Foundation:** prove round-trips with Crepe on real repository files: KIMP-019, 018, 021, 027 and 028. KIMP-020, 022 and 023 are covered by these tests and stay in force for every later feature.

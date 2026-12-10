@@ -13,6 +13,9 @@ The terms used in the code, the UI and the docs. Each term has one meaning. Add 
 | Autosave | Saving the current file after a pause in editing and before switching files. |
 | External change | A change made to a file on disk by another tool, such as Claude Code, since KimeruMD last loaded or saved it. |
 | Fixed style | The one Markdown style KimeruMD writes (`-` bullets, `**bold**`, compact tables and so on), defined in KIMP-018. |
-| First-save restyle | The one-off, style-only diff when KimeruMD first saves a file written in another style. Content never changes. |
-| Clean save | A save of a file already in the fixed style that changes only the lines the user edited, so `git diff` shows nothing else. |
+| Preserved source | Milkdown's `preserveSource`: a block the user didn't edit is saved with its original text. Only edited blocks are rewritten (ADR-0002). |
+| Clean save | A save that changes only the lines of the blocks the user edited, so `git diff` shows nothing else. |
+| Frontmatter | The YAML block between `---` lines at the very top of a file, as in `.claude/rules/*.md`. |
+| Properties block | The collapsible block at the top of the editor where a file's frontmatter is shown and edited as text. |
+| `@path` import | A Claude Code reference such as `@docs/x.md` that pulls another file into `CLAUDE.md`. Saved exactly as written. |
 | Unsupported content | Markdown syntax the editor can't show visually. It must be kept unchanged when the document is saved. |

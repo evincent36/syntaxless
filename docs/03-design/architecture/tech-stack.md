@@ -11,7 +11,7 @@ The application follows a modular frontend architecture, prioritizing simplicity
 - **Framework:** React + TypeScript
 - **Build Tool:** Vite
 - **Package Manager:** npm
-- **Markdown Editor:** Milkdown **Crepe** (Milkdown's ready-made editor), configured through its feature flags; Latex and AI features off ([ADR-0002](../decisions/ADR-0002-crepe-and-markdown-style.md)). Packages Crepe brings with it (such as CodeMirror for code blocks) are approved along with it
+- **Markdown Editor:** Milkdown **Crepe** (Milkdown's ready-made editor), configured through its feature flags, with `preserveSource` on; Latex and AI features off ([ADR-0002](../decisions/ADR-0002-crepe-and-markdown-style.md)). Packages Crepe brings with it (such as CodeMirror for code blocks) are approved along with it
 - **Editor Engine:** ProseMirror (provided through Milkdown)
 - **Markdown Processing:** Remark ecosystem (provided through Milkdown)
 - **UI Components:** shadcn/ui (the packages a shadcn component installs are approved along with it)
@@ -22,6 +22,7 @@ The application follows a modular frontend architecture, prioritizing simplicity
 - **Component Testing:** React Testing Library
 - **End-to-End Testing:** Playwright
 - **Code Quality:** ESLint + Prettier
+- **YAML:** `yaml` (eemeli/yaml), only to warn about invalid frontmatter (KIMP-027). The frontmatter text is always saved as typed
 
 Milkdown is the primary editing engine and is responsible for visual document editing, structured document representation, and Markdown parsing and generation.
 
@@ -143,7 +144,7 @@ Custom Markdown processing must only be introduced when existing Milkdown capabi
 
 ### Known risks
 
-- **Changes on save (KIMP-027, 028).** Milkdown rebuilds the Markdown from its document model when saving. A one-off restyle to KimeruMD's fixed style on a file's first save is accepted ([ADR-0002](../decisions/ADR-0002-crepe-and-markdown-style.md)). The risk is changes to *content*: text, link targets, code, frontmatter or `@path` lines altered or dropped. The foundation work must test real repository files (`CLAUDE.md`, `.claude/rules/*.md`, `docs/`): the first save may only change style, and a second save without edits must change nothing. Fix any content change before building editing features, and record the findings in ADR-0002.
+- **Changes on save (KIMP-027, 028).** Milkdown rebuilds the Markdown from its document model when saving. The foundation work resolved this for the current features: with `preserveSource`, untouched blocks keep their text, and the content changes found in edited blocks (`@path` imports, alert markers, wiki links) are fixed ([ADR-0002](../decisions/ADR-0002-crepe-and-markdown-style.md)). The risk stays open for every later feature: a newly enabled Crepe feature or plugin can change content, so it must pass the round-trip tests in `markdown-processing` before it ships.
 - **Folder access prompts.** The browser asks for permission to read and write the opened folder, and asks again in each new session.
 
 ## Deployment

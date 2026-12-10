@@ -32,6 +32,7 @@ The main way in is to open a repository folder, which becomes the workspace, and
 - **DR-OP-02.2** Problems loading a file never lose data or lock up the app.
   - **FR-OP-008** If the file can't be read (deleted, or permission revoked), show a message and keep the previous file open.
   - **FR-OP-009** A file over 1 MB shows a warning before loading. See OQ-02.
+  - **FR-OP-010** A file that isn't valid UTF-8 opens read-only, with a warning that it can't be saved (KIMP-019 DR-PR-02.2).
 
 ### HLR-OP-03: Open a single file without a folder
 

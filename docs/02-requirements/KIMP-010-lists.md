@@ -29,7 +29,7 @@ Lists are common in repository docs: rules, checklists, steps and Claude Code ta
 
 ### HLR-LS-03: Write lists in the fixed style without changing their meaning
 
-- **DR-LS-03.1** Lists are written with `-` bullets and `1.` style numbering (KIMP-018). Other markers in an existing file (`*`, `+`) may be normalised on first save (KIMP-028).
+- **DR-LS-03.1** Lists are written with `-` bullets and `1.` style numbering (KIMP-018). Other markers in an existing file (`*`, `+`, `1)`) are kept, also when the list is edited (KIMP-028).
 - **DR-LS-03.2** A numbered list's start number is kept (a list starting at `3.` still starts at 3).
 - **DR-LS-03.3** Tight lists (no blank lines between items) stay tight and loose lists stay loose, because that changes how they render.
 

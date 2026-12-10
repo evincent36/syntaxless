@@ -29,7 +29,7 @@ GFM tables are used heavily in repository docs (feature lists, ADR indexes, test
 
 ### HLR-TA-03: Write tables in the fixed style
 
-- **DR-TA-03.1** Tables are written compact (`| a | b |`, no padding), as in this repo's docs (KIMP-018). Padded tables in an existing file may be normalised on first save (KIMP-028).
+- **DR-TA-03.1** Tables are written compact (`| a | b |`, no padding), as in this repo's docs (KIMP-018). Padded tables in an existing file may be normalised when the table is edited (KIMP-028).
 - **DR-TA-03.2** Cell content and column alignment are never changed by normalisation.
 
 ## Out of scope

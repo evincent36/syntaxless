@@ -23,8 +23,8 @@ Code blocks are everywhere in repository docs: commands, config, folder layouts 
 ### HLR-CB-02: Keep code block content and syntax exactly
 
 - **DR-CB-02.1** The content is saved byte for byte. No escaping, trimming or tab conversion.
-- **DR-CB-02.2** The full info string is always kept. Fences are written with backticks (KIMP-018); tilde fences in an existing file may be normalised on first save (KIMP-028).
-- **DR-CB-02.3** Indented code blocks (four spaces) are shown as code blocks. They may be normalised to fenced blocks on first save; their content is unchanged.
+- **DR-CB-02.2** The full info string is always kept. Fences are written with backticks (KIMP-018); tilde fences in an existing file may be normalised when the block is edited (KIMP-028).
+- **DR-CB-02.3** Indented code blocks (four spaces) are shown as code blocks. They may be normalised to fenced blocks when the block is edited; their content is unchanged.
 - **DR-CB-02.4** A fenced block containing three backticks is written with a longer fence so it stays valid.
 
 ## Out of scope

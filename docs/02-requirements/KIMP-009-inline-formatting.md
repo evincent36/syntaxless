@@ -21,7 +21,7 @@
 
 ### HLR-IF-02: Keep the file's existing inline syntax
 
-- **DR-IF-02.1** Inline formatting is written in the fixed style (KIMP-018): `**bold**`, `*italic*`, `~~strike~~` and single backticks. Other markers in an existing file (`_`, `__`) may be normalised on first save (KIMP-028).
+- **DR-IF-02.1** Inline formatting is written in the fixed style (KIMP-018): `**bold**`, `*italic*`, `~~strike~~` and single backticks. Other markers in an existing file (`_`, `__`) are kept, also when the text is edited (KIMP-028).
 - **DR-IF-02.2** The formatted text itself is never changed by normalisation.
 - **DR-IF-02.3** Inline code containing a backtick is written with enough backticks to stay valid.
 

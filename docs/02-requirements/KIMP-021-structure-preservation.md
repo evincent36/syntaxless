@@ -24,6 +24,16 @@ KIMP-021 guarantees that the *meaning* of a document survives a round-trip. KIMP
 
 - Byte-for-byte preservation of untouched lines (KIMP-028).
 
+## Verification
+
+Tests are in `KimeruMD-WebApp/src/modules/markdown-processing/` unless another folder is named.
+
+| Requirement | How |
+|---|---|
+| DR-PS-01.1, FR-PS-001 | `round-trip.test.ts` "parses back to the same document" for every fixture |
+| DR-PS-01.2, FR-PS-002 | `round-trip.test.ts` "editing one block": every block of every fixture is edited in turn, and every other block is compared with the original |
+| DR-PS-01.3 | `round-trip.test.ts` "keeps whitespace that matters" |
+
 ## Open questions
 
 None yet.

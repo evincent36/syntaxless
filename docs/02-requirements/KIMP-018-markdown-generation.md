@@ -22,7 +22,7 @@ Generation (serialisation) turns the editor's document back into Markdown text f
 
 ### HLR-GN-02: Use consistent, conventional syntax for new content
 
-- **DR-GN-02.1** KimeruMD writes one fixed style ([ADR-0002](../03-design/decisions/ADR-0002-crepe-and-markdown-style.md)), for new content, edited blocks and any element whose original style can't be kept (KIMP-028):
+- **DR-GN-02.1** KimeruMD writes one fixed style ([ADR-0002](../03-design/decisions/ADR-0002-crepe-and-markdown-style.md)), for new content and for blocks the user edits. Blocks that weren't edited keep their original text (KIMP-028). Where Milkdown knows an element's original marker (bullets, numbering, emphasis), it keeps it, also in an edited block, and so does a marker the user types (for example `* ` starting a list):
 
   | Element | Fixed style |
   |---|---|
@@ -32,9 +32,10 @@ Generation (serialisation) turns the editor's document back into Markdown text f
   | Bold, italic, strikethrough | `**bold**`, `*italic*`, `~~strike~~` |
   | Code blocks | Fenced with three backticks (longer if the content contains backticks) |
   | Horizontal rules | `---` |
-  | Links and images | Inline (`[text](url)`); existing reference definitions are kept |
-  | Tables | Compact: `\| a \| b \|` with a `\|---\|---\|` delimiter row, no padding |
+  | Links and images | Inline (`[text](url)`). A reference link in an edited block becomes inline with the same URL and title; its definition is kept while any block still uses it |
+  | Tables | Compact, no padding: `\| a \| b \|` with a `\| - \| - \|` delimiter row (`\| :- \|` for an aligned column; Crepe makes a new table's columns left-aligned) |
   | Blank lines | One between blocks |
+  | Hard line breaks | A backslash at the end of the line |
 
 - **DR-GN-02.2** The fixed style is configured in one place in `markdown-processing`, and is covered by a test that generates every element.
 - **DR-GN-02.3** Paragraph text isn't wrapped at a fixed width. Lines stay as the user typed them.
@@ -43,6 +44,17 @@ Generation (serialisation) turns the editor's document back into Markdown text f
 
 - Generating other formats (HTML, PDF).
 - Copying each file's own style (decided against in ADR-0002).
+
+## Verification
+
+Tests are in `KimeruMD-WebApp/src/modules/markdown-processing/` unless another folder is named.
+
+| Requirement | How |
+|---|---|
+| DR-GN-01.1, FR-GN-001 | `round-trip.test.ts` "parses back to the same document" (normal form) and "editing one block" (the generated Markdown parses back to the edited document) |
+| DR-GN-01.2 | `round-trip.test.ts` "escapes only where needed, and never inside code"; `markdown-style.test.ts` (`\*literal\*`) |
+| DR-GN-01.3 | By design: `markdown-config.ts` configures Milkdown's serialiser. The one custom rule (`keep-literals.ts`) is tested in `keep-literals.test.ts` |
+| DR-GN-02.1, DR-GN-02.2, DR-GN-02.3 | `markdown-style.test.ts` writes every element of new content and checks the output |
 
 ## Open questions
 

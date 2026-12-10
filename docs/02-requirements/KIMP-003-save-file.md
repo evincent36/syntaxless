@@ -23,6 +23,7 @@ Saving writes the current file back in place. Most saves are triggered by autosa
 - **DR-SV-01.3** The saved text keeps the file's conventions.
   - **FR-SV-003** Line endings, the final newline, the encoding and any byte order mark are kept as they were in the loaded file (KIMP-028).
   - **FR-SV-004** After a successful save, the saved text and the new modified time become the "last saved" copy.
+  - **FR-SV-006** Manual check (moved from KIMP-028 DR-MD-04.4): open this repo, save several docs without edits and confirm `git status` shows nothing, then edit them and confirm `git diff` shows only the edited blocks.
 - **DR-SV-01.4** Failed saves keep the user's work.
   - **FR-SV-005** If a write fails (permission revoked, file locked, disk full), the edits stay in the editor, the status shows "Save failed" with the reason, and the next autosave or `Ctrl+S` retries.
 

@@ -21,7 +21,7 @@
 ### HLR-BQ-02: Show and insert horizontal rules
 
 - **DR-BQ-02.1** Horizontal rules are shown as a divider and inserted from the toolbar, Insert > Horizontal rule, or by typing `---` and Enter.
-- **DR-BQ-02.2** Rules are written as `---` (KIMP-018). Other rule syntax in an existing file (`***`, `___`) may be normalised on first save (KIMP-028).
+- **DR-BQ-02.2** Rules are written as `---` (KIMP-018). Other rule syntax in an existing file (`***`, `___`) is kept until the rule is replaced (KIMP-028).
 - **DR-BQ-02.3** A rule directly under a line of text is never confused with a setext heading. A `---` line at the very start of a file is frontmatter (KIMP-027).
 
 ## Out of scope
