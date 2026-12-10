@@ -2,3 +2,4 @@
 export { AT_PATH_CLASS } from './at-path-decorations'
 export { createEditor, editorFeatures, type CreateEditorOptions } from './create-editor'
 export { Editor, type EditorHandle } from './editor'
+export type { EditorViewState } from './view-state'

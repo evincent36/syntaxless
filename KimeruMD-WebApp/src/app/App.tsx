@@ -105,6 +105,7 @@ function Shell({ editorRef }: { editorRef: React.RefObject<EditorHandle | null> 
               key={file.loadId}
               ref={editorRef}
               markdown={file.loadedText}
+              viewState={file.viewState}
               readOnly={file.notUtf8}
               onChange={markEdited}
             />

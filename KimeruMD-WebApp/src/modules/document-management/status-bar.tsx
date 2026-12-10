@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils'
 import { saveStatusLabels, useWorkspace } from './workspace'
 
 export function StatusBar() {
-  const { file, status, statusDetail, accessNeeded, grantAccess } = useWorkspace()
+  const { file, status, statusDetail, statusNote, accessNeeded, grantAccess } = useWorkspace()
   const label = saveStatusLabels[status]
 
   return (
@@ -13,6 +13,11 @@ export function StatusBar() {
       <span className="min-w-0 flex-1 truncate" data-testid="file-path">
         {file?.path ?? ''}
       </span>
+      {statusNote && (
+        <span role="status" data-testid="status-note">
+          {statusNote}
+        </span>
+      )}
       {file && (
         <span
           aria-live="polite"

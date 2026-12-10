@@ -18,3 +18,12 @@ vi.stubGlobal(
     }
   },
 )
+
+// jsdom doesn't lay out text, so ranges have no rectangles. Crepe's virtual cursor measures the
+// selection whenever it moves (for example when a reload restores the cursor's block).
+Range.prototype.getClientRects = function () {
+  return [] as unknown as DOMRectList
+}
+Range.prototype.getBoundingClientRect = function () {
+  return new DOMRect()
+}

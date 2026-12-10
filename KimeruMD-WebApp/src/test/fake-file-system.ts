@@ -143,8 +143,11 @@ class FakeDirectoryHandle {
     for await (const handle of this.values()) yield [handle.name, handle] as const
   }
 
-  async getFileHandle(name: string) {
-    if (!this.files.has(name)) throw new DOMException(`${name} not found`, 'NotFoundError')
+  async getFileHandle(name: string, options?: { create?: boolean }) {
+    if (!this.files.has(name)) {
+      if (!options?.create) throw new DOMException(`${name} not found`, 'NotFoundError')
+      this.files.set(name, { bytes: new Uint8Array(), lastModified: this.fs.tick() })
+    }
     return new FakeFileHandle(this.fs, this, name)
   }
 

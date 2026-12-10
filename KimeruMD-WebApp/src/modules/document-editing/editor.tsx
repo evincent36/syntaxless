@@ -1,5 +1,6 @@
 import { type Ref, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
 import type { Crepe } from '@milkdown/crepe'
+import { editorViewCtx } from '@milkdown/kit/core'
 import '@milkdown/crepe/theme/common/style.css'
 import '@milkdown/crepe/theme/frame.css'
 import {
@@ -10,16 +11,21 @@ import {
 } from '@/modules/markdown-processing'
 import { createEditor } from './create-editor'
 import { PropertiesBlock } from './properties-block'
+import { applyViewState, type EditorViewState, readViewState } from './view-state'
 
 export interface EditorHandle {
   /** The document's current Markdown, frontmatter included (KIMP-020). */
   getMarkdown: () => string
+  /** The cursor's block, focus and scroll position, or null before the editor is ready. */
+  getViewState: () => EditorViewState | null
 }
 
 interface EditorProps {
   /** The file's full text, as loaded. A new value loads a new document. */
   markdown?: string
   readOnly?: boolean
+  /** Where to put the cursor and scroll once loaded: the view state from before a reload. */
+  viewState?: EditorViewState | null
   /** Called after the user changes the document (the body after a short pause, or the frontmatter). */
   onChange?: () => void
   ref?: Ref<EditorHandle>
@@ -28,7 +34,13 @@ interface EditorProps {
 // The Crepe editor, with the file's frontmatter in a Properties block above it. Frontmatter is
 // kept outside Milkdown's document (Milkdown has no frontmatter node), so it's the one piece of
 // document content held in React state.
-export function Editor({ markdown = '', readOnly = false, onChange, ref }: EditorProps) {
+export function Editor({
+  markdown = '',
+  readOnly = false,
+  viewState = null,
+  onChange,
+  ref,
+}: EditorProps) {
   const rootRef = useRef<HTMLDivElement>(null)
   const crepeRef = useRef<Crepe | null>(null)
   const split = useMemo(() => splitFrontmatter(markdown), [markdown])
@@ -41,6 +53,9 @@ export function Editor({ markdown = '', readOnly = false, onChange, ref }: Edito
 
   const frontmatterRef = useRef<Frontmatter | null>(frontmatter)
   const onChangeRef = useRef(onChange)
+  const readyRef = useRef(false)
+  // Only the view state given with the document is applied, once, when the editor is ready.
+  const initialViewState = useRef(viewState)
   useEffect(() => {
     onChangeRef.current = onChange
   }, [onChange])
@@ -58,9 +73,18 @@ export function Editor({ markdown = '', readOnly = false, onChange, ref }: Edito
         if (crepeRef.current === crepe) onChangeRef.current?.()
       })
     })
+    readyRef.current = false
     const created = crepe.create()
+    void created.then(() => {
+      if (crepeRef.current !== crepe) return
+      readyRef.current = true
+      const state = initialViewState.current
+      initialViewState.current = null
+      if (state) crepe.editor.action((ctx) => applyViewState(ctx.get(editorViewCtx), state))
+    })
     return () => {
       crepeRef.current = null
+      readyRef.current = false
       void created.then(() => crepe.destroy())
     }
   }, [split])
@@ -73,7 +97,16 @@ export function Editor({ markdown = '', readOnly = false, onChange, ref }: Edito
     ref,
     () => ({
       getMarkdown: () =>
-        joinFrontmatter(frontmatterRef.current, crepeRef.current?.getMarkdown() ?? split.body),
+        joinFrontmatter(
+          frontmatterRef.current,
+          // Until the editor is ready the body can't have been edited.
+          crepeRef.current && readyRef.current ? crepeRef.current.getMarkdown() : split.body,
+        ),
+      getViewState: () => {
+        const crepe = crepeRef.current
+        if (!crepe || !readyRef.current) return null
+        return crepe.editor.action((ctx) => readViewState(ctx.get(editorViewCtx)))
+      },
     }),
     [split],
   )

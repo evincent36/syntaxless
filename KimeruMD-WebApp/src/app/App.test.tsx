@@ -407,7 +407,7 @@ describe('saving (KIMP-003)', () => {
     expect(fs.read('.claude/rules/frontend.md')).toBe('# Rewritten by Claude Code\n')
     fireEvent.click(item('CLAUDE.md'))
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      "couldn't be saved, so it's still open",
+      'Choose what to do in the banner first',
     )
     expect(screen.getByTestId('file-path')).toHaveTextContent('.claude/rules/frontend.md')
   })

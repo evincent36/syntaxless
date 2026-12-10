@@ -50,7 +50,7 @@ Tests are in `KimeruMD-WebApp/`: `src/modules/document-management/save-file.test
 | Requirement | How |
 |---|---|
 | FR-SV-001 | `save-file.test.ts` "writes nothing when the text is unchanged"; `App.test.tsx` "writes nothing when nothing changed"; `workspace.spec.ts` "saving without edits writes nothing" |
-| FR-SV-002 | `save-file.test.ts` "does not write when another tool changed the file", "writes when the file was only touched"; `App.test.tsx` "does not overwrite a file another tool changed"; `workspace.spec.ts` "does not overwrite a file changed on disk". The conflict choices come with KIMP-026: until then the status shows "Changed on disk" and nothing is written |
+| FR-SV-002 | `save-file.test.ts` "does not write when another tool changed the file", "writes when the file was only touched"; `App.test.tsx` "does not overwrite a file another tool changed"; `workspace.spec.ts` "does not overwrite a file changed on disk". The choices that follow are KIMP-026's |
 | FR-SV-003 | `save-file.test.ts` CRLF and byte order mark; `workspace.spec.ts` "Ctrl+S saves an edit and changes only the edited line" (a CRLF file) |
 | FR-SV-004 | `save-file.test.ts` "returns the new saved copy" |
 | FR-SV-008 | `workspace.spec.ts` "this repository's Markdown files": every tracked `.md` file in the repo, saved without edits, stays byte-identical with its modified time, and edits to `CLAUDE.md`, the project scope and the frontend rules change only the edited block. The `git status` and `git diff` check on the real folder is manual, as described above |

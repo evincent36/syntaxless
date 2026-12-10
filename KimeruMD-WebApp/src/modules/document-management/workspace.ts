@@ -1,11 +1,22 @@
-// Workspace state shared by the explorer, editor area and status bar (KIMP-002, KIMP-003, KIMP-025).
+// Workspace state shared by the explorer, editor area and status bar (KIMP-002, KIMP-003, KIMP-025,
+// KIMP-026, KIMP-031).
 // The provider is in workspace-context.tsx.
 
 import { createContext, use } from 'react'
+import type { EditorViewState } from '@/modules/document-editing'
 import type { TreeNode } from './workspace-tree'
 
 /** Files over this size show a warning before loading (KIMP-002 FR-OP-009). */
 export const LARGE_FILE_BYTES = 1024 * 1024
+
+/** Autosave runs once editing has paused this long (KIMP-031 DR-AS-01.1). */
+export const AUTOSAVE_DELAY_MS = 1000
+
+/** How often the current file and the tree are checked for external changes (KIMP-026 FR-EC-001). */
+export const CHECK_INTERVAL_MS = 2000
+
+/** How long a status bar note such as "Reloaded: changed on disk" stays (KIMP-026 FR-EC-004). */
+export const STATUS_NOTE_MS = 4000
 
 export type SaveStatus = 'saved' | 'unsaved' | 'saving' | 'failed' | 'changed-on-disk' | 'read-only'
 
@@ -21,6 +32,8 @@ export const saveStatusLabels: Record<SaveStatus, string> = {
 /** Where the editor's current Markdown comes from. */
 export interface MarkdownSource {
   getMarkdown: () => string
+  /** Where the user is, kept across a reload from disk. */
+  getViewState?: () => EditorViewState | null
 }
 
 export interface OpenFile {
@@ -34,10 +47,18 @@ export interface OpenFile {
   loadId: number
   /** Not valid UTF-8: opened read-only and never saved (FR-OP-010). */
   notUtf8: boolean
+  /** The cursor and scroll position to restore: set when the file is reloaded from disk. */
+  viewState: EditorViewState | null
 }
 
+/**
+ * The current file and the disk disagree (KIMP-026): it changed on disk while the user had
+ * unsaved edits, or it no longer exists. Nothing is written until the user chooses.
+ */
+export type Conflict = { kind: 'changed' } | { kind: 'deleted' }
+
 export interface Notice {
-  kind: 'error' | 'warning'
+  kind: 'error' | 'warning' | 'info'
   message: string
 }
 
@@ -57,6 +78,11 @@ export interface Workspace {
   /** Access to the folder or file was lost: the status bar offers Grant access (FR-SV-009). */
   accessNeeded: boolean
   notice: Notice | null
+  conflict: Conflict | null
+  /** A brief note in the status bar, such as "Reloaded: changed on disk". */
+  statusNote: string | null
+  /** Save mine as a copy needs the folder holding the file: not available for a single file. */
+  canSaveCopy: boolean
   pendingLargeFile: PendingLargeFile | null
   canOpenFolder: boolean
   /** False in browsers without file handles: Open file uses an upload instead (FR-OP-012). */
@@ -71,6 +97,11 @@ export interface Workspace {
   confirmLargeFile: () => Promise<void>
   cancelLargeFile: () => void
   dismissNotice: () => void
+  reloadFromDisk: () => Promise<void>
+  keepMine: () => Promise<void>
+  saveMineAsCopy: () => Promise<void>
+  saveAgain: () => Promise<void>
+  closeFile: () => Promise<void>
 }
 
 export const WorkspaceContext = createContext<Workspace | null>(null)

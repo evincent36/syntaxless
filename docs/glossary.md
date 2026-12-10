@@ -20,4 +20,6 @@ The terms used in the code, the UI and the docs. Each term has one meaning. Add 
 | Frontmatter | The YAML block between `---` lines at the very top of a file, as in `.claude/rules/*.md`. |
 | Properties block | The collapsible block at the top of the editor where a file's frontmatter is shown and edited as text. |
 | `@path` import | A Claude Code reference such as `@docs/x.md` that pulls another file into `CLAUDE.md`. Saved exactly as written. |
+| Conflict | The current file changed on disk while it had unsaved edits, or no longer exists. Nothing is written until the user chooses in the banner above the editor (KIMP-026). |
+| Conflict copy | The user's version saved next to the original as `name.kimeru-conflict.md` when resolving a conflict. |
 | Unsupported content | Markdown syntax the editor can't show visually. It must be kept unchanged when the document is saved. |

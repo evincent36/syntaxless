@@ -4,6 +4,7 @@
 import { X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { ConflictBanner } from './conflict-banner'
 import { useWorkspace } from './workspace'
 
 function formatSize(bytes: number): string {
@@ -11,12 +12,13 @@ function formatSize(bytes: number): string {
 }
 
 export function FileNotices() {
-  const { notice, dismissNotice, pendingLargeFile, confirmLargeFile, cancelLargeFile } =
+  const { notice, dismissNotice, pendingLargeFile, confirmLargeFile, cancelLargeFile, conflict } =
     useWorkspace()
-  if (!notice && !pendingLargeFile) return null
+  if (!notice && !pendingLargeFile && !conflict) return null
 
   return (
     <div className="space-y-2 px-4 pt-3">
+      <ConflictBanner />
       {pendingLargeFile && (
         <div
           role="alertdialog"
@@ -37,7 +39,7 @@ export function FileNotices() {
       )}
       {notice && (
         <div
-          role="alert"
+          role={notice.kind === 'info' ? 'status' : 'alert'}
           className={cn(
             'flex items-start gap-3 rounded-lg border px-3 py-2 text-sm',
             notice.kind === 'error' ? 'border-destructive/40 text-destructive' : 'bg-muted',

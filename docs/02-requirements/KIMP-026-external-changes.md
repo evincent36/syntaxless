@@ -1,6 +1,6 @@
 # KIMP-026 Detect files changed on disk by other tools
 
-**Module:** Document Management · **Depends on:** KIMP-002, KIMP-003 · **Status:** Draft. Resolve the open questions with the user before implementing.
+**Module:** Document Management · **Depends on:** KIMP-002, KIMP-003 · **Status:** Agreed
 
 Claude Code edits the same files KimeruMD has open. KimeruMD must notice, show the new content when that's safe, and never silently overwrite the other tool's work. Browsers have no reliable file-watching API, so KimeruMD checks files itself.
 
@@ -18,7 +18,7 @@ Claude Code edits the same files KimeruMD has open. KimeruMD must notice, show t
 ### HLR-EC-01: Detect external changes to the current file
 
 - **DR-EC-01.1** KimeruMD checks the current file's modified time against the copy it last loaded or saved.
-  - **FR-EC-001** Checks run every 2 seconds while the window is visible, when the window regains focus, and before every save. See OQ-01.
+  - **FR-EC-001** Checks run every 2 seconds while the window is visible, when the window regains focus, and before every save (OQ-01). The explorer tree is rescanned on the same schedule (DR-EC-04.2).
   - **FR-EC-002** If the modified time changed, the content is compared too, so touching a file without changing it isn't treated as a change.
 - **DR-EC-01.2** Checks don't run while the window is hidden, to save resources.
 
@@ -45,10 +45,30 @@ Claude Code edits the same files KimeruMD has open. KimeruMD must notice, show t
 
 ## Out of scope
 
-- A side-by-side diff or merge view. See OQ-02.
+- A side-by-side diff or merge view (OQ-02). A copy saved with **Save mine as a copy** can be compared with Git or another tool.
 - Watching files other than the current one for content changes (only the tree structure is refreshed).
+
+## Verification
+
+Tests are in `KimeruMD-WebApp/`: `src/modules/document-management/save-file.test.ts`, the component tests in `src/app/autosave-and-changes.test.tsx` (against an in-memory file system) and `tests/e2e/autosave-and-changes.spec.ts` (real Chromium file handles).
+
+| Requirement | How |
+|---|---|
+| DR-EC-01.1, FR-EC-001 | `autosave-and-changes.test.tsx` "reloads a file with no unsaved edits" (the 2-second check), "checks at once when the window regains focus"; `save-file.test.ts` (the check before every save) |
+| FR-EC-002 | `autosave-and-changes.test.tsx` "treats a touched file as unchanged"; `save-file.test.ts` "writes when the file was only touched" |
+| DR-EC-01.2 | `autosave-and-changes.test.tsx` "does not check while the window is hidden" |
+| DR-EC-02.1, FR-EC-004 | `autosave-and-changes.test.tsx` "reloads a file with no unsaved edits, with a note" |
+| FR-EC-003 | `autosave-and-changes.spec.ts` "reloads a file changed on disk, keeping the cursor block, scroll and focus" |
+| FR-EC-005 | `autosave-and-changes.test.tsx` (no write after a reload); `autosave-and-changes.spec.ts` (undo doesn't bring back the old text) |
+| DR-EC-03.1, DR-EC-03.2 | `autosave-and-changes.test.tsx` "stops autosave and asks when both sides changed"; `autosave-and-changes.spec.ts` "asks when both sides changed" |
+| FR-EC-006 | `autosave-and-changes.test.tsx` "Reload from disk discards my edits" |
+| FR-EC-007 | `autosave-and-changes.test.tsx` "Keep mine overwrites the file"; `autosave-and-changes.spec.ts`; `save-file.test.ts` "overwrites a file changed on disk only when forced" |
+| FR-EC-008 | `autosave-and-changes.test.tsx` "Save mine as a copy", "numbers a second conflict copy". A file opened on its own (no folder) offers only Reload and Keep mine |
+| DR-EC-03.3 | `autosave-and-changes.test.tsx` "keeps the file open until the user chooses" |
+| DR-EC-04.1 | `autosave-and-changes.test.tsx` "keeps a deleted file in the editor and can save it again", "closes a deleted file"; `save-file.test.ts` "reports a deleted file as missing" |
+| DR-EC-04.2 | `autosave-and-changes.test.tsx` "shows files and folders other tools create or delete, keeping the tree as it was"; `autosave-and-changes.spec.ts` "shows files created by other tools" |
 
 ## Open questions
 
-- **OQ-01** Is a 2-second check interval right? Shorter catches Claude Code's edits sooner, longer uses less CPU on large trees.
-- **OQ-02** Would a simple diff view of "mine vs. disk" be worth adding to the conflict banner later?
+- **OQ-01 Decided (2026-12-09):** every 2 seconds while the window is visible.
+- **OQ-02 Decided (2026-12-09):** not now; may be revisited later.

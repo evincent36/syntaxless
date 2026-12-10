@@ -5,9 +5,13 @@ export { StartScreen } from './start-screen'
 export { StatusBar } from './status-bar'
 export { WorkspaceProvider } from './workspace-context'
 export {
+  AUTOSAVE_DELAY_MS,
+  CHECK_INTERVAL_MS,
   LARGE_FILE_BYTES,
+  STATUS_NOTE_MS,
   saveStatusLabels,
   useWorkspace,
+  type Conflict,
   type MarkdownSource,
   type OpenFile,
   type SaveStatus,

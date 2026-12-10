@@ -10,7 +10,7 @@ function setup(content: string | Uint8Array = ORIGINAL) {
   const saved: SavedCopy = { text: fs.read('doc.md'), lastModified: fs.lastModified('doc.md') }
   const save = (text: string, ask = false) =>
     saveFile(handle, text, saved, { accessHandle: fs.rootHandle, ask })
-  return { fs, saved, save }
+  return { fs, saved, save, handle }
 }
 
 describe('saveFile', () => {
@@ -56,11 +56,19 @@ describe('saveFile', () => {
     expect(fs.read('doc.md')).toBe('# Mine\n')
   })
 
-  it('reports a deleted file as a failure without recreating it', async () => {
+  it('reports a deleted file as missing without recreating it (KIMP-026 DR-EC-04.1)', async () => {
     const { fs, save } = setup()
     fs.remove('doc.md')
-    expect(await save('# Mine\n')).toEqual({ kind: 'failed', reason: 'the file no longer exists' })
+    expect(await save('# Mine\n')).toEqual({ kind: 'missing' })
     expect(fs.entry('doc.md')).toBeUndefined()
+  })
+
+  it('overwrites a file changed on disk only when forced (KIMP-026 FR-EC-007)', async () => {
+    const { fs, saved, handle } = setup()
+    fs.writeExternally('doc.md', '# Theirs\n')
+    const options = { accessHandle: fs.rootHandle, ask: true, force: true }
+    expect((await saveFile(handle, '# Mine\n', saved, options)).kind).toBe('written')
+    expect(fs.read('doc.md')).toBe('# Mine\n')
   })
 
   it('reports a failed write with its reason (FR-SV-005)', async () => {

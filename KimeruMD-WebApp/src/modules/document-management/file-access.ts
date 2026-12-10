@@ -17,6 +17,39 @@ export function isAbort(error: unknown): boolean {
   return error instanceof DOMException && error.name === 'AbortError'
 }
 
+export function isNotFound(error: unknown): boolean {
+  return error instanceof DOMException && error.name === 'NotFoundError'
+}
+
+/** The folder holding a file, given its path relative to the workspace root. */
+export async function parentFolder(
+  root: FileSystemDirectoryHandle,
+  path: string,
+): Promise<FileSystemDirectoryHandle> {
+  let dir = root
+  for (const part of path.split('/').slice(0, -1)) dir = await dir.getDirectoryHandle(part)
+  return dir
+}
+
+/** `name.kimeru-conflict.md`, or `name.kimeru-conflict-2.md` and so on if that exists (FR-EC-008). */
+export async function conflictCopyName(
+  dir: FileSystemDirectoryHandle,
+  name: string,
+): Promise<string> {
+  const dot = name.lastIndexOf('.')
+  const base = dot > 0 ? name.slice(0, dot) : name
+  const extension = dot > 0 ? name.slice(dot) : ''
+  for (let number = 1; ; number++) {
+    const candidate = `${base}.kimeru-conflict${number > 1 ? `-${number}` : ''}${extension}`
+    try {
+      await dir.getFileHandle(candidate)
+    } catch (error) {
+      if (isNotFound(error)) return candidate
+      throw error
+    }
+  }
+}
+
 export async function pickFolder(): Promise<FileSystemDirectoryHandle | null> {
   try {
     return (await window.showDirectoryPicker?.({ mode: 'readwrite' })) ?? null
