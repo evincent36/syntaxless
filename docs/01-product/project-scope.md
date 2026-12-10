@@ -43,7 +43,7 @@ Status is blank until work starts, 🔄 once development starts, and ✅ once th
 
 | ID | Feature | Module | Status |
 |---|---|---|---|
-| [KIMP-001](../02-requirements/KIMP-001-create-document.md) | Create new Markdown documents | Document Management | |
+| [KIMP-001](../02-requirements/KIMP-001-create-document.md) | Create new Markdown documents | Document Management | 🔄 |
 | [KIMP-002](../02-requirements/KIMP-002-open-file.md) | Open and load existing Markdown files | Document Management | ✅ |
 | [KIMP-003](../02-requirements/KIMP-003-save-file.md) | Save and update Markdown documents | Document Management | ✅ |
 | [KIMP-004](../02-requirements/KIMP-004-export-document.md) | Export documents as Markdown files | Document Management | |
@@ -75,7 +75,7 @@ Status is blank until work starts, 🔄 once development starts, and ✅ once th
 | [KIMP-030](../02-requirements/KIMP-030-outline.md) | Show a document outline of the current file's headings, highlighting the current section and jumping to a heading when clicked | Document Editing | |
 | [KIMP-031](../02-requirements/KIMP-031-autosave.md) | Autosave the current file after a pause in editing and before switching files | Document Management | ✅ |
 | [KIMP-032](../02-requirements/KIMP-032-find-replace.md) | Find and replace in the current file | Document Editing | |
-| [KIMP-033](../02-requirements/KIMP-033-manage-files.md) | Manage files and folders in the explorer: create folders, rename and delete | Document Management | |
+| [KIMP-033](../02-requirements/KIMP-033-manage-files.md) | Manage files and folders in the explorer: create folders, rename and delete | Document Management | 🔄 |
 | [KIMP-034](../02-requirements/KIMP-034-quick-open.md) | Quick open: find and open a workspace file by name (`Ctrl+P`) | Document Management | |
 | [KIMP-035](../02-requirements/KIMP-035-back-forward-navigation.md) | Go back and forward between files opened in the session | Document Editing | |
 | [KIMP-036](../02-requirements/KIMP-036-syntax-highlighting.md) | Syntax highlighting in code blocks | Document Editing | |
@@ -122,3 +122,5 @@ The explorer should look like the file panel in the Claude Code desktop app: see
 ## Future considerations
 
 - **Session restore:** KimeruMD doesn't remember the open folder, the current file or the panel layout once the app is closed. This may be revisited later. Browsers can store a folder handle between sessions, but they still ask for access again.
+- **File templates:** "New file" could offer templates, such as a rules file with a `paths:` frontmatter block or a starter `CLAUDE.md` (KIMP-001 OQ-03).
+- **Move by drag and drop:** moving files and folders between folders in the explorer, as a feature of its own (KIMP-033 OQ-01).

@@ -1,6 +1,6 @@
 # KIMP-001 Create new Markdown documents
 
-**Module:** Document Management · **Depends on:** KIMP-025, KIMP-031 · **Status:** Draft. Resolve the open questions with the user before implementing.
+**Module:** Document Management · **Depends on:** KIMP-025, KIMP-031 · **Status:** Agreed
 
 Creating a file is mostly done inside the open workspace, such as adding a new doc under `docs/` or a new rule under `.claude/rules/`. Only one file is open at a time and files autosave, so a new document gets a name and a location before any editing starts.
 
@@ -15,7 +15,7 @@ Creating a file is mostly done inside the open workspace, such as adding a new d
 
 ### HLR-CD-01: Create a new Markdown file in the workspace
 
-- **DR-CD-01.1** The user can start a new file from the File menu, the explorer (context menu or a "New file" button) and a keyboard shortcut.
+- **DR-CD-01.1** The user can start a new file from the File menu, the explorer (context menu or a "New file" button) and the `Alt+N` shortcut. The File menu entry comes with KIMP-006, which builds the menu.
   - **FR-CD-001** The new file goes in the folder selected in the explorer, or the folder containing the selected file, or the workspace root if nothing is selected.
   - **FR-CD-002** The user types the file name inline in the explorer tree. `.md` is added if no extension is given.
 - **DR-CD-01.2** Creating the file validates the name before writing.
@@ -32,11 +32,11 @@ Creating a file is mostly done inside the open workspace, such as adding a new d
 
 ## Out of scope
 
-- Templates for new files (for example a starter `CLAUDE.md` or rules file with frontmatter).
+- Templates for new files (for example a starter `CLAUDE.md` or rules file with frontmatter). See OQ-03.
 - Creating folders: see KIMP-033.
 
 ## Open questions
 
-- **OQ-01** Which shortcut should "New file" use? Browsers reserve `Ctrl+N` in a normal tab. A suggestion is `Alt+N`.
+- **OQ-01 Decided (2026-12-09):** `Alt+N`, because browsers reserve `Ctrl+N` in a normal tab.
 - **OQ-02 Decided (2026-12-09):** yes; added as KIMP-033.
-- **OQ-03** Should file templates be added later, for example "New rule file" with a `paths:` frontmatter block?
+- **OQ-03 Decided (2026-12-09):** not now. New files are empty; templates are listed under future considerations in the project scope.
