@@ -1,0 +1,34 @@
+// The status bar: the current file's path and save status (KIMP-002 FR-OP-007, KIMP-003 HLR-SV-03).
+
+import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
+import { saveStatusLabels, useWorkspace } from './workspace'
+
+export function StatusBar() {
+  const { file, status, statusDetail, accessNeeded, grantAccess } = useWorkspace()
+  const label = saveStatusLabels[status]
+
+  return (
+    <footer className="flex h-7 shrink-0 items-center gap-3 border-t bg-sidebar px-3 text-xs text-muted-foreground">
+      <span className="min-w-0 flex-1 truncate" data-testid="file-path">
+        {file?.path ?? ''}
+      </span>
+      {file && (
+        <span
+          aria-live="polite"
+          data-testid="save-status"
+          className={cn(
+            (status === 'failed' || status === 'changed-on-disk') && 'font-medium text-destructive',
+          )}
+        >
+          {statusDetail ? `${label}: ${statusDetail}` : label}
+        </span>
+      )}
+      {file && accessNeeded && (
+        <Button variant="outline" size="xs" onClick={() => void grantAccess()}>
+          Grant access
+        </Button>
+      )}
+    </footer>
+  )
+}

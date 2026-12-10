@@ -10,6 +10,8 @@ The terms used in the code, the UI and the docs. Each term has one meaning. Add 
 | Explorer | The left panel showing the workspace's files and folders as a tree. |
 | Current file | The one file shown in the editor: the file that has focus in the explorer. |
 | Outline | The right panel listing the current file's headings. |
+| Saved copy | The current file's text and modified time as last loaded or saved. A save compares against it to write only real changes and to spot external changes. |
+| Save status | The current file's state in the status bar: Saved, Unsaved changes, Saving…, Save failed, Changed on disk or Read-only. |
 | Autosave | Saving the current file after a pause in editing and before switching files. |
 | External change | A change made to a file on disk by another tool, such as Claude Code, since KimeruMD last loaded or saved it. |
 | Fixed style | The one Markdown style KimeruMD writes (`-` bullets, `**bold**`, compact tables and so on), defined in KIMP-018. |

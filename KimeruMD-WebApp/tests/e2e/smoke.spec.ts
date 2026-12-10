@@ -1,10 +1,9 @@
 import { expect, test } from '@playwright/test'
 
-test('opens with an empty Crepe editor that accepts typing', async ({ page }) => {
+test('opens on the start screen', async ({ page }) => {
   await page.goto('/')
-  const editor = page.locator('.milkdown .ProseMirror')
-  await expect(editor).toBeVisible()
-  await editor.click()
-  await page.keyboard.type('Hello KimeruMD')
-  await expect(editor).toContainText('Hello KimeruMD')
+  const main = page.getByRole('main')
+  await expect(main.getByRole('heading', { name: 'KimeruMD' })).toBeVisible()
+  await expect(main.getByRole('button', { name: 'Open folder' })).toBeEnabled()
+  await expect(main.getByRole('button', { name: 'Open file' })).toBeVisible()
 })

@@ -44,8 +44,8 @@ Status is blank until work starts, 🔄 once development starts, and ✅ once th
 | ID | Feature | Module | Status |
 |---|---|---|---|
 | [KIMP-001](../02-requirements/KIMP-001-create-document.md) | Create new Markdown documents | Document Management | |
-| [KIMP-002](../02-requirements/KIMP-002-open-file.md) | Open and load existing Markdown files | Document Management | |
-| [KIMP-003](../02-requirements/KIMP-003-save-file.md) | Save and update Markdown documents | Document Management | |
+| [KIMP-002](../02-requirements/KIMP-002-open-file.md) | Open and load existing Markdown files | Document Management | 🔄 |
+| [KIMP-003](../02-requirements/KIMP-003-save-file.md) | Save and update Markdown documents | Document Management | 🔄 |
 | [KIMP-004](../02-requirements/KIMP-004-export-document.md) | Export documents as Markdown files | Document Management | |
 | [KIMP-005](../02-requirements/KIMP-005-wysiwyg-editing.md) | Edit formatted content directly within a WYSIWYG interface | Document Editing | |
 | [KIMP-006](../02-requirements/KIMP-006-application-menu.md) | Provide a comprehensive application menu system | Document Editing | |
@@ -67,7 +67,7 @@ Status is blank until work starts, 🔄 once development starts, and ✅ once th
 | [KIMP-022](../02-requirements/KIMP-022-commonmark-compatibility.md) | Maintain compatibility with CommonMark and supported Markdown extensions | Markdown Processing | |
 | [KIMP-023](../02-requirements/KIMP-023-unsupported-content.md) | Preserve unsupported Markdown content whenever possible to prevent unintended data loss | Markdown Processing | |
 | [KIMP-024](../02-requirements/KIMP-024-no-preview-pane.md) | Provide a seamless editing experience without requiring a separate Markdown preview pane | Document Editing | |
-| [KIMP-025](../02-requirements/KIMP-025-explorer.md) | Browse an opened folder in an explorer side panel (collapsible tree including dot-folders such as `.claude/`, file filter, current file highlighted, `.git` and `node_modules` hidden). The editor shows the file that has focus in the tree, one file at a time | Document Management | |
+| [KIMP-025](../02-requirements/KIMP-025-explorer.md) | Browse an opened folder in an explorer side panel (collapsible tree including dot-folders such as `.claude/`, file filter, current file highlighted, `.git` and `node_modules` hidden). The editor shows the file that has focus in the tree, one file at a time | Document Management | 🔄 |
 | [KIMP-026](../02-requirements/KIMP-026-external-changes.md) | Detect files changed on disk by other tools (such as Claude Code), reload unedited files, and warn before overwriting external changes | Document Management | |
 | [KIMP-027](../02-requirements/KIMP-027-frontmatter-imports.md) | Preserve YAML frontmatter and Claude Code syntax such as `@path` imports | Markdown Processing | ✅ |
 | [KIMP-028](../02-requirements/KIMP-028-minimal-diff-save.md) | Save with minimal changes so Git diffs show only what was edited (line endings, final newline, list and table formatting) | Markdown Processing | ✅ |

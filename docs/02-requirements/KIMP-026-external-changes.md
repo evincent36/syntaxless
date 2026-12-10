@@ -41,7 +41,7 @@ Claude Code edits the same files KimeruMD has open. KimeruMD must notice, show t
 ### HLR-EC-04: Handle deleted and renamed files
 
 - **DR-EC-04.1** If the current file is deleted or renamed on disk, the editor keeps its content and shows a banner: "This file no longer exists" with **Save again** (recreate it at the same path) and **Close**.
-- **DR-EC-04.2** The explorer reflects created, deleted and renamed files (KIMP-025).
+- **DR-EC-04.2** The explorer reflects created, deleted and renamed files within a few seconds, keeping expanded folders and the current file as they were (KIMP-025 HLR-XP-04, delivered here).
 
 ## Out of scope
 

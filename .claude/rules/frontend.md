@@ -43,6 +43,7 @@ src/
     markdown-processing/       // Milkdown/Remark configuration, frontmatter, round-trip and preservation
   test/
     setup.ts                   // Vitest setup (jest-dom matchers)
+    fake-file-system.ts        // In-memory File System Access handles for tests
 tests/
   e2e/                         // Playwright specs
 ```

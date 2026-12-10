@@ -20,13 +20,15 @@ interface EditorProps {
   /** The file's full text, as loaded. A new value loads a new document. */
   markdown?: string
   readOnly?: boolean
+  /** Called after the user changes the document (the body after a short pause, or the frontmatter). */
+  onChange?: () => void
   ref?: Ref<EditorHandle>
 }
 
 // The Crepe editor, with the file's frontmatter in a Properties block above it. Frontmatter is
 // kept outside Milkdown's document (Milkdown has no frontmatter node), so it's the one piece of
 // document content held in React state.
-export function Editor({ markdown = '', readOnly = false, ref }: EditorProps) {
+export function Editor({ markdown = '', readOnly = false, onChange, ref }: EditorProps) {
   const rootRef = useRef<HTMLDivElement>(null)
   const crepeRef = useRef<Crepe | null>(null)
   const split = useMemo(() => splitFrontmatter(markdown), [markdown])
@@ -38,6 +40,10 @@ export function Editor({ markdown = '', readOnly = false, ref }: EditorProps) {
   }
 
   const frontmatterRef = useRef<Frontmatter | null>(frontmatter)
+  const onChangeRef = useRef(onChange)
+  useEffect(() => {
+    onChangeRef.current = onChange
+  }, [onChange])
   useEffect(() => {
     frontmatterRef.current = frontmatter
   }, [frontmatter])
@@ -47,6 +53,11 @@ export function Editor({ markdown = '', readOnly = false, ref }: EditorProps) {
     if (!root) return
     const crepe = createEditor({ root, body: split.body })
     crepeRef.current = crepe
+    crepe.on((listener) => {
+      listener.updated(() => {
+        if (crepeRef.current === crepe) onChangeRef.current?.()
+      })
+    })
     const created = crepe.create()
     return () => {
       crepeRef.current = null
@@ -77,6 +88,7 @@ export function Editor({ markdown = '', readOnly = false, ref }: EditorProps) {
             const next = withFrontmatterYaml(frontmatter, yaml)
             frontmatterRef.current = next
             setFrontmatter(next)
+            onChangeRef.current?.()
           }}
         />
       )}

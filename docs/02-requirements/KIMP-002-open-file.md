@@ -1,6 +1,6 @@
 # KIMP-002 Open and load existing Markdown files
 
-**Module:** Document Management · **Depends on:** KIMP-019, KIMP-025 · **Status:** Draft. Resolve the open questions with the user before implementing.
+**Module:** Document Management · **Depends on:** KIMP-019, KIMP-025 · **Status:** Agreed
 
 The main way in is to open a repository folder, which becomes the workspace, and then pick files in the explorer. Opening a single file is the fallback, and the only option in browsers without folder access.
 
@@ -31,22 +31,41 @@ The main way in is to open a repository folder, which becomes the workspace, and
   - **FR-OP-007** The status bar shows the file's path relative to the workspace root.
 - **DR-OP-02.2** Problems loading a file never lose data or lock up the app.
   - **FR-OP-008** If the file can't be read (deleted, or permission revoked), show a message and keep the previous file open.
-  - **FR-OP-009** A file over 1 MB shows a warning before loading. See OQ-02.
+  - **FR-OP-009** A file over 1 MB shows a warning before loading, with "Open anyway" and "Cancel". Cancel keeps the previous file open.
   - **FR-OP-010** A file that isn't valid UTF-8 opens read-only, with a warning that it can't be saved (KIMP-019 DR-PR-02.2).
 
 ### HLR-OP-03: Open a single file without a folder
 
 - **DR-OP-03.1** "Open file" opens one `.md` file through the browser's file picker.
-  - **FR-OP-010** The picker filters on `.md` and `.markdown`.
-  - **FR-OP-011** In Edge and Chrome the file can be saved back in place. In other browsers it opens read-and-download only: changes are kept through "Save a copy" (KIMP-004), and autosave is off.
+  - **FR-OP-011** The picker filters on `.md` and `.markdown`.
+  - **FR-OP-012** In Edge and Chrome the file can be saved back in place. In other browsers it opens read-and-download only: changes are kept through "Save a copy" (KIMP-004), and autosave is off.
 
 ## Out of scope
 
 - A list of recent folders or files (no session state; see the project scope).
-- Opening files by drag and drop. See OQ-03.
+- Opening files by drag and drop (OQ-03).
+
+## Verification
+
+Tests are in `KimeruMD-WebApp/`: the component tests in `src/app/App.test.tsx` (against an in-memory file system) and `tests/e2e/` (real Chromium file handles).
+
+| Requirement | How |
+|---|---|
+| DR-OP-01.1 | `App.test.tsx` start screen and empty explorer tests; "saves the current file before replacing the workspace" uses the explorer header's **Open another folder** button. The File menu entry comes with KIMP-006 |
+| FR-OP-001 | `App.test.tsx` "shows the Markdown tree" (picker asked for `readwrite`), "changes nothing when the picker is cancelled", "explains why permission is needed" |
+| FR-OP-002 | `App.test.tsx` "saves the current file before replacing the workspace" |
+| FR-OP-003 | `App.test.tsx` and `workspace.spec.ts` check the tab title |
+| DR-OP-01.2, FR-OP-004 | `App.test.tsx` "offers Open folder and Open file"; `smoke.spec.ts` |
+| DR-OP-02.1, FR-OP-005 | `App.test.tsx` "loads the file with its frontmatter"; `workspace.spec.ts` "shows the Markdown tree and opens a file". The cursor starting at the beginning is checked manually: open a file, press Tab into the editor and type |
+| FR-OP-006 | `document-management/save-file.test.ts` (every save compares with the saved copy) |
+| FR-OP-007 | `App.test.tsx` "shows the path relative to the workspace root" |
+| FR-OP-008 | `App.test.tsx` "keeps the previous file open when a file can no longer be read" |
+| FR-OP-009 | `App.test.tsx` "warns before loading a file over 1 MB" |
+| FR-OP-010 | `App.test.tsx` "opens a file that is not valid UTF-8 read-only" |
+| FR-OP-011, FR-OP-012 | `App.test.tsx` "opens a picked file with the Markdown filter and saves it in place", "falls back to an upload". "Save a copy" in other browsers comes with KIMP-004 |
 
 ## Open questions
 
 - **OQ-01 Decided (2026-12-09):** non-Markdown files are hidden in the explorer (KIMP-025), so only Markdown files can be opened.
-- **OQ-02** What file size should trigger the warning, if any? Repository docs are usually small.
-- **OQ-03** Should dragging a file or folder onto the window open it?
+- **OQ-02 Decided (2026-12-09):** warn before loading a file over 1 MB.
+- **OQ-03 Decided (2026-12-09):** no; drag and drop stays out of scope.
