@@ -47,7 +47,7 @@ Status is blank until work starts, 🔄 once development starts, and ✅ once th
 | [KIMP-002](../02-requirements/KIMP-002-open-file.md) | Open and load existing Markdown files | Document Management | ✅ |
 | [KIMP-003](../02-requirements/KIMP-003-save-file.md) | Save and update Markdown documents | Document Management | ✅ |
 | [KIMP-004](../02-requirements/KIMP-004-export-document.md) | Export documents as Markdown files | Document Management | ✅ |
-| [KIMP-005](../02-requirements/KIMP-005-wysiwyg-editing.md) | Edit formatted content directly within a WYSIWYG interface | Document Editing | |
+| [KIMP-005](../02-requirements/KIMP-005-wysiwyg-editing.md) | Edit formatted content directly within a WYSIWYG interface | Document Editing | 🔄 |
 | [KIMP-006](../02-requirements/KIMP-006-application-menu.md) | Provide a comprehensive application menu system | Document Editing | |
 | [KIMP-007](../02-requirements/KIMP-007-formatting-toolbar.md) | Provide a rich formatting toolbar | Document Editing | |
 | [KIMP-008](../02-requirements/KIMP-008-headings-paragraphs.md) | Support headings and paragraph formatting | Document Editing | |

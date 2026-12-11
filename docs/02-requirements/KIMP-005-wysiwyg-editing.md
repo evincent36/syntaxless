@@ -1,6 +1,6 @@
 # KIMP-005 Edit formatted content directly within a WYSIWYG interface
 
-**Module:** Document Editing · **Depends on:** KIMP-018, KIMP-019 · **Status:** Draft. Resolve the open questions with the user before implementing.
+**Module:** Document Editing · **Depends on:** KIMP-018, KIMP-019 · **Status:** Agreed
 
 The editor is the middle panel. It shows the current file fully formatted and lets the user edit it in place, like a word processor. It's built with **Milkdown Crepe**, Milkdown's ready-made editor, configured rather than rebuilt ([ADR-0002](../03-design/decisions/ADR-0002-crepe-and-markdown-style.md)).
 
@@ -26,7 +26,7 @@ The editor is the middle panel. It shows the current file fully formatted and le
 
 - **DR-WY-02.1** Standard text editing works as expected: typing, selection with mouse and keyboard, cut, copy and paste, and Enter or Backspace across blocks.
   - **FR-WY-003** Pasting from another app pastes as formatted content where it maps to Markdown. `Ctrl+Shift+V` pastes plain text.
-  - **FR-WY-004** Copying a selection puts both Markdown (as plain text) and HTML on the clipboard. See OQ-02.
+  - **FR-WY-004** Copying a selection puts both Markdown (as plain text) and HTML on the clipboard. A selection of unformatted text inside one paragraph copies as just that text. This is Milkdown's clipboard behaviour (OQ-02).
 - **DR-WY-02.2** Markdown typed as text converts as you type (for example `## ` starts a heading, `- ` starts a list).
 - **DR-WY-02.3** The editing column has a readable maximum width and scrolls independently of the side panels.
 
@@ -59,5 +59,5 @@ The editor is the middle panel. It shows the current file fully formatted and le
 ## Open questions
 
 - **OQ-01 Decided (2026-12-09):** use Milkdown's Crepe editor rather than building on Milkdown's core presets.
-- **OQ-02** When copying, should plain text be the Markdown source or just the visible text?
+- **OQ-02 Decided (2026-12-10):** plain text on the clipboard is the Markdown source, Milkdown's default, so a copy pastes correctly into Claude Code and other Markdown files. Rich apps get the HTML.
 - **OQ-03 Decided (2026-12-09):** find and replace is wanted; added as KIMP-032.
