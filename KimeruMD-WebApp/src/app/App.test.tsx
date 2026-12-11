@@ -86,6 +86,13 @@ describe('opening a folder (KIMP-002 HLR-OP-01, KIMP-025 HLR-XP-01)', () => {
     expect(document.title).toBe('Kimeru-md - KimeruMD')
   })
 
+  it('shows an empty state in the editor area until a file is selected (KIMP-005 DR-WY-01.3)', async () => {
+    await openRepo()
+    const main = within(screen.getByRole('main'))
+    expect(main.getByText('Select a file in the explorer.')).toBeInTheDocument()
+    expect(screen.queryByTestId('editor')).toBeNull()
+  })
+
   it('changes nothing when the picker is cancelled', async () => {
     window.showDirectoryPicker = vi.fn(async () => {
       throw new DOMException('cancelled', 'AbortError')

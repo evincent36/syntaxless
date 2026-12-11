@@ -39,3 +39,5 @@ The toolbars come from Crepe (KIMP-005): a fixed **TopBar** under the menu bar, 
 
 - **OQ-01 Decided (2026-12-09):** yes, a floating toolbar on selection, provided by Crepe.
 - **OQ-02** Should the toolbar wrap or collapse into an overflow menu on narrow windows (if Crepe's TopBar doesn't already handle this)?
+- **OQ-03** Found in KIMP-005: Crepe's TopBar buttons have no labels or tooltips (icons only). Should KimeruMD add them (for example through `buildTopBar`), or replace the TopBar with its own toolbar calling the shared commands?
+- **OQ-04** Found in KIMP-005: the TopBar is inside Crepe's editor, so in a file with frontmatter it sits below the Properties block, and sticks to the top once scrolled past it. Should it move above the Properties block?

@@ -135,3 +135,37 @@
   font-family: var(--font-mono, ui-monospace, monospace);
   font-size: 0.92em;
 }
+
+/* Crepe's theme mapped onto the app's shadcn colours and fonts (KIMP-005 DR-WY-03.2). The extra
+   class outranks Crepe's frame theme, which sets the same variables on `.milkdown`. */
+.kimeru-editor .milkdown {
+  --crepe-color-background: var(--background);
+  --crepe-color-on-background: var(--foreground);
+  --crepe-color-surface: var(--background);
+  --crepe-color-surface-low: var(--muted);
+  --crepe-color-on-surface: var(--foreground);
+  --crepe-color-on-surface-variant: var(--muted-foreground);
+  --crepe-color-outline: var(--ring);
+  --crepe-color-primary: var(--primary);
+  --crepe-color-secondary: var(--secondary);
+  --crepe-color-on-secondary: var(--secondary-foreground);
+  --crepe-color-inverse: var(--muted);
+  --crepe-color-on-inverse: var(--foreground);
+  --crepe-color-inline-code: var(--destructive);
+  --crepe-color-error: var(--destructive);
+  --crepe-color-hover: var(--accent);
+  --crepe-color-selected: color-mix(in oklch, var(--ring) 35%, transparent);
+  --crepe-color-inline-area: var(--muted);
+
+  --crepe-font-title: var(--font-sans);
+  --crepe-font-default: var(--font-sans);
+  --crepe-font-code: ui-monospace, 'Cascadia Code', Consolas, Menlo, monospace;
+}
+
+/* A readable column, centred in the editor area (DR-WY-02.3). The left padding leaves room for
+   Crepe's block handles. The top bar stays full width. */
+.kimeru-editor .milkdown .ProseMirror {
+  max-width: 56rem;
+  margin-inline: auto;
+  padding: 32px 72px 120px;
+}

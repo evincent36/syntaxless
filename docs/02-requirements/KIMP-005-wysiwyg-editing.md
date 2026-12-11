@@ -20,7 +20,7 @@ The editor is the middle panel. It shows the current file fully formatted and le
   - **FR-WY-001** Markdown syntax characters (`#`, `**`, `-`, backticks) aren't shown for supported elements.
   - **FR-WY-002** Unsupported content is shown as described in KIMP-023, never hidden.
 - **DR-WY-01.2** Every edit updates the document model, so the Markdown can be generated at any moment (KIMP-020).
-- **DR-WY-01.3** When no file is open, the editor area shows an empty state ("Open a folder or select a file").
+- **DR-WY-01.3** When no file is open, the editor area shows an empty state: the start screen with Open folder and Open file (KIMP-002) when no folder is open, and "Select a file in the explorer." when a folder is open.
 
 ### HLR-WY-02: Behave like a familiar text editor
 
@@ -55,6 +55,25 @@ The editor is the middle panel. It shows the current file fully formatted and le
 
 - Spell checking beyond what the browser provides.
 - Find and replace: see KIMP-032.
+
+## Verification
+
+Tests are in `KimeruMD-WebApp/`: `src/modules/document-editing/editor.test.tsx` (the editor component, in jsdom), `src/app/App.test.tsx`, the round-trip suite in `src/modules/markdown-processing/round-trip.test.ts`, and `tests/e2e/editing.spec.ts` (real Chromium, real clipboard, saved file checked line by line).
+
+| Requirement | How |
+|---|---|
+| DR-WY-01.1, FR-WY-001 | `editor.test.tsx` "renders each element formatted, without its Markdown syntax"; `editing.spec.ts` "renders the code block with CodeMirror…" (CodeMirror can't lay out in jsdom) |
+| FR-WY-002 | `editor.test.tsx` "shows unsupported content as its text, never hidden" (HTML blocks, comments, inline HTML, `$` text). The labelled raw-block look is KIMP-023 HLR-UC-02 |
+| DR-WY-01.2 | `round-trip.test.ts` "editing one block" (every edit is in the model and saves); `editing.spec.ts` tests save each edit and compare the file |
+| DR-WY-01.3 | `App.test.tsx` "shows an empty state in the editor area until a file is selected"; the start screen by KIMP-002's "offers Open folder and Open file…" |
+| DR-WY-02.1 | `editing.spec.ts` "typing, Enter and Backspace across blocks change only those lines", "a word selected with the mouse is replaced by typing", "cut removes the selection and puts it on the clipboard". An emptied paragraph is saved as `<br />`: [issue #1](https://github.com/evincent36/Kimeru-md/issues/1) |
+| FR-WY-003 | `editing.spec.ts` "pasting from another app keeps formatting; Ctrl+Shift+V pastes plain text" |
+| FR-WY-004 | `editing.spec.ts` "copying puts Markdown and HTML on the clipboard", "copying unformatted text inside one paragraph gives just the text" |
+| DR-WY-02.2 | `editing.spec.ts` "Markdown typed as text converts as you type" (`## `, `- `) |
+| DR-WY-02.3 | `editing.spec.ts` "the editing column has a readable width and scrolls on its own" (at most 56rem; the editor area scrolls, the page and explorer don't) |
+| DR-WY-03.1 | `editor.test.tsx` "sets every Crepe feature as agreed…", "shows the fixed top bar, without a maths item", "hides the top bar when read-only", "shows a placeholder in an empty document" |
+| DR-WY-03.2 | Crepe's `--crepe-*` variables are mapped to the shadcn variables in `src/index.css`; `editor.test.tsx` "puts the Crepe editor in the themed, readable column". The look was checked by eye in a Chromium screenshot of the every-element fixture |
+| DR-WY-03.3 | The round-trip suite builds the editor with `createEditor`, so every feature that's on (TopBar now included) runs through it: identical bytes without edits, and only the edited block changes |
 
 ## Open questions
 

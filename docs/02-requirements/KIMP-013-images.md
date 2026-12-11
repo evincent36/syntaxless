@@ -26,7 +26,7 @@ Repository docs reference images by relative path, such as `tree_view.png` next 
 - **DR-IM-02.1** Insert > Image opens a dialog with a path or URL field and an alt text field.
   - **FR-IM-004** The path field can browse the workspace's image files (`.png`, `.jpg`, `.jpeg`, `.gif`, `.svg`, `.webp`) and inserts a path relative to the current file.
 - **DR-IM-02.2** Selecting an image shows actions to edit its path and alt text, and to remove it.
-- **DR-IM-02.3** Images use Crepe's ImageBlock feature (KIMP-005). Its resizing and caption options are turned off if they write anything other than standard Markdown image syntax. Check what they write when implementing.
+- **DR-IM-02.3** Images use Crepe's ImageBlock feature (KIMP-005). Its resizing and caption options are turned off if they write anything other than standard Markdown image syntax. Checked in KIMP-005 (Crepe 7.25): resizing writes the ratio into the alt text (`![alt|0.50](src)`, or `![0.50](src)` with no alt), the caption is written as the image title (`![alt](src "caption")`), and the default upload writes a `blob:` URL that only lives in the current tab. So resizing and the default upload need turning off or replacing here.
 
 ## Out of scope
 

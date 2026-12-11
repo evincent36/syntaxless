@@ -125,7 +125,7 @@ export function Editor({
           }}
         />
       )}
-      <div ref={rootRef} data-testid="editor" />
+      <div ref={rootRef} className="kimeru-editor" data-testid="editor" />
     </div>
   )
 }
