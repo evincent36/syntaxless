@@ -6,6 +6,7 @@ import { shortcutLabel } from '@/lib/shortcut'
 import { configureMarkdown } from '@/modules/markdown-processing'
 import { atPathDecorations } from './at-path-decorations'
 import { addCodeBlockCommands, blockIndentUnit, codeLanguages, renderLanguage } from './code-blocks'
+import { codeHighlighting } from './code-highlight'
 import {
   addImageCommands,
   type ImageOptions,
@@ -84,9 +85,9 @@ export function createEditor({
         // Short names such as `ts` in the info string, common languages first (KIMP-014 FR-CB-002).
         languages: codeLanguages,
         renderLanguage,
-        // CodeMirror's light highlighting on the app's colours, not Crepe's One Dark (KIMP-036
-        // DR-SH-01.3).
-        theme: [],
+        // KimeruMD's highlighting, in the app's light or dark colours, not Crepe's One Dark
+        // (KIMP-036 DR-SH-01.3).
+        theme: codeHighlighting,
         extensions: [blockIndentUnit],
       },
       [Crepe.Feature.ImageBlock]: {

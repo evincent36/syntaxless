@@ -437,10 +437,16 @@ export function Explorer({ onCollapse, request = null }: ExplorerProps) {
         role="treeitem"
         aria-level={depth + 1}
         aria-selected={false}
-        style={{ paddingLeft: `${depth * 14 + 8}px` }}
-        className="flex min-h-7 items-start gap-1.5 py-0.5 pr-2 text-sm"
+        style={{ paddingLeft: `${depth * INDENT + 8}px` }}
+        className="relative flex min-h-[30px] items-start gap-2 py-0.5 pr-2 text-sm"
       >
-        <Icon className="mt-1.5 size-3.5 shrink-0 text-muted-foreground" />
+        <IndentGuides depth={depth} />
+        <Icon
+          className={cn(
+            'mt-2 size-4 shrink-0',
+            isFile ? 'text-file-markdown' : 'text-muted-foreground',
+          )}
+        />
         {nameInput(isFile ? 'New file name' : 'New folder name')}
       </div>
     )
@@ -453,8 +459,8 @@ export function Explorer({ onCollapse, request = null }: ExplorerProps) {
       aria-label="Explorer"
       className="flex h-full min-h-0 flex-col bg-sidebar text-sidebar-foreground"
     >
-      <div className="flex h-10 shrink-0 items-center gap-2 border-b px-3">
-        <span className="min-w-0 flex-1 truncate text-sm font-medium" data-testid="explorer-title">
+      <div className="flex h-10 shrink-0 items-center gap-1 pr-2 pl-4">
+        <span className="min-w-0 flex-1 truncate text-[13px]" data-testid="explorer-title">
           {title}
         </span>
         {scanning && (
@@ -512,13 +518,13 @@ export function Explorer({ onCollapse, request = null }: ExplorerProps) {
         <div className="flex flex-col gap-3 p-4 text-sm text-muted-foreground">
           <p>No folder open.</p>
           {workspace.canOpenFolder && (
-            <Button variant="outline" size="sm" onClick={() => void workspace.openFolder()}>
+            <Button variant="secondary" size="sm" onClick={() => void workspace.openFolder()}>
               <FolderOpen data-icon="inline-start" />
               Open folder
             </Button>
           )}
           {workspace.canCreateSingleFile && (
-            <Button variant="outline" size="sm" onClick={() => void workspace.newSingleFile()}>
+            <Button variant="secondary" size="sm" onClick={() => void workspace.newSingleFile()}>
               <FilePlus data-icon="inline-start" />
               New file
             </Button>
@@ -526,8 +532,8 @@ export function Explorer({ onCollapse, request = null }: ExplorerProps) {
         </div>
       ) : (
         <>
-          <div className="relative shrink-0 p-2">
-            <Search className="pointer-events-none absolute top-1/2 left-4 size-3.5 -translate-y-1/2 text-muted-foreground" />
+          <div className="relative shrink-0 px-2 pb-2">
+            <Search className="pointer-events-none absolute top-[calc(50%-4px)] left-5 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               ref={filterRef}
               value={filter}
@@ -535,7 +541,7 @@ export function Explorer({ onCollapse, request = null }: ExplorerProps) {
               onKeyDown={onFilterKeyDown}
               placeholder="Filter files"
               aria-label="Filter files"
-              className="h-7 pl-7 text-sm"
+              className="h-9 rounded-lg border-transparent bg-muted pl-9 text-sm shadow-none placeholder:text-muted-foreground focus-visible:border-ring dark:bg-muted"
             />
           </div>
           <ContextMenu>
@@ -549,7 +555,7 @@ export function Explorer({ onCollapse, request = null }: ExplorerProps) {
                 aria-activedescendant={cursorIndex >= 0 ? rowId(cursorIndex) : undefined}
                 onKeyDown={onTreeKeyDown}
                 onContextMenu={onTreeContextMenu}
-                className="min-h-0 flex-1 overflow-auto px-1 pb-2 outline-none"
+                className="group min-h-0 flex-1 overflow-auto px-2 pb-2 outline-none"
               >
                 {editing?.mode !== 'rename' && editing?.parent === '' && newItemRow(0)}
                 {rows.length === 0 && !scanning && !editing && (
@@ -581,21 +587,23 @@ export function Explorer({ onCollapse, request = null }: ExplorerProps) {
                           if (isFolder) setFolderOpen(node.path, !open)
                           else openNow(node.path)
                         }}
-                        style={{ paddingLeft: `${row.depth * 14 + 8}px` }}
+                        style={{ paddingLeft: `${row.depth * INDENT + 8}px` }}
                         className={cn(
-                          'flex min-h-7 cursor-pointer items-center gap-1.5 rounded-md pr-2 text-sm select-none hover:bg-sidebar-accent/70',
-                          current && 'bg-sidebar-accent font-medium text-sidebar-accent-foreground',
-                          index === cursorIndex && 'ring-1 ring-sidebar-ring ring-inset',
+                          'relative flex min-h-[30px] cursor-pointer items-center gap-2 rounded-lg pr-2 text-sm select-none hover:bg-sidebar-accent/60',
+                          current && 'bg-sidebar-accent text-sidebar-accent-foreground',
+                          index === cursorIndex &&
+                            'group-focus-visible:ring-1 group-focus-visible:ring-sidebar-ring group-focus-visible:ring-inset',
                         )}
                       >
+                        <IndentGuides depth={row.depth} />
                         {isFolder ? (
                           open ? (
-                            <ChevronDown className="size-3.5 shrink-0 text-muted-foreground" />
+                            <ChevronDown className="size-4 shrink-0 text-muted-foreground" />
                           ) : (
-                            <ChevronRight className="size-3.5 shrink-0 text-muted-foreground" />
+                            <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
                           )
                         ) : (
-                          <FileText className="size-3.5 shrink-0 text-muted-foreground" />
+                          <FileText className="size-4 shrink-0 text-file-markdown" />
                         )}
                         {renaming ? (
                           nameInput('New name')
@@ -676,6 +684,21 @@ export function Explorer({ onCollapse, request = null }: ExplorerProps) {
       )}
     </aside>
   )
+}
+
+/** Pixels of indent per tree level. */
+const INDENT = 16
+
+/** Faint vertical lines down each level a row is nested in, as in the Claude Code explorer. */
+function IndentGuides({ depth }: { depth: number }) {
+  return Array.from({ length: depth }, (_, level) => (
+    <span
+      key={level}
+      aria-hidden
+      style={{ left: `${level * INDENT + 15}px` }}
+      className="pointer-events-none absolute inset-y-0 w-px bg-border"
+    />
+  ))
 }
 
 function rowId(index: number): string {

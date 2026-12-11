@@ -1,13 +1,14 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
-@import '@fontsource-variable/geist';
 
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (@media (prefers-color-scheme: dark));
 
 @theme inline {
   --font-heading: var(--font-sans);
-  --font-sans: 'Geist Variable', sans-serif;
+  --font-sans: 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Cascadia Mono', 'Cascadia Code', Consolas, Menlo, ui-monospace, monospace;
+  --color-file-markdown: var(--file-markdown);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -48,73 +49,99 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/* Colours after the Claude Code desktop app: warm neutrals that follow the OS light or dark setting.
+   No theme is stored between sessions. */
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  color-scheme: light dark;
+  --background: #faf9f5;
+  --foreground: #141413;
+  --card: #faf9f5;
+  --card-foreground: #141413;
+  --popover: #fdfcf9;
+  --popover-foreground: #141413;
+  --primary: #1f1e1d;
+  --primary-foreground: #faf9f5;
+  --secondary: #ebe9e1;
+  --secondary-foreground: #141413;
+  --muted: #f0eee6;
+  --muted-foreground: #73726c;
+  --accent: #ebe9e1;
+  --accent-foreground: #141413;
+  --destructive: #c0392b;
+  --border: #e5e3da;
+  --input: #dedcd2;
+  --ring: #a8a59c;
+  --chart-1: #d9d7cf;
+  --chart-2: #a8a59c;
+  --chart-3: #73726c;
+  --chart-4: #4d4c48;
+  --chart-5: #30302e;
+  --radius: 0.5rem;
+  --sidebar: #f5f4ed;
+  --sidebar-foreground: #141413;
+  --sidebar-primary: #1f1e1d;
+  --sidebar-primary-foreground: #faf9f5;
+  --sidebar-accent: #e8e6dd;
+  --sidebar-accent-foreground: #141413;
+  --sidebar-border: #e5e3da;
+  --sidebar-ring: #a8a59c;
+  --file-markdown: #3f8f55;
+
+  /* Code block highlighting (KIMP-036 DR-SH-01.3). */
+  --code-keyword: #8a3ffc;
+  --code-string: #2f7d32;
+  --code-comment: #8a877e;
+  --code-number: #b35a00;
+  --code-type: #0f6e8c;
+  --code-function: #3156c4;
+  --code-meta: #a0522d;
+  --code-invalid: #c0392b;
 }
 
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #262624;
+    --foreground: #f5f4ef;
+    --card: #2b2b29;
+    --card-foreground: #f5f4ef;
+    --popover: #2b2b29;
+    --popover-foreground: #f5f4ef;
+    --primary: #f5f4ef;
+    --primary-foreground: #1f1e1d;
+    --secondary: #353432;
+    --secondary-foreground: #f5f4ef;
+    --muted: #30302e;
+    --muted-foreground: #a6a39a;
+    --accent: #353432;
+    --accent-foreground: #f5f4ef;
+    --destructive: #ef7a6a;
+    --border: rgb(255 255 255 / 8%);
+    --input: rgb(255 255 255 / 12%);
+    --ring: #6b6963;
+    --chart-1: #f5f4ef;
+    --chart-2: #c2c0b6;
+    --chart-3: #a6a39a;
+    --chart-4: #6b6963;
+    --chart-5: #4d4c48;
+    --sidebar: #1f1e1d;
+    --sidebar-foreground: #f5f4ef;
+    --sidebar-primary: #f5f4ef;
+    --sidebar-primary-foreground: #1f1e1d;
+    --sidebar-accent: #353432;
+    --sidebar-accent-foreground: #f5f4ef;
+    --sidebar-border: rgb(255 255 255 / 8%);
+    --sidebar-ring: #6b6963;
+    --file-markdown: #5fae6f;
+
+    --code-keyword: #c4a2ff;
+    --code-string: #9fd08a;
+    --code-comment: #8a877e;
+    --code-number: #f0a868;
+    --code-type: #7fc8e0;
+    --code-function: #8fb4ff;
+    --code-meta: #e0a080;
+    --code-invalid: #ef7a6a;
+  }
 }
 
 @layer base {
@@ -132,7 +159,7 @@
 /* Claude Code `@path` imports in the editor (KIMP-027 DR-FM-02.2). */
 .kimeru-at-path {
   color: var(--primary);
-  font-family: var(--font-mono, ui-monospace, monospace);
+  font-family: var(--font-mono);
   font-size: 0.92em;
 }
 
@@ -151,15 +178,15 @@
   --crepe-color-on-secondary: var(--secondary-foreground);
   --crepe-color-inverse: var(--muted);
   --crepe-color-on-inverse: var(--foreground);
-  --crepe-color-inline-code: var(--destructive);
+  --crepe-color-inline-code: var(--foreground);
   --crepe-color-error: var(--destructive);
   --crepe-color-hover: var(--accent);
-  --crepe-color-selected: color-mix(in oklch, var(--ring) 35%, transparent);
+  --crepe-color-selected: color-mix(in oklch, var(--ring) 30%, transparent);
   --crepe-color-inline-area: var(--muted);
 
   --crepe-font-title: var(--font-sans);
   --crepe-font-default: var(--font-sans);
-  --crepe-font-code: ui-monospace, 'Cascadia Code', Consolas, Menlo, monospace;
+  --crepe-font-code: var(--font-mono);
 }
 
 /* A readable column, centred in the editor area (DR-WY-02.3). The left padding leaves room for
@@ -167,7 +194,46 @@
 .kimeru-editor .milkdown .ProseMirror {
   max-width: 56rem;
   margin-inline: auto;
-  padding: 32px 72px 120px;
+  padding: 40px 72px 120px;
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+/* Headings: semibold with tight leading, more room above a section (the Claude Code look). */
+.kimeru-editor .milkdown .ProseMirror :is(h1, h2, h3, h4, h5, h6) {
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+.kimeru-editor .milkdown .ProseMirror h1 {
+  font-size: 2rem;
+}
+.kimeru-editor .milkdown .ProseMirror h2 {
+  font-size: 1.5rem;
+  margin-top: 2rem;
+}
+.kimeru-editor .milkdown .ProseMirror h3 {
+  font-size: 1.25rem;
+  margin-top: 1.5rem;
+}
+/* Each level stays smaller than the one above and larger than body text (KIMP-008 DR-HD-01.1). */
+.kimeru-editor .milkdown .ProseMirror h4 {
+  font-size: 1.125rem;
+}
+.kimeru-editor .milkdown .ProseMirror h5 {
+  font-size: 1.0625rem;
+}
+.kimeru-editor .milkdown .ProseMirror h6 {
+  font-size: 1.03125rem;
+  color: var(--muted-foreground);
+}
+
+/* Inline code as a quiet pill on the muted surface. */
+.kimeru-editor .milkdown .ProseMirror code:not(pre code) {
+  background: var(--muted);
+  border-radius: 0.3rem;
+  padding: 0.1em 0.35em;
+  font-size: 0.9em;
 }
 
 /* Images (KIMP-013). Resizing writes a ratio into the alt text, so its handle is hidden
@@ -205,4 +271,20 @@
 .kimeru-editor .milkdown .milkdown-code-block {
   --crepe-color-surface: var(--muted);
   border-radius: var(--radius);
+}
+
+/* CodeMirror's own active line and selection colours are light only; use the app's. */
+.kimeru-editor .milkdown .milkdown-code-block .cm-editor :is(.cm-activeLine, .cm-activeLineGutter) {
+  background-color: color-mix(in oklch, var(--foreground) 6%, transparent);
+}
+.kimeru-editor .milkdown .milkdown-code-block .cm-editor .cm-gutters {
+  color: var(--muted-foreground);
+  border-right-color: var(--border);
+}
+.kimeru-editor .milkdown .milkdown-code-block .cm-editor.cm-focused .cm-selectionBackground,
+.kimeru-editor .milkdown .milkdown-code-block .cm-editor .cm-selectionBackground {
+  background-color: color-mix(in oklch, var(--ring) 40%, transparent);
+}
+.kimeru-editor .milkdown .milkdown-code-block .cm-editor .cm-cursor {
+  border-left-color: var(--foreground);
 }

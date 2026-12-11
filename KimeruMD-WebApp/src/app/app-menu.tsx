@@ -197,7 +197,7 @@ export function AppMenu({
       <Menubar
         ref={menuBarRef}
         aria-label="Menu bar"
-        className="h-9 rounded-none border-x-0 border-t-0 px-1"
+        className="h-9 rounded-none border-x-0 border-t-0 bg-sidebar px-1.5 shadow-none"
         onValueChange={(value) => {
           if (value) setEditor(editorRef.current?.commandState() ?? null)
         }}

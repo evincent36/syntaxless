@@ -200,11 +200,11 @@ function Shell({ editorRef }: { editorRef: React.RefObject<EditorHandle | null> 
               onPointerMove={onResizeMove}
               onPointerUp={() => (dragStart.current = null)}
               onKeyDown={onResizeKey}
-              className="w-1 shrink-0 cursor-col-resize border-l bg-transparent hover:bg-ring/40 focus-visible:bg-ring/40"
+              className="relative w-px shrink-0 cursor-col-resize bg-border outline-none before:absolute before:inset-y-0 before:-right-1 before:-left-1 before:content-[''] hover:bg-ring focus-visible:bg-ring"
             />
           </>
         ) : (
-          <div className="flex shrink-0 flex-col items-center border-r bg-sidebar p-1">
+          <div className="flex shrink-0 flex-col items-center border-r bg-sidebar p-1.5">
             <Button
               variant="ghost"
               size="icon-xs"

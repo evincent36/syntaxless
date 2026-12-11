@@ -112,7 +112,7 @@ export function FormattingToolbar({ state, onRun }: FormattingToolbarProps) {
       disabled={!enabled(id)}
       onMouseDown={keepFocus}
       onClick={() => onRun(id)}
-      className="aria-pressed:bg-accent aria-pressed:text-accent-foreground"
+      className="rounded-md text-muted-foreground hover:text-foreground aria-pressed:bg-accent aria-pressed:text-accent-foreground"
     >
       <Icon aria-hidden />
     </Button>
@@ -123,7 +123,7 @@ export function FormattingToolbar({ state, onRun }: FormattingToolbarProps) {
     <div
       role="toolbar"
       aria-label="Formatting"
-      className="flex shrink-0 flex-wrap items-center gap-y-0.5 border-b bg-background px-2 py-1"
+      className="flex shrink-0 flex-wrap items-center gap-y-0.5 border-b bg-sidebar px-2 py-1"
     >
       <div className="flex items-center gap-0.5">{history.map(button)}</div>
       <div className="flex items-center">
@@ -137,7 +137,7 @@ export function FormattingToolbar({ state, onRun }: FormattingToolbarProps) {
             size="sm"
             aria-label="Block type"
             title="Block type"
-            className="w-32 border-transparent shadow-none hover:bg-muted"
+            className="w-32 rounded-md border-transparent bg-transparent shadow-none hover:bg-accent dark:bg-transparent dark:hover:bg-accent"
           >
             <SelectValue placeholder="Block type" />
           </SelectTrigger>
