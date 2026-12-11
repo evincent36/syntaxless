@@ -1,11 +1,21 @@
-// The status bar: the current file's path and save status (KIMP-002 FR-OP-007, KIMP-003 HLR-SV-03).
+// The status bar: the current file's path and save status (KIMP-002 FR-OP-007, KIMP-003 HLR-SV-03),
+// and Save a copy until the menu exists (KIMP-004 DR-EX-01.1).
 
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { saveStatusLabels, useWorkspace } from './workspace'
 
 export function StatusBar() {
-  const { file, status, statusDetail, statusNote, accessNeeded, grantAccess } = useWorkspace()
+  const {
+    file,
+    status,
+    statusDetail,
+    statusNote,
+    accessNeeded,
+    grantAccess,
+    canSaveACopy,
+    saveACopy,
+  } = useWorkspace()
   const label = saveStatusLabels[status]
 
   return (
@@ -32,6 +42,16 @@ export function StatusBar() {
       {file && accessNeeded && (
         <Button variant="outline" size="xs" onClick={() => void grantAccess()}>
           Grant access
+        </Button>
+      )}
+      {canSaveACopy && (
+        <Button
+          variant="ghost"
+          size="xs"
+          title="Save a copy (Ctrl+Shift+S)"
+          onClick={() => void saveACopy()}
+        >
+          Save a copy
         </Button>
       )}
     </footer>

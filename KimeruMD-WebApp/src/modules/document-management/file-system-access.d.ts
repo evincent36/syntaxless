@@ -16,6 +16,8 @@ interface FileSystemHandle {
 
 interface SaveFilePickerOptions {
   suggestedName?: string
+  /** Opens the dialog in this file's folder, or this folder. */
+  startIn?: FileSystemHandle
   types?: FilePickerAcceptType[]
   excludeAcceptAllOption?: boolean
 }

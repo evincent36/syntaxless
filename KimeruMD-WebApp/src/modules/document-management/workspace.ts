@@ -92,7 +92,9 @@ export interface Workspace {
   /** A brief note in the status bar, such as "Reloaded: changed on disk". */
   statusNote: string | null
   /** Save mine as a copy needs the folder holding the file: not available for a single file. */
-  canSaveCopy: boolean
+  canSaveMineAsCopy: boolean
+  /** Save a copy (KIMP-004): any open file, except one that isn't valid UTF-8. */
+  canSaveACopy: boolean
   pendingLargeFile: PendingLargeFile | null
   /** The workspace files opened this session, most recent first (KIMP-034 FR-QO-002). */
   recentPaths: string[]
@@ -114,6 +116,8 @@ export interface Workspace {
   reloadFromDisk: () => Promise<void>
   keepMine: () => Promise<void>
   saveMineAsCopy: () => Promise<void>
+  /** KIMP-004 HLR-EX-01: writes the current Markdown to a new file; the open file is unaffected. */
+  saveACopy: () => Promise<void>
   saveAgain: () => Promise<void>
   closeFile: () => Promise<void>
   /** KIMP-001 HLR-CD-02: asks where to save a new file, then opens it on its own. */

@@ -40,7 +40,7 @@ export function ConflictBanner() {
           <Button size="sm" variant="outline" onClick={() => void workspace.keepMine()}>
             Keep mine
           </Button>
-          {workspace.canSaveCopy && (
+          {workspace.canSaveMineAsCopy && (
             <Button size="sm" onClick={() => void workspace.saveMineAsCopy()}>
               Save mine as a copy
             </Button>

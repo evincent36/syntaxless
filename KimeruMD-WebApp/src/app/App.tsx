@@ -28,7 +28,16 @@ export function App() {
 }
 
 function Shell({ editorRef }: { editorRef: React.RefObject<EditorHandle | null> }) {
-  const { file, folder, save, markEdited, canCreateSingleFile, newSingleFile } = useWorkspace()
+  const {
+    file,
+    folder,
+    save,
+    markEdited,
+    canCreateSingleFile,
+    newSingleFile,
+    canSaveACopy,
+    saveACopy,
+  } = useWorkspace()
   const [explorerOpen, setExplorerOpen] = useState(true)
   const [createRequest, setCreateRequest] = useState<CreateRequest | null>(null)
   const [quickOpen, setQuickOpen] = useState(false)
@@ -41,6 +50,9 @@ function Shell({ editorRef }: { editorRef: React.RefObject<EditorHandle | null> 
         // KIMP-003 FR-SV-006: never the browser's "Save page" dialog.
         event.preventDefault()
         void save({ ask: true })
+      } else if (matchesShortcut(event, shortcuts.saveACopy)) {
+        event.preventDefault()
+        if (canSaveACopy) void saveACopy()
       } else if (matchesShortcut(event, shortcuts.quickOpen)) {
         // KIMP-034 DR-QO-01.1: needs a folder; never the browser's Print dialog.
         event.preventDefault()
@@ -66,7 +78,7 @@ function Shell({ editorRef }: { editorRef: React.RefObject<EditorHandle | null> 
     }
     window.addEventListener('keydown', onKeyDown, { capture: true })
     return () => window.removeEventListener('keydown', onKeyDown, { capture: true })
-  }, [save, folder, canCreateSingleFile, newSingleFile])
+  }, [save, folder, canCreateSingleFile, newSingleFile, canSaveACopy, saveACopy])
 
   const clampWidth = (width: number) =>
     Math.min(EXPLORER_WIDTH.max, Math.max(EXPLORER_WIDTH.min, width))

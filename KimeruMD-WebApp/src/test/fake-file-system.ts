@@ -239,6 +239,10 @@ class FakeFileHandle {
     return join(this.dir.path, this.name)
   }
 
+  async isSameEntry(other: unknown): Promise<boolean> {
+    return other instanceof FakeFileHandle && other.fs === this.fs && other.path === this.path
+  }
+
   async getFile(): Promise<File> {
     if (this.fs.permission !== 'granted') throw new DOMException('denied', 'NotAllowedError')
     const entry = this.dir.files.get(this.name)

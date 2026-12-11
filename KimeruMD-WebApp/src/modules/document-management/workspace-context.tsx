@@ -16,6 +16,7 @@ import { decodeMarkdownFile, encodeMarkdownFile } from '@/modules/markdown-proce
 import {
   conflictCopyName,
   type DiskFile,
+  downloadFile,
   errorMessage,
   folderAt,
   hasAccess,
@@ -23,6 +24,7 @@ import {
   joinPath,
   parentFolder,
   parentPath,
+  pickCopyLocation,
   pickFolder,
   pickMarkdownFile,
   pickNewMarkdownFile,
@@ -631,6 +633,41 @@ export function WorkspaceProvider({ editor, children }: WorkspaceProviderProps) 
     [editor, run, reloadCurrent, rescanTree, setConflict],
   )
 
+  // KIMP-004 HLR-EX-01. Not queued: it doesn't touch the open file, and the browser shows the
+  // save dialog only straight after the click or key press.
+  const saveACopy = useCallback(async () => {
+    const current = fileRef.current
+    if (!current || current.notUtf8) return
+    // FR-EX-002: exactly what a save would write.
+    const bytes = encodeMarkdownFile(editor.current?.getMarkdown() ?? current.loadedText)
+    if (!supportsSaveFilePicker()) {
+      downloadFile(current.name, bytes)
+      return
+    }
+    let target: FileSystemFileHandle | null
+    try {
+      target = await pickCopyLocation(current.name, current.handle)
+    } catch (error) {
+      setNotice({ kind: 'error', message: `Couldn't save a copy: ${errorMessage(error)}.` })
+      return
+    }
+    // FR-EX-004: cancelled.
+    if (!target) return
+    // The open file itself was chosen: that's a save, with its external-change check.
+    if (current.handle && (await target.isSameEntry(current.handle))) {
+      await save({ ask: true })
+      return
+    }
+    try {
+      await writeDiskFile(target, bytes)
+    } catch (error) {
+      setNotice({ kind: 'error', message: `Couldn't save a copy: ${errorMessage(error)}.` })
+      return
+    }
+    setNotice({ kind: 'info', message: `Saved a copy as ${target.name}.` })
+    if (folderRef.current) void rescanTree()
+  }, [editor, save, rescanTree])
+
   // DR-EC-04.1 Save again: recreate the file at the same path with my version.
   const saveAgain = useCallback(
     () =>
@@ -940,7 +977,9 @@ export function WorkspaceProvider({ editor, children }: WorkspaceProviderProps) 
       accessNeeded,
       notice,
       conflict,
-      canSaveCopy: folder !== null,
+      canSaveMineAsCopy: folder !== null,
+      canSaveACopy: !!file && !file.notUtf8,
+      saveACopy,
       pendingLargeFile,
       recentPaths,
       canOpenFolder: supportsFolderAccess(),
@@ -994,6 +1033,7 @@ export function WorkspaceProvider({ editor, children }: WorkspaceProviderProps) 
       reloadFromDisk,
       keepMine,
       saveMineAsCopy,
+      saveACopy,
       saveAgain,
       closeFile,
       newSingleFile,

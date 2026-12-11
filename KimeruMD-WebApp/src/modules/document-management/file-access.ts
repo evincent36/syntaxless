@@ -111,6 +111,41 @@ export async function pickNewMarkdownFile(): Promise<FileSystemFileHandle | null
 }
 
 /**
+ * KIMP-004 FR-EX-001: where to save a copy, starting in the current file's folder when there is
+ * one. Null if cancelled.
+ */
+export async function pickCopyLocation(
+  suggestedName: string,
+  startIn: FileSystemHandle | null,
+): Promise<FileSystemFileHandle | null> {
+  try {
+    return (
+      (await window.showSaveFilePicker?.({
+        suggestedName,
+        types: MARKDOWN_PICKER_TYPES,
+        ...(startIn ? { startIn } : {}),
+      })) ?? null
+    )
+  } catch (error) {
+    if (isAbort(error)) return null
+    throw error
+  }
+}
+
+/** KIMP-004 FR-EX-001: the browser's download, where there's no save dialog. */
+export function downloadFile(name: string, bytes: Uint8Array) {
+  const url = URL.createObjectURL(
+    new Blob([bytes as Uint8Array<ArrayBuffer>], { type: 'text/markdown' }),
+  )
+  const link = document.createElement('a')
+  link.href = url
+  link.download = name
+  link.click()
+  // The download has started from the URL by the time this runs.
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
+/**
  * Checks read and write access to a handle. With `ask`, shows the browser's permission prompt,
  * which only works right after a click or key press (KIMP-003 FR-SV-009).
  */

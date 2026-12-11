@@ -62,7 +62,7 @@ Tests are in `KimeruMD-WebApp/`: the component tests in `src/app/App.test.tsx` (
 | FR-OP-008 | `App.test.tsx` "keeps the previous file open when a file can no longer be read" |
 | FR-OP-009 | `App.test.tsx` "warns before loading a file over 1 MB" |
 | FR-OP-010 | `App.test.tsx` "opens a file that is not valid UTF-8 read-only" |
-| FR-OP-011, FR-OP-012 | `App.test.tsx` "opens a picked file with the Markdown filter and saves it in place", "falls back to an upload". "Save a copy" in other browsers comes with KIMP-004 |
+| FR-OP-011, FR-OP-012 | `App.test.tsx` "opens a picked file with the Markdown filter and saves it in place", "falls back to an upload". "Save a copy" in other browsers: `save-a-copy.test.tsx` "keeps the changes to an uploaded file…" (KIMP-004) |
 
 ## Open questions
 

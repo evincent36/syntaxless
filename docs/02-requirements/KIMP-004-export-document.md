@@ -25,6 +25,18 @@ Export writes a copy of the current document to a new location without changing 
 
 - Exporting to other formats (HTML, PDF, Word). See OQ-01.
 
+## Verification
+
+Tests are in `KimeruMD-WebApp/`: `src/app/save-a-copy.test.tsx` (the whole app, against an in-memory file system) and `tests/e2e/save-a-copy.spec.ts` (real Chromium file handles and a real download; the save dialog itself is replaced, because Playwright can't drive it).
+
+| Requirement | How |
+|---|---|
+| DR-EX-01.1 | `save-a-copy.test.tsx` "Ctrl+Shift+S writes exactly what a save would…", "the status bar button saves a copy too", "is not offered for a file that is not valid UTF-8"; `save-a-copy.spec.ts` both tests. The File menu item comes with KIMP-006. Not checked: whether Edge keeps `Ctrl+Shift+S` for its Web capture tool. The status bar button works either way |
+| FR-EX-001 | `save-a-copy.test.tsx` "…through the save dialog" (suggests the current name and starts in its folder), "downloads the copy in a browser without a save dialog", "keeps the changes to an uploaded file…"; `save-a-copy.spec.ts` "downloads the copy…" |
+| FR-EX-002 | `save-a-copy.test.tsx` "Ctrl+Shift+S writes exactly what a save would" (the copy's bytes equal the saved file's, with BOM, CRLF and final newline), "downloads the copy…" (byte for byte); `save-a-copy.spec.ts` (copy and autosaved original match) |
+| FR-EX-003 | `save-a-copy.test.tsx` "leaves the open file alone…" (not written, still current, copy not opened, autosave writes only the original), "reports a write that fails, and the open file is unaffected"; choosing the open file itself in the dialog is a normal save, with its external-change check: "choosing the open file itself is a save…" |
+| FR-EX-004 | `save-a-copy.test.tsx` "cancelling the dialog writes nothing and shows no error" |
+
 ## Open questions
 
 - **OQ-01 Decided (2026-12-10):** Markdown only. Other formats would need new libraries and an ADR.
