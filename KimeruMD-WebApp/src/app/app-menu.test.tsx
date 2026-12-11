@@ -9,6 +9,8 @@ import { App } from './App'
 afterEach(() => {
   delete window.showDirectoryPicker
   vi.restoreAllMocks()
+  localStorage.clear()
+  delete document.documentElement.dataset.theme
 })
 
 const editorText = () => document.querySelector('.ProseMirror')?.textContent ?? ''
@@ -33,6 +35,16 @@ function menuItem(menu: HTMLElement, name: RegExp): HTMLElement {
   const found = menuItems(menu).find((item) => name.test(item.textContent ?? ''))
   if (!found) throw new Error(`No menu item ${name}`)
   return found
+}
+
+/** Opens View > Theme from the keyboard, and returns its submenu. */
+function openThemeMenu() {
+  const view = openMenu('View')
+  const theme = menuItem(view, /^Theme$/)
+  theme.focus()
+  fireEvent.keyDown(theme, { key: 'ArrowRight' })
+  const menus = screen.getAllByRole('menu')
+  return menus[menus.length - 1]
 }
 
 /** Chooses an item; its action runs once the menu has closed. */
@@ -108,7 +120,7 @@ describe('the menus (HLR-MN-01)', () => {
         'Numbered listCtrl+Shift+7',
         'Task listCtrl+Shift+9',
       ],
-      View: ['ExplorerCtrl+Shift+E'],
+      View: ['ExplorerCtrl+Shift+E', 'Theme'],
       Help: ['Keyboard shortcutsCtrl+/', 'About KimeruMD'],
     }
     for (const [menuName, items] of Object.entries(contents)) {
@@ -126,7 +138,10 @@ describe('the menus (HLR-MN-01)', () => {
     fireEvent.keyDown(screen.getByRole('menu'), { key: 'Escape' })
     await waitFor(() => expect(screen.queryByRole('menu')).toBeNull())
     const view = openMenu('View')
-    expect(menuItems(view).map((item) => item.textContent)).toEqual(['ExplorerCtrl+Shift+E'])
+    expect(menuItems(view).map((item) => item.textContent)).toEqual([
+      'ExplorerCtrl+Shift+E',
+      'Theme',
+    ])
   })
 
   it('disables what can’t apply with nothing open (FR-MN-007)', () => {
@@ -224,6 +239,30 @@ describe('menu items run the shared commands (DR-MN-01.3)', () => {
     fireEvent.click(menuItem(screen.getByRole('menu'), /^Explorer/))
     await waitFor(() => expect(screen.queryByRole('tree')).toBeNull())
     expect(menuItem(openMenu('View'), /^Explorer/)).toHaveAttribute('aria-checked', 'false')
+  })
+
+  it('View > Theme offers System, Light and Dark, System by default (KIMP-038 FR-TH-001)', async () => {
+    await openNotes()
+    const themes = openThemeMenu()
+    const radios = within(themes).getAllByRole('menuitemradio')
+    expect(radios.map((item) => item.textContent)).toEqual(['System', 'Light', 'Dark'])
+    expect(within(themes).getByRole('menuitemradio', { name: 'System' })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    )
+  })
+
+  it('View > Theme > Dark applies and remembers the dark theme (FR-TH-001, FR-TH-003)', async () => {
+    await openNotes()
+    fireEvent.click(within(openThemeMenu()).getByRole('menuitemradio', { name: 'Dark' }))
+    await waitFor(() => expect(screen.queryByRole('menu')).toBeNull())
+    expect(document.documentElement.dataset.theme).toBe('dark')
+    expect(localStorage.getItem('kimerumd.theme')).toBe('dark')
+    expect(document.activeElement).toBe(document.querySelector('.ProseMirror'))
+    expect(within(openThemeMenu()).getByRole('menuitemradio', { name: 'Dark' })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    )
   })
 
   it('Help > About shows what KimeruMD is', async () => {

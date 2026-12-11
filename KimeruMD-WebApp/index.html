@@ -4,6 +4,19 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>KimeruMD</title>
+    <script>
+      // The theme before the first paint, so the page doesn't flash (KIMP-038 DR-TH-02.1). The
+      // storage key and the choices are owned by src/app/theme.ts, which takes over once loaded.
+      try {
+        var choice = localStorage.getItem('kimerumd.theme')
+        var dark =
+          choice === 'dark' ||
+          (choice !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+      } catch {
+        document.documentElement.dataset.theme = 'light'
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

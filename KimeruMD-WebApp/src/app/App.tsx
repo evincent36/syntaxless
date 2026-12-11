@@ -21,6 +21,7 @@ import {
 import { AppMenu } from './app-menu'
 import { AboutDialog, ShortcutsDialog } from './help-dialogs'
 import { shortcuts } from './shortcuts'
+import { useTheme } from './theme'
 
 const EXPLORER_WIDTH = { min: 180, max: 600, initial: 280 }
 
@@ -49,6 +50,7 @@ function Shell({ editorRef }: { editorRef: React.RefObject<EditorHandle | null> 
     openFolder,
     images,
   } = useWorkspace()
+  const { preference: theme, setPreference: setTheme } = useTheme()
   const [explorerOpen, setExplorerOpen] = useState(true)
   const [explorerRequest, setExplorerRequest] = useState<ExplorerRequest | null>(null)
   const [quickOpen, setQuickOpen] = useState(false)
@@ -171,6 +173,8 @@ function Shell({ editorRef }: { editorRef: React.RefObject<EditorHandle | null> 
         onQuickOpen={() => setQuickOpen(true)}
         onShowShortcuts={() => setShortcutsOpen(true)}
         onShowAbout={() => setAboutOpen(true)}
+        theme={theme}
+        onThemeChange={setTheme}
       />
       <FormattingToolbar
         state={file ? commandState : null}

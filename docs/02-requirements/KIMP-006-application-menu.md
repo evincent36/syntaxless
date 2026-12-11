@@ -20,7 +20,7 @@ A menu bar at the top of the page, styled like a desktop app's (File, Edit, Form
   - **FR-MN-002** **Edit:** Undo, Redo, Cut, Copy, Paste, Paste as plain text, Select all, Find, Replace (KIMP-032). Paste and Paste as plain text read the clipboard through the browser's clipboard API, which asks for permission the first time, and paste through Milkdown's normal paste handling (OQ-04).
   - **FR-MN-003** **Format:** Bold, Italic, Strikethrough, Inline code, Paragraph, Heading 1 to 6, Blockquote.
   - **FR-MN-004** **Insert:** Link, Image, Table, Code block, Horizontal rule, Bulleted list, Numbered list, Task list.
-  - **FR-MN-005** **View:** Show or hide the explorer, Show or hide the outline (KIMP-030), Go back, Go forward (KIMP-035).
+  - **FR-MN-005** **View:** Show or hide the explorer, Theme (KIMP-038), Show or hide the outline (KIMP-030), Go back, Go forward (KIMP-035).
   - **FR-MN-006** **Help:** Keyboard shortcuts (KIMP-017), About.
 - **DR-MN-01.2** Menu items reflect the current state.
   - **FR-MN-007** Each item shows its shortcut. Items that can't apply are disabled (for example Format items with no file open, Redo with nothing to redo). Toggles show a check mark when active.

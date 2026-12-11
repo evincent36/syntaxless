@@ -5,14 +5,26 @@ import {
   MenubarContent,
   MenubarItem,
   MenubarMenu,
+  MenubarRadioGroup,
+  MenubarRadioItem,
   MenubarSeparator,
   MenubarShortcut,
+  MenubarSub,
+  MenubarSubContent,
+  MenubarSubTrigger,
   MenubarTrigger,
 } from '@/components/ui/menubar'
 import { shortcutLabel } from '@/lib/shortcut'
 import type { EditorCommandId, EditorCommandState, EditorHandle } from '@/modules/document-editing'
 import { type ExplorerRequest, useWorkspace } from '@/modules/document-management'
 import { type ShortcutName, shortcuts } from './shortcuts'
+import { type ThemePreference, themePreferences } from './theme'
+
+const themeLabels: Record<ThemePreference, string> = {
+  system: 'System',
+  light: 'Light',
+  dark: 'Dark',
+}
 
 interface AppMenuProps {
   editorRef: RefObject<EditorHandle | null>
@@ -24,6 +36,9 @@ interface AppMenuProps {
   onQuickOpen: () => void
   onShowShortcuts: () => void
   onShowAbout: () => void
+  /** The theme choice, shown and changed in View > Theme (KIMP-038). */
+  theme: ThemePreference
+  onThemeChange: (theme: ThemePreference) => void
 }
 
 /** What a menu item does: an editor command, or one of the app's and workspace's actions. */
@@ -93,6 +108,8 @@ export function AppMenu({
   onQuickOpen,
   onShowShortcuts,
   onShowAbout,
+  theme,
+  onThemeChange,
 }: AppMenuProps) {
   const workspace = useWorkspace()
   const { file, folder } = workspace
@@ -300,10 +317,34 @@ export function AppMenu({
         <MenubarMenu value="view">
           <MenubarTrigger>View</MenubarTrigger>
           {content(
-            app('Explorer', 'toggleExplorer', {
-              shortcut: 'toggleExplorer',
-              checked: explorerOpen,
-            }),
+            <>
+              {app('Explorer', 'toggleExplorer', {
+                shortcut: 'toggleExplorer',
+                checked: explorerOpen,
+              })}
+              <MenubarSeparator />
+              <MenubarSub>
+                <MenubarSubTrigger>Theme</MenubarSubTrigger>
+                <MenubarSubContent>
+                  <MenubarRadioGroup value={theme}>
+                    {themePreferences.map((choice) => (
+                      <MenubarRadioItem
+                        key={choice}
+                        value={choice}
+                        // The theme changes at once; the focus goes back to the editor once
+                        // the menu has closed, as for other items.
+                        onSelect={() => {
+                          onThemeChange(choice)
+                          choose({ app: 'focusEditor' })
+                        }}
+                      >
+                        {themeLabels[choice]}
+                      </MenubarRadioItem>
+                    ))}
+                  </MenubarRadioGroup>
+                </MenubarSubContent>
+              </MenubarSub>
+            </>,
           )}
         </MenubarMenu>
 

@@ -17,7 +17,7 @@ Repository docs often contain Mermaid diagrams in ` ```mermaid ` code blocks, wh
 
 - **DR-MM-01.1** A code block with the language `mermaid` shows the rendered diagram.
   - **FR-MM-001** A diagram with a syntax error shows the error message and the source, never a blank block.
-- **DR-MM-01.2** Diagrams match the app's colour scheme, light or dark as the OS setting picks.
+- **DR-MM-01.2** Diagrams match the app's colour scheme, light or dark as the theme picks (KIMP-038).
 - **DR-MM-01.3** The Mermaid library is loaded only when a file contains a Mermaid block, so other files open as fast as before.
 
 ### HLR-MM-02: Edit the diagram source

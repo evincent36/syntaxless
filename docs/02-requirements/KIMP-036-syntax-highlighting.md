@@ -20,7 +20,7 @@ Provided by Crepe's CodeMirror feature, which highlights and edits code blocks w
   - **FR-SH-004** The usual short names highlight too, including those CodeMirror's language list lacks: `md`, `ps1`, `pwsh`, `sh`, `yml` and `cs`.
   - **FR-SH-002** Blocks with no language or an unknown one are shown unhighlighted.
 - **DR-SH-01.2** The language picker on each block (KIMP-014 DR-CB-01.3) uses Crepe's searchable language list.
-- **DR-SH-01.3** The highlighting theme matches the app's colour scheme, light or dark as the OS setting picks. The block's background, gutter and font come from the app's Crepe colours (KIMP-005).
+- **DR-SH-01.3** The highlighting theme matches the app's colour scheme, light or dark as the theme picks (KIMP-038). The block's background, gutter and font come from the app's Crepe colours (KIMP-005).
 - **DR-SH-01.4** Language support is loaded on demand, so opening a file stays fast (KIMP-019 DR-PR-02.3).
 
 ### HLR-SH-02: Never change code block content

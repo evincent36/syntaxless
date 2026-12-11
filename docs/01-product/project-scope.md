@@ -2,6 +2,8 @@
 
 **KimeruMD** is a full-featured WYSIWYG Markdown editor that enables users to create, edit, and manage Markdown documents through an intuitive, word processor-like interface without requiring knowledge of Markdown syntax.
 
+<br />
+
 ## Primary use
 
 KimeruMD is a personal tool for maintaining the Markdown files in software repositories while working with an AI coding assistant (Claude Code): `CLAUDE.md`, the `docs/` tree, `.claude/rules/` and similar files. That shapes the priorities:
@@ -80,6 +82,7 @@ Status is blank until work starts, 🔄 once development starts, and ✅ once th
 | [KIMP-035](../02-requirements/KIMP-035-back-forward-navigation.md) | Go back and forward between files opened in the session | Document Editing | |
 | [KIMP-036](../02-requirements/KIMP-036-syntax-highlighting.md) | Syntax highlighting in code blocks | Document Editing | ✅ |
 | [KIMP-037](../02-requirements/KIMP-037-mermaid-diagrams.md) | Render Mermaid diagrams in code blocks | Document Editing | |
+| [KIMP-038](../02-requirements/KIMP-038-theme.md) | Choose a light, dark or system theme | Document Editing | ✅ |
 
 ## Delivery order
 
@@ -121,6 +124,6 @@ The explorer should look like the file panel in the Claude Code desktop app: see
 
 ## Future considerations
 
-- **Session restore:** KimeruMD doesn't remember the open folder, the current file or the panel layout once the app is closed. This may be revisited later. Browsers can store a folder handle between sessions, but they still ask for access again.
+- **Session restore:** KimeruMD doesn't remember the open folder, the current file or the panel layout once the app is closed. Only the theme choice is kept ([ADR-0005](../03-design/decisions/ADR-0005-remember-theme-choice.md)). This may be revisited later. Browsers can store a folder handle between sessions, but they still ask for access again.
 - **File templates:** "New file" could offer templates, such as a rules file with a `paths:` frontmatter block or a starter `CLAUDE.md` (KIMP-001 OQ-03).
 - **Move by drag and drop:** moving files and folders between folders in the explorer, as a feature of its own (KIMP-033 OQ-01).
