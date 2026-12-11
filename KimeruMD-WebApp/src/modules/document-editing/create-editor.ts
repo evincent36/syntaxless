@@ -4,6 +4,7 @@ import type { Ctx } from '@milkdown/kit/ctx'
 import { clearTextInCurrentBlockCommand } from '@milkdown/kit/preset/commonmark'
 import { configureMarkdown } from '@/modules/markdown-processing'
 import { atPathDecorations } from './at-path-decorations'
+import { addCodeBlockCommands, blockIndentUnit, codeLanguages, renderLanguage } from './code-blocks'
 import {
   addImageCommands,
   type ImageOptions,
@@ -53,6 +54,15 @@ export function createEditor({ root, body, ...imageOptions }: CreateEditorOption
     features: editorFeatures,
     featureConfigs: {
       [Crepe.Feature.Placeholder]: { text: placeholderText },
+      [Crepe.Feature.CodeMirror]: {
+        // Short names such as `ts` in the info string, common languages first (KIMP-014 FR-CB-002).
+        languages: codeLanguages,
+        renderLanguage,
+        // CodeMirror's light highlighting on the app's colours, not Crepe's One Dark (KIMP-036
+        // DR-SH-01.3).
+        theme: [],
+        extensions: [blockIndentUnit],
+      },
       [Crepe.Feature.ImageBlock]: {
         // Without a workspace (tests), paths are given to the browser as they are.
         proxyDomURL: (url) => (images && url ? images.resolve(url) : url),
@@ -86,6 +96,7 @@ export function createEditor({ root, body, ...imageOptions }: CreateEditorOption
   addTableCommands(crepe.editor)
   addLinkCommands(crepe.editor)
   addImageCommands(crepe.editor, imageOptions)
+  addCodeBlockCommands(crepe.editor)
   crepe.editor.use(atPathDecorations)
   return crepe
 }

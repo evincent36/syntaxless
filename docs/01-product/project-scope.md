@@ -56,7 +56,7 @@ Status is blank until work starts, 🔄 once development starts, and ✅ once th
 | [KIMP-011](../02-requirements/KIMP-011-tables.md) | Create and edit Markdown tables | Document Editing | ✅ |
 | [KIMP-012](../02-requirements/KIMP-012-hyperlinks.md) | Insert and edit hyperlinks | Document Editing | ✅ |
 | [KIMP-013](../02-requirements/KIMP-013-images.md) | Insert and manage images | Document Editing | ✅ |
-| [KIMP-014](../02-requirements/KIMP-014-code-blocks.md) | Create and format fenced code blocks | Document Editing | |
+| [KIMP-014](../02-requirements/KIMP-014-code-blocks.md) | Create and format fenced code blocks | Document Editing | ✅ |
 | [KIMP-015](../02-requirements/KIMP-015-blockquotes-rules.md) | Support blockquotes and horizontal rules | Document Editing | ✅ |
 | [KIMP-016](../02-requirements/KIMP-016-undo-redo.md) | Provide undo and redo functionality | Document Editing | |
 | [KIMP-017](../02-requirements/KIMP-017-keyboard-shortcuts.md) | Support standard keyboard shortcuts | Document Editing | |

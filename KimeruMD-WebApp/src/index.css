@@ -198,3 +198,11 @@
   color: var(--muted-foreground);
   font-size: 0.875rem;
 }
+
+/* Code blocks (KIMP-014, KIMP-036): CodeMirror's light highlighting on the app's muted surface, so
+   a block stands out from the text around it (DR-SH-01.3). Crepe colours the block, the editor and
+   its gutter with the surface colour. */
+.kimeru-editor .milkdown .milkdown-code-block {
+  --crepe-color-surface: var(--muted);
+  border-radius: var(--radius);
+}

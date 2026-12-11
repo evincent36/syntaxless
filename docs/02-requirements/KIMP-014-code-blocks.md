@@ -35,6 +35,35 @@ Code blocks are everywhere in repository docs: commands, config, folder layouts 
 
 - Running code.
 
+## Verification
+
+Crepe's CodeMirror feature draws each code block as a CodeMirror editor with a language picker and a copy button, and Milkdown's commonmark preset provides the top bar and slash menu items, `Ctrl+Alt+C` and the three-backtick input rule. KimeruMD adds the following:
+
+- **`markdown-processing/markdown-config.ts`:** a `meta` attribute on the code block, read from and written after the language, so an edited block keeps its whole info string (OQ-07).
+- **`document-editing/code-blocks.ts`:** CodeMirror's languages renamed to their short names, common ones first (the picker writes a language's name), the picker's `Name (id)` labels, Tab's indent unit, and a plugin that applies a typed language when Enter is pressed in the picker's search box. `create-editor.ts` passes these to Crepe's CodeMirror feature.
+- **`index.css`:** the block on the app's muted surface.
+
+How it behaves:
+
+- Three backticks and Enter make a block with no language. Three backticks, a language and a space (```` ```ts ````) make a block in that language.
+- A language typed into the picker takes its first word only, because a space ends the language in an info string. A typed name that matches a listed language (`TypeScript`, `ps1`) sets that language's short name.
+- An unclosed fence at the end of a file is closed when its block is edited.
+
+Tests are in `KimeruMD-WebApp/`: `src/modules/markdown-processing/code-blocks.test.ts` (jsdom, saved text compared in full, with the file-level variants), `src/modules/document-editing/code-blocks.test.ts` (the language list, typed languages, and Tab against a CodeMirror state) and `tests/e2e/code-blocks.spec.ts` (real Chromium, top bar, slash menu, keyboard, picker, Tab, copy button, saved file compared in full).
+
+| Requirement | How |
+|---|---|
+| DR-CB-01.1 | `code-blocks.spec.ts` "the top bar turns…", "the slash menu Code item…", "three backticks and Enter, and Ctrl+Alt+C…"; `code-blocks.test.ts` "inserting a code block". Insert > Code block by KIMP-006 |
+| DR-CB-01.2, FR-CB-001 | `code-blocks.spec.ts` "Tab indents with the block's indentation…" (tab in a Makefile block, 2 spaces in a plain one, typing continues in the block) and "blocks are highlighted…" (monospace font); `document-editing/code-blocks.test.ts` "Tab in a code block" |
+| DR-CB-01.3, FR-CB-002 | `code-blocks.spec.ts` "the picker lists common languages first…"; `document-editing/code-blocks.test.ts` "lists the common languages first…", "every language has a unique lowercase name…", "the picker shows the full name…" |
+| FR-CB-003 | `code-blocks.spec.ts` "a language typed into the picker is applied with Enter"; `document-editing/code-blocks.test.ts` "a language typed into the picker" |
+| FR-CB-004 | `markdown-processing/code-blocks.test.ts` "changing the language keeps the rest of the info string"; `code-blocks.spec.ts` "the picker lists…" |
+| DR-CB-01.4 | `code-blocks.spec.ts` "the copy button copies the block's content" |
+| DR-CB-02.1 | `markdown-processing/code-blocks.test.ts` "saves a file of code blocks unchanged" (LF, CRLF, BOM, no final newline), "editing a block saves its content byte for byte" (tab, trailing spaces, Markdown characters, HTML, blank lines) |
+| DR-CB-02.2 | `markdown-processing/code-blocks.test.ts` "editing a block keeps the whole info string", "an edited tilde fence is written with backticks" |
+| DR-CB-02.3 | `markdown-processing/code-blocks.test.ts` "an edited indented block becomes fenced…" |
+| DR-CB-02.4 | `markdown-processing/code-blocks.test.ts` "a block containing three backticks keeps a longer fence", "typing three backticks into a new block gets a four-backtick fence" |
+
 ## Open questions
 
 - **OQ-01 Decided (2026-12-09):** syntax highlighting is wanted; added as KIMP-036, provided by Crepe.
