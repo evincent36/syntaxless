@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { editorViewCtx } from '@milkdown/kit/core'
 import { TextSelection } from '@milkdown/kit/prose/state'
-import { blockEnds, type OpenDocument, withDocument } from './test-helpers'
+import { blockEnds, cursorAt, press, replaceLines, typeText, withDocument } from './test-helpers'
 
 // Headings and paragraphs (KIMP-008): Milkdown's keymap and input rule change the block type, and
 // a save changes only the changed block's lines.
@@ -21,52 +21,6 @@ const DOC = [
   'Last paragraph.',
   '',
 ].join('\n')
-
-/** Puts the cursor at the end of top-level block `index`. */
-function cursorAt(opened: OpenDocument, index: number) {
-  const pos = blockEnds(opened.doc())[index]!
-  opened.crepe.editor.action((ctx) => {
-    const view = ctx.get(editorViewCtx)
-    view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, pos)))
-  })
-}
-
-/** Presses a key through the editor's keymaps, as the browser would. */
-function press(
-  opened: OpenDocument,
-  key: string,
-  mods: { ctrl?: boolean; alt?: boolean; shift?: boolean } = {},
-) {
-  return opened.crepe.editor.action((ctx) => {
-    const view = ctx.get(editorViewCtx)
-    const event = new KeyboardEvent('keydown', {
-      key,
-      ctrlKey: !!mods.ctrl,
-      altKey: !!mods.alt,
-      shiftKey: !!mods.shift,
-    })
-    return view.someProp('handleKeyDown', (handle) => handle(view, event)) ?? false
-  })
-}
-
-/** Types `text` at the cursor through the input rules, as the browser would. */
-function typeText(opened: OpenDocument, text: string) {
-  opened.crepe.editor.action((ctx) => {
-    const view = ctx.get(editorViewCtx)
-    for (const char of text) {
-      const { from, to } = view.state.selection
-      const handled = view.someProp('handleTextInput', (handle) =>
-        handle(view, from, to, char, () => view.state.tr.insertText(char, from, to)),
-      )
-      if (!handled) view.dispatch(view.state.tr.insertText(char, from, to))
-    }
-  })
-}
-
-const replaceLines = (text: string, from: string, to: string) => {
-  expect(text).toContain(from)
-  return text.replace(from, to)
-}
 
 describe('setting the block type with Ctrl+Alt+0 to 6 (FR-HD-002)', () => {
   for (const level of [1, 2, 3, 4, 5, 6]) {

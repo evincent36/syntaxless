@@ -3,6 +3,8 @@
 import type { Crepe } from '@milkdown/crepe'
 import { editorViewCtx, parserCtx, preserveSourceCtx, remarkCtx } from '@milkdown/kit/core'
 import type { Node as ProseNode } from '@milkdown/kit/prose/model'
+import { TextSelection } from '@milkdown/kit/prose/state'
+import { expect } from 'vitest'
 import { createEditor } from '@/modules/document-editing'
 import { type Frontmatter, joinFrontmatter, splitFrontmatter } from './frontmatter'
 
@@ -147,4 +149,69 @@ export function modelOf(node: ProseNode): unknown {
   const last = json.content?.at(-1)
   if (last?.type === 'paragraph' && !last.content) json.content!.pop()
   return json
+}
+
+/** Puts the cursor at the end of top-level block `index`. */
+export function cursorAt(opened: OpenDocument, index: number) {
+  select(opened, blockEnds(opened.doc())[index]!)
+}
+
+/** Selects `from` to `to` (a cursor at `from` when `to` is left out). */
+export function select(opened: OpenDocument, from: number, to = from) {
+  opened.crepe.editor.action((ctx) => {
+    const view = ctx.get(editorViewCtx)
+    view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, from, to)))
+  })
+}
+
+/** Selects the first occurrence of `text` in the document. */
+export function selectText(opened: OpenDocument, text: string) {
+  let found: number | null = null
+  opened.doc().descendants((node, pos) => {
+    if (found === null && node.isText && node.text!.includes(text)) {
+      found = pos + node.text!.indexOf(text)
+    }
+  })
+  if (found === null) throw new Error(`"${text}" isn't in the document`)
+  select(opened, found, found + text.length)
+}
+
+/** Presses a key through the editor's keymaps, as the browser would. */
+export function press(
+  opened: OpenDocument,
+  key: string,
+  mods: { ctrl?: boolean; alt?: boolean; shift?: boolean } = {},
+) {
+  return opened.crepe.editor.action((ctx) => {
+    const view = ctx.get(editorViewCtx)
+    const event = new KeyboardEvent('keydown', {
+      key,
+      // ProseMirror falls back to the key code when Shift changes the key (`B` for Mod-Shift-b).
+      keyCode: /^[a-z0-9]$/i.test(key) ? key.toUpperCase().charCodeAt(0) : 0,
+      ctrlKey: !!mods.ctrl,
+      altKey: !!mods.alt,
+      shiftKey: !!mods.shift,
+    })
+    return view.someProp('handleKeyDown', (handle) => handle(view, event)) ?? false
+  })
+}
+
+/** Types `text` at the cursor through the input rules, as the browser would. */
+export function typeText(opened: OpenDocument, text: string) {
+  opened.crepe.editor.action((ctx) => {
+    const view = ctx.get(editorViewCtx)
+    for (const char of text) {
+      const { from, to } = view.state.selection
+      const handled = view.someProp('handleTextInput', (handle) =>
+        handle(view, from, to, char, () => view.state.tr.insertText(char, from, to)),
+      )
+      if (!handled) view.dispatch(view.state.tr.insertText(char, from, to))
+    }
+  })
+}
+
+/** `text` with `from` replaced by `to`, checking that `from` is there. */
+export function replaceLines(text: string, from: string, to: string) {
+  expect(text).toContain(from)
+  return text.replace(from, to)
 }

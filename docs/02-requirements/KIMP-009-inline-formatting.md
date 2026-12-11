@@ -29,6 +29,22 @@
 
 - Underline, highlight, subscript and superscript (not standard Markdown).
 
+## Verification
+
+Milkdown's commonmark and GFM presets provide the marks, the shortcuts (`Mod-b`, `Mod-i`, `Mod-Alt-x`, `Mod-e`) and the input rules, so KIMP-009 adds no editor code. With `preserveSource` an edited paragraph keeps `_` and `__`. Two meaning-preserving changes appear in an edited paragraph (KIMP-028 DR-MD-01.2): a single-tilde `~strike~` is written as `~~strike~~`, and the spaces inside a code span such as `` `` a`b `` `` are dropped (CommonMark strips them when reading).
+
+Tests are in `KimeruMD-WebApp/`: `src/modules/markdown-processing/inline-formatting.test.ts` (jsdom, keys sent through the editor's keymaps and input rules, saved text compared in full) and `tests/e2e/inline-formatting.spec.ts` (real Chromium and keyboard).
+
+| Requirement | How |
+|---|---|
+| DR-IF-01.1 | `inline-formatting.spec.ts` "each format is shown formatted" (computed styles); `inline-formatting.test.ts` "bold, italic and strikethrough combine", "inline code replaces the other formats…" |
+| DR-IF-01.2 | `inline-formatting.test.ts` "… formats the selection, and pressing it again removes it", "with nothing selected, a format applies to the text typed next" |
+| FR-IF-001 | `inline-formatting.test.ts` (each shortcut); `inline-formatting.spec.ts` "shortcuts format the selection" |
+| FR-IF-002 | `inline-formatting.test.ts` "converts **, *, ~~, ` and the _ forms as you type"; `inline-formatting.spec.ts` "typing the markers converts as you type" |
+| DR-IF-01.3 | `inline-formatting.test.ts` "Markdown characters inside inline code are text…", "editing the paragraph keeps the code text unescaped" |
+| DR-IF-02.1, DR-IF-02.2 | `inline-formatting.test.ts` "nothing changes when nothing is edited", "an edited paragraph keeps _ and __, and its text", and the typed-marker test (the marker typed is the marker written) |
+| DR-IF-02.3 | `inline-formatting.test.ts` "inline code with backticks is written with enough backticks" (`` a`b ``, a leading backtick, a double backtick) |
+
 ## Open questions
 
 - **OQ-01 Decided (2026-12-09):** fixed markers (KIMP-018).
