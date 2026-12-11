@@ -2,6 +2,7 @@ import { Crepe, type CrepeFeature } from '@milkdown/crepe'
 import { configureMarkdown } from '@/modules/markdown-processing'
 import { atPathDecorations } from './at-path-decorations'
 import { replaceHeadingInputRule } from './heading-input-rule'
+import { replaceRuleInputRule } from './rule-input-rule'
 
 // Crepe's features, all set explicitly so a new Crepe default can't switch one on unnoticed
 // (KIMP-005 DR-WY-03.1). Latex is off because `$` is common in shell text in repository docs, and
@@ -39,6 +40,7 @@ export function createEditor({ root, body }: CreateEditorOptions): Crepe {
   })
   configureMarkdown(crepe.editor)
   replaceHeadingInputRule(crepe.editor)
+  replaceRuleInputRule(crepe.editor)
   crepe.editor.use(atPathDecorations)
   return crepe
 }
