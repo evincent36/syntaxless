@@ -17,6 +17,8 @@ Repository docs link to each other constantly (for example `[ADR-0001](../decisi
 ### HLR-FL-01: Open linked workspace files
 
 - **DR-FL-01.1** `Ctrl+click` on a link, or "Open" in the link popover (KIMP-012), follows it. A plain click only places the cursor, so links can still be edited.
+- **DR-FL-01.5** KIMP-029 adds the "Open" action to Crepe's link popover (KIMP-012 OQ-04), and makes its relative URLs clickable.
+- **DR-FL-01.6** The link popover's URL field suggests workspace files as a relative path is typed (KIMP-012 OQ-01).
 - **DR-FL-01.2** A relative link to a file in the workspace makes that file the current file: autosave the current file, focus the target in the explorer (expanding its folders) and load it.
   - **FR-FL-001** Paths are resolved relative to the current file. Paths starting with `/` are resolved from the workspace root.
   - **FR-FL-002** URL-encoded characters (for example `%20`) are decoded.
