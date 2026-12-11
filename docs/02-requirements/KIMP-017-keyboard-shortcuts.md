@@ -20,7 +20,7 @@ One shortcut map (`src/app/shortcuts.ts`) is shared by the menu, the toolbar too
 
   | Area | Shortcuts |
   |---|---|
-  | File | Save `Ctrl+S`, Open folder `Ctrl+O`, Quick open `Ctrl+P` (KIMP-034), New file (see KIMP-001 OQ-01), Rename `F2` and Delete `Delete` in the explorer (KIMP-033) |
+  | File | Save `Ctrl+S`, Save a copy `Ctrl+Shift+S` (KIMP-004), Open folder `Ctrl+O`, Quick open `Ctrl+P` (KIMP-034), New file (see KIMP-001 OQ-01), Rename `F2` and Delete `Delete` in the explorer (KIMP-033) |
   | Edit | Undo `Ctrl+Z`, Redo `Ctrl+Y` / `Ctrl+Shift+Z`, Paste as plain text `Ctrl+Shift+V`, Select all `Ctrl+A`, Find `Ctrl+F`, Replace `Ctrl+H`, Next and previous match `F3` / `Shift+F3` (KIMP-032) |
   | Navigate | Go back `Alt+Left`, Go forward `Alt+Right` (KIMP-035), Follow link `Ctrl+click` (KIMP-029) |
   | Inline | Bold `Ctrl+B`, Italic `Ctrl+I`, Strikethrough `Ctrl+Shift+X`, Inline code `Ctrl+E`, Link `Ctrl+K` |
