@@ -10,6 +10,8 @@ import {
   withFrontmatterYaml,
 } from '@/modules/markdown-processing'
 import { createEditor } from './create-editor'
+import type { EditorImages, ImageDialogRequest } from './image-commands'
+import { ImageDialog } from './image-dialog'
 import { PropertiesBlock } from './properties-block'
 import { applyViewState, type EditorViewState, readViewState } from './view-state'
 
@@ -28,6 +30,8 @@ interface EditorProps {
   viewState?: EditorViewState | null
   /** Called after the user changes the document (the body after a short pause, or the frontmatter). */
   onChange?: () => void
+  /** The current file's images in the workspace (KIMP-013). Without it, paths load as they are. */
+  images?: EditorImages
   ref?: Ref<EditorHandle>
 }
 
@@ -39,6 +43,7 @@ export function Editor({
   readOnly = false,
   viewState = null,
   onChange,
+  images,
   ref,
 }: EditorProps) {
   const rootRef = useRef<HTMLDivElement>(null)
@@ -50,6 +55,14 @@ export function Editor({
     setLoaded(split)
     setFrontmatter(split.frontmatter)
   }
+
+  const [imageDialog, setImageDialog] = useState<ImageDialogRequest | null>(null)
+  // The editor is built once per document; it reads the latest images service through this ref.
+  const imagesRef = useRef(images)
+  useEffect(() => {
+    imagesRef.current = images
+  }, [images])
+  const listImages = useMemo(() => () => imagesRef.current?.list() ?? Promise.resolve([]), [])
 
   const frontmatterRef = useRef<Frontmatter | null>(frontmatter)
   const onChangeRef = useRef(onChange)
@@ -66,7 +79,16 @@ export function Editor({
   useEffect(() => {
     const root = rootRef.current
     if (!root) return
-    const crepe = createEditor({ root, body: split.body })
+    const crepe = createEditor({
+      root,
+      body: split.body,
+      images: imagesRef.current && {
+        resolve: (src) => imagesRef.current!.resolve(src),
+        list: () => imagesRef.current!.list(),
+        save: (file, fromClipboard) => imagesRef.current!.save(file, fromClipboard),
+      },
+      openImageDialog: setImageDialog,
+    })
     crepeRef.current = crepe
     crepe.on((listener) => {
       listener.updated(() => {
@@ -126,6 +148,14 @@ export function Editor({
         />
       )}
       <div ref={rootRef} className="kimeru-editor" data-testid="editor" />
+      <ImageDialog
+        request={imageDialog}
+        listImages={listImages}
+        onClose={() => {
+          setImageDialog(null)
+          crepeRef.current?.editor.action((ctx) => ctx.get(editorViewCtx).focus())
+        }}
+      />
     </div>
   )
 }

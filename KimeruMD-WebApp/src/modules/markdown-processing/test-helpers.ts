@@ -5,7 +5,7 @@ import { editorViewCtx, parserCtx, preserveSourceCtx, remarkCtx } from '@milkdow
 import type { Node as ProseNode } from '@milkdown/kit/prose/model'
 import { TextSelection } from '@milkdown/kit/prose/state'
 import { expect } from 'vitest'
-import { createEditor } from '@/modules/document-editing'
+import { createEditor, type CreateEditorOptions } from '@/modules/document-editing'
 import { type Frontmatter, joinFrontmatter, splitFrontmatter } from './frontmatter'
 
 import claudeMd from './fixtures/claude-md.md?raw'
@@ -46,12 +46,16 @@ export interface OpenDocument {
 }
 
 /** Opens `text` the way the app does. `preserveSource: false` gives the serialiser's normal form. */
+export interface OpenOptions extends Omit<CreateEditorOptions, 'root' | 'body'> {
+  preserveSource?: boolean
+}
+
 export async function openDocument(
   text: string,
-  { preserveSource = true }: { preserveSource?: boolean } = {},
+  { preserveSource = true, ...editorOptions }: OpenOptions = {},
 ): Promise<OpenDocument> {
   const { frontmatter, body } = splitFrontmatter(text)
-  const crepe = createEditor({ root: document.createElement('div'), body })
+  const crepe = createEditor({ root: document.createElement('div'), body, ...editorOptions })
   if (!preserveSource) crepe.editor.config((ctx) => ctx.set(preserveSourceCtx, false))
   await crepe.create()
   return {
@@ -69,7 +73,7 @@ export async function openDocument(
 export async function withDocument<T>(
   text: string,
   fn: (document: OpenDocument) => T | Promise<T>,
-  options?: { preserveSource?: boolean },
+  options?: OpenOptions,
 ): Promise<T> {
   const opened = await openDocument(text, options)
   try {

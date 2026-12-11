@@ -37,6 +37,7 @@ function Shell({ editorRef }: { editorRef: React.RefObject<EditorHandle | null> 
     newSingleFile,
     canSaveACopy,
     saveACopy,
+    images,
   } = useWorkspace()
   const [explorerOpen, setExplorerOpen] = useState(true)
   const [createRequest, setCreateRequest] = useState<CreateRequest | null>(null)
@@ -148,6 +149,7 @@ function Shell({ editorRef }: { editorRef: React.RefObject<EditorHandle | null> 
               viewState={file.viewState}
               readOnly={file.notUtf8}
               onChange={markEdited}
+              images={images}
             />
           ) : folder ? (
             <p className="p-8 text-sm text-muted-foreground">Select a file in the explorer.</p>

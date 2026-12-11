@@ -12,3 +12,12 @@ export {
 } from './list-commands'
 export { deleteTableCommand, nextCellOrAddRowCommand } from './table-commands'
 export { linkAt, openLinkEditorCommand, type LinkRange } from './link-commands'
+export {
+  insertImageCommand,
+  MISSING_IMAGE_URL,
+  removeImageCommand,
+  updateImageCommand,
+  type EditorImages,
+  type ImageDialogRequest,
+  type ImageFields,
+} from './image-commands'

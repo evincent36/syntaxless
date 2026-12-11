@@ -3,7 +3,7 @@
 // The provider is in workspace-context.tsx.
 
 import { createContext, use } from 'react'
-import type { EditorViewState } from '@/modules/document-editing'
+import type { EditorImages, EditorViewState } from '@/modules/document-editing'
 import type { TreeNode } from './workspace-tree'
 
 /** Files over this size show a warning before loading (KIMP-002 FR-OP-009). */
@@ -132,6 +132,8 @@ export interface Workspace {
   deleteItem: (path: string) => Promise<void>
   /** The number of files in a folder at any depth, for the delete confirmation (DR-MF-03.2). */
   countFiles: (path: string) => Promise<number>
+  /** The current file's images: reading, listing and saving them (KIMP-013). */
+  images: EditorImages
 }
 
 export const WorkspaceContext = createContext<Workspace | null>(null)

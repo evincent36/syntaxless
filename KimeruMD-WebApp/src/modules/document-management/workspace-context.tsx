@@ -11,7 +11,11 @@ import {
   useRef,
   useState,
 } from 'react'
-import type { EditorViewState } from '@/modules/document-editing'
+import {
+  type EditorImages,
+  type EditorViewState,
+  MISSING_IMAGE_URL,
+} from '@/modules/document-editing'
 import { decodeMarkdownFile, encodeMarkdownFile } from '@/modules/markdown-processing'
 import {
   conflictCopyName,
@@ -34,6 +38,15 @@ import {
   supportsSaveFilePicker,
   writeDiskFile,
 } from './file-access'
+import {
+  isUrl,
+  listImageFiles,
+  readImageFile,
+  relativePath,
+  resolveImagePath,
+  saveImageFile,
+  withImageType,
+} from './workspace-images'
 import {
   countFiles as countFilesIn,
   createEmptyFile,
@@ -965,6 +978,56 @@ export function WorkspaceProvider({ editor, children }: WorkspaceProviderProps) 
 
   const dismissNotice = useCallback(() => setNotice(null), [])
 
+  // KIMP-013: images for the current file. Workspace images are read into blob URLs, kept per
+  // path while the file is unchanged, and released when the folder closes.
+  const imageUrlsRef = useRef(new Map<string, { lastModified: number; url: string }>())
+  useEffect(() => {
+    const urls = imageUrlsRef.current
+    return () => {
+      for (const { url } of urls.values()) URL.revokeObjectURL(url)
+      urls.clear()
+    }
+  }, [folder])
+  const filePath = file?.path ?? null
+  const images = useMemo<EditorImages>(
+    () => ({
+      resolve: async (src) => {
+        if (isUrl(src)) return src
+        const path = folder && filePath !== null ? resolveImagePath(filePath, src) : null
+        const image = path ? await readImageFile(folder!, path).catch(() => null) : null
+        if (!path || !image) return MISSING_IMAGE_URL
+        const cached = imageUrlsRef.current.get(path)
+        if (cached?.lastModified === image.lastModified) return cached.url
+        if (cached) URL.revokeObjectURL(cached.url)
+        const url = URL.createObjectURL(withImageType(image, path))
+        imageUrlsRef.current.set(path, { lastModified: image.lastModified, url })
+        return url
+      },
+      list: async () => {
+        if (!folder || filePath === null) return []
+        const paths = await listImageFiles(folder)
+        return paths.map((path) => relativePath(filePath, path))
+      },
+      save: async (image, fromClipboard) => {
+        if (!folder || filePath === null) {
+          // FR-IM-007: a single file has no folder to save the image in.
+          setNotice({
+            kind: 'warning',
+            message: 'Images can be pasted or dropped only when a folder is open.',
+          })
+          return null
+        }
+        try {
+          return await saveImageFile(folder, filePath, image, fromClipboard)
+        } catch (error) {
+          setNotice({ kind: 'error', message: `Couldn't save the image: ${errorMessage(error)}.` })
+          return null
+        }
+      },
+    }),
+    [folder, filePath],
+  )
+
   const value = useMemo<Workspace>(
     () => ({
       folder,
@@ -1006,6 +1069,7 @@ export function WorkspaceProvider({ editor, children }: WorkspaceProviderProps) 
       renameItem,
       deleteItem,
       countFiles,
+      images,
     }),
     [
       folder,
@@ -1042,6 +1106,7 @@ export function WorkspaceProvider({ editor, children }: WorkspaceProviderProps) 
       renameItem,
       deleteItem,
       countFiles,
+      images,
     ],
   )
 

@@ -1,6 +1,15 @@
 import { Crepe, type CrepeFeature } from '@milkdown/crepe'
+import { commandsCtx } from '@milkdown/kit/core'
+import type { Ctx } from '@milkdown/kit/ctx'
+import { clearTextInCurrentBlockCommand } from '@milkdown/kit/preset/commonmark'
 import { configureMarkdown } from '@/modules/markdown-processing'
 import { atPathDecorations } from './at-path-decorations'
+import {
+  addImageCommands,
+  type ImageOptions,
+  openInsertImageDialog,
+  showMissingImage,
+} from './image-commands'
 import { replaceHeadingInputRule } from './heading-input-rule'
 import { addLinkCommands } from './link-commands'
 import { addListCommands } from './list-commands'
@@ -27,19 +36,48 @@ export const editorFeatures: Record<CrepeFeature, boolean> = {
 
 export const placeholderText = 'Type, or press / for blocks'
 
-export interface CreateEditorOptions {
+export interface CreateEditorOptions extends ImageOptions {
   root: HTMLElement
   /** The Markdown body, without frontmatter (see markdown-processing's splitFrontmatter). */
   body: string
 }
 
 /** Builds the Crepe editor with KimeruMD's Markdown configuration. Call `create()` on the result. */
-export function createEditor({ root, body }: CreateEditorOptions): Crepe {
-  const crepe = new Crepe({
+export function createEditor({ root, body, ...imageOptions }: CreateEditorOptions): Crepe {
+  const { images } = imageOptions
+  // The top bar's and slash menu's Image items open KimeruMD's image dialog (KIMP-013 OQ-04).
+  const openImageDialog = (ctx: Ctx) => openInsertImageDialog(ctx, imageOptions)
+  const crepe: Crepe = new Crepe({
     root,
     defaultValue: body,
     features: editorFeatures,
-    featureConfigs: { [Crepe.Feature.Placeholder]: { text: placeholderText } },
+    featureConfigs: {
+      [Crepe.Feature.Placeholder]: { text: placeholderText },
+      [Crepe.Feature.ImageBlock]: {
+        // Without a workspace (tests), paths are given to the browser as they are.
+        proxyDomURL: (url) => (images && url ? images.resolve(url) : url),
+        onUpload: async (file) => (await images?.save(file, false)) ?? '',
+        onImageLoadError: (event) => crepe.editor.action((ctx) => showMissingImage(ctx, event)),
+      },
+      [Crepe.Feature.TopBar]: {
+        buildTopBar: (builder) => {
+          const item = builder.getGroup('insert').group.items.find((it) => it.key === 'image')
+          if (item) item.onRun = openImageDialog
+        },
+      },
+      [Crepe.Feature.BlockEdit]: {
+        buildMenu: (builder) => {
+          const item = builder.getGroup('advanced').group.items.find((it) => it.key === 'image')
+          if (item) {
+            item.onRun = (ctx) => {
+              // Crepe's own item clears the `/` typed to open the menu first.
+              ctx.get(commandsCtx).call(clearTextInCurrentBlockCommand.key)
+              openImageDialog(ctx)
+            }
+          }
+        },
+      },
+    },
   })
   configureMarkdown(crepe.editor)
   replaceHeadingInputRule(crepe.editor)
@@ -47,6 +85,7 @@ export function createEditor({ root, body }: CreateEditorOptions): Crepe {
   addListCommands(crepe.editor)
   addTableCommands(crepe.editor)
   addLinkCommands(crepe.editor)
+  addImageCommands(crepe.editor, imageOptions)
   crepe.editor.use(atPathDecorations)
   return crepe
 }

@@ -169,3 +169,32 @@
   margin-inline: auto;
   padding: 32px 72px 120px;
 }
+
+/* Images (KIMP-013). Resizing writes a ratio into the alt text, so its handle is hidden
+   (DR-IM-02.3). The image toolbar (caption, Edit, Remove) also shows while the image is selected
+   (DR-IM-02.2). */
+.kimeru-editor .milkdown .milkdown-image-block .image-resize-handle {
+  display: none;
+}
+.kimeru-editor .milkdown .milkdown-image-block.selected > .image-wrapper .operation {
+  opacity: 1;
+}
+
+/* A missing or unreadable image: its path and alt text in place of the broken image, under the
+   image's toolbar (FR-IM-003). */
+.kimeru-editor .milkdown .milkdown-image-block .image-wrapper[data-missing] {
+  width: 100%;
+}
+.kimeru-editor .milkdown .milkdown-image-block .image-wrapper[data-missing] img {
+  display: none;
+}
+.kimeru-editor .milkdown .milkdown-image-block .image-wrapper[data-missing]::after {
+  content: attr(data-missing);
+  display: block;
+  min-height: 56px;
+  padding: 18px 120px 18px 16px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}
