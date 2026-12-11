@@ -30,7 +30,9 @@ Paths are relative to `KimeruMD-WebApp/`, which also holds `package.json`, `inde
 src/
   app/
     App.tsx                    // App shell: menu bar, toolbar, explorer (left), editor, outline (right), status bar
-    shortcuts.ts               // Keyboard shortcut map, shared by the menu and toolbar
+    app-menu.tsx               // Menu bar (KIMP-006)
+    shortcuts.ts               // Keyboard shortcut map: each module's shortcuts.ts merged, for the menu,
+                               // tooltips and help dialog (KIMP-017)
   components/
     ui/                        // shadcn/ui generated components; change only via the shadcn CLI
   lib/
@@ -58,6 +60,7 @@ Each module exposes its public surface from `index.ts`.
 - **Fixed Markdown style:** the serialiser's style settings (KIMP-018) live in one place: `markdown-processing/markdown-config.ts`, which also turns on `preserveSource`. Don't add per-feature style choices. Build the editor with `createEditor` from `document-editing` so tests and the app share the configuration.
 - **Editor state:** Milkdown's document is the authoritative editing state. Don't mirror document content in React state. Use React state and hooks only for UI state (open dialogs, panel visibility, save status). The one exception is a file's YAML frontmatter, which Milkdown can't hold: the editor keeps it in React state and joins it back in `getMarkdown()` (KIMP-027).
 - **One command, many triggers:** a formatting action is defined once in `document-editing` and called from the menu, the toolbar and its keyboard shortcut.
+- **Shortcuts are defined once:** in the module's `shortcuts.ts`, as Milkdown key strings (`Mod-Alt-x`). Editor keymaps are bound from it, and labels (`shortcutLabel`) are made from it; never write a shortcut's keys or label anywhere else.
 - **Workspace state:** one React context in `document-management` holds the open folder, the current file, the text and modified time as last loaded or saved, and the save status. Other modules read it through `document-management`'s `index.ts`.
 - **One document at a time:** the editor always shows the file that has focus in the explorer, whether selected by mouse or keyboard. There are no tabs. Switching files autosaves the current file first, then loads the new one.
 - **Autosave:** save after a short pause in typing and before switching files. `Ctrl+S` saves at once. Write only when the content has changed, so untouched files keep their modified time and Git sees no change.

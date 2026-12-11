@@ -1,5 +1,5 @@
 // Public surface of the document-management module.
-export { type CreateRequest, Explorer, SETTLE_DELAY_MS } from './explorer'
+export { type ExplorerRequest, Explorer, SETTLE_DELAY_MS } from './explorer'
 export { FileNotices } from './file-notices'
 export { QuickOpen } from './quick-open'
 export { StartScreen } from './start-screen'
@@ -20,3 +20,4 @@ export {
   type Workspace,
 } from './workspace'
 export { isMarkdownName, SKIPPED_FOLDERS, type TreeNode } from './workspace-tree'
+export { workspaceShortcuts } from './shortcuts'

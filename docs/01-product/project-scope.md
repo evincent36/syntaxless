@@ -48,7 +48,7 @@ Status is blank until work starts, 🔄 once development starts, and ✅ once th
 | [KIMP-003](../02-requirements/KIMP-003-save-file.md) | Save and update Markdown documents | Document Management | ✅ |
 | [KIMP-004](../02-requirements/KIMP-004-export-document.md) | Export documents as Markdown files | Document Management | ✅ |
 | [KIMP-005](../02-requirements/KIMP-005-wysiwyg-editing.md) | Edit formatted content directly within a WYSIWYG interface | Document Editing | ✅ |
-| [KIMP-006](../02-requirements/KIMP-006-application-menu.md) | Provide a comprehensive application menu system | Document Editing | 🔄 |
+| [KIMP-006](../02-requirements/KIMP-006-application-menu.md) | Provide a comprehensive application menu system | Document Editing | ✅ |
 | [KIMP-007](../02-requirements/KIMP-007-formatting-toolbar.md) | Provide a rich formatting toolbar | Document Editing | |
 | [KIMP-008](../02-requirements/KIMP-008-headings-paragraphs.md) | Support headings and paragraph formatting | Document Editing | ✅ |
 | [KIMP-009](../02-requirements/KIMP-009-inline-formatting.md) | Support bold, italic, strikethrough, and inline code formatting | Document Editing | ✅ |
@@ -59,7 +59,7 @@ Status is blank until work starts, 🔄 once development starts, and ✅ once th
 | [KIMP-014](../02-requirements/KIMP-014-code-blocks.md) | Create and format fenced code blocks | Document Editing | ✅ |
 | [KIMP-015](../02-requirements/KIMP-015-blockquotes-rules.md) | Support blockquotes and horizontal rules | Document Editing | ✅ |
 | [KIMP-016](../02-requirements/KIMP-016-undo-redo.md) | Provide undo and redo functionality | Document Editing | ✅ |
-| [KIMP-017](../02-requirements/KIMP-017-keyboard-shortcuts.md) | Support standard keyboard shortcuts | Document Editing | 🔄 |
+| [KIMP-017](../02-requirements/KIMP-017-keyboard-shortcuts.md) | Support standard keyboard shortcuts | Document Editing | ✅ |
 | [KIMP-018](../02-requirements/KIMP-018-markdown-generation.md) | Automatically generate Markdown syntax from visual document content | Markdown Processing | ✅ |
 | [KIMP-019](../02-requirements/KIMP-019-markdown-parsing.md) | Parse existing Markdown into an editable document representation | Markdown Processing | ✅ |
 | [KIMP-020](../02-requirements/KIMP-020-markdown-sync.md) | Synchronize visual document changes with the underlying Markdown representation | Markdown Processing | |

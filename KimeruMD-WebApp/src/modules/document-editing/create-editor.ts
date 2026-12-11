@@ -16,6 +16,7 @@ import { type HistoryAvailability, historyNeedsFocus, historyWatcher } from './h
 import { addLinkCommands } from './link-commands'
 import { addListCommands } from './list-commands'
 import { replaceRuleInputRule } from './rule-input-rule'
+import { configureShortcuts } from './shortcuts'
 import { addTableCommands } from './table-commands'
 
 // Crepe's features, all set explicitly so a new Crepe default can't switch one on unnoticed
@@ -98,6 +99,7 @@ export function createEditor({
     },
   })
   configureMarkdown(crepe.editor)
+  configureShortcuts(crepe.editor)
   replaceHeadingInputRule(crepe.editor)
   replaceRuleInputRule(crepe.editor)
   addListCommands(crepe.editor)

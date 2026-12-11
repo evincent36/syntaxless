@@ -2,7 +2,9 @@
 // and Save a copy until the menu exists (KIMP-004 DR-EX-01.1).
 
 import { Button } from '@/components/ui/button'
+import { shortcutLabel } from '@/lib/shortcut'
 import { cn } from '@/lib/utils'
+import { workspaceShortcuts } from './shortcuts'
 import { saveStatusLabels, useWorkspace } from './workspace'
 
 export function StatusBar() {
@@ -48,7 +50,7 @@ export function StatusBar() {
         <Button
           variant="ghost"
           size="xs"
-          title="Save a copy (Ctrl+Shift+S)"
+          title={`Save a copy (${shortcutLabel(workspaceShortcuts.saveACopy)})`}
           onClick={() => void saveACopy()}
         >
           Save a copy

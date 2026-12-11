@@ -1,0 +1,334 @@
+import { type ReactNode, type RefObject, useRef, useState } from 'react'
+import {
+  Menubar,
+  MenubarCheckboxItem,
+  MenubarContent,
+  MenubarItem,
+  MenubarMenu,
+  MenubarSeparator,
+  MenubarShortcut,
+  MenubarTrigger,
+} from '@/components/ui/menubar'
+import { shortcutLabel } from '@/lib/shortcut'
+import type { EditorCommandId, EditorCommandState, EditorHandle } from '@/modules/document-editing'
+import { type ExplorerRequest, useWorkspace } from '@/modules/document-management'
+import { type ShortcutName, shortcuts } from './shortcuts'
+
+interface AppMenuProps {
+  editorRef: RefObject<EditorHandle | null>
+  menuBarRef: RefObject<HTMLDivElement | null>
+  explorerOpen: boolean
+  onToggleExplorer: () => void
+  /** New file or folder, Rename or Delete: done in the explorer, which opens if collapsed. */
+  onExplorerRequest: (request: ExplorerRequest) => void
+  onQuickOpen: () => void
+  onShowShortcuts: () => void
+  onShowAbout: () => void
+}
+
+/** What a menu item does: an editor command, or one of the app's and workspace's actions. */
+type MenuAction =
+  | { editor: EditorCommandId }
+  | {
+      app:
+        | 'newFile'
+        | 'newFolder'
+        | 'openFolder'
+        | 'openFile'
+        | 'quickOpen'
+        | 'save'
+        | 'saveACopy'
+        | 'rename'
+        | 'delete'
+        | 'cut'
+        | 'copy'
+        | 'paste'
+        | 'pastePlainText'
+        | 'toggleExplorer'
+        | 'keyboardShortcuts'
+        | 'about'
+        | 'focusEditor'
+    }
+
+const canReadClipboard = () => typeof navigator !== 'undefined' && !!navigator.clipboard?.read
+
+interface ItemProps {
+  label: string
+  action: MenuAction
+  shortcut?: ShortcutName
+  enabled?: boolean
+  /** A toggle's state: the item shows a check mark when it's on. */
+  checked?: boolean
+  onChoose: (action: MenuAction) => void
+}
+
+function Item({ label, action, shortcut, enabled = true, checked, onChoose }: ItemProps) {
+  const props = { disabled: !enabled, onSelect: () => onChoose(action) }
+  const content = (
+    <>
+      {label}
+      {shortcut && <MenubarShortcut>{shortcutLabel(shortcuts[shortcut])}</MenubarShortcut>}
+    </>
+  )
+  return checked === undefined ? (
+    <MenubarItem {...props}>{content}</MenubarItem>
+  ) : (
+    <MenubarCheckboxItem {...props} checked={checked}>
+      {content}
+    </MenubarCheckboxItem>
+  )
+}
+
+// The menu bar (KIMP-006): File, Edit, Format, Insert, View and Help. Each item runs a command
+// defined elsewhere (DR-MN-01.3): the workspace's, the editor's through its handle, or the app
+// shell's. Its shortcut comes from the shortcut map; its enabled and checked state is read when a
+// menu opens (FR-MN-007). The chosen action runs once the menu has closed, so the focus can go
+// where the action needs it: the editor, by default.
+export function AppMenu({
+  editorRef,
+  menuBarRef,
+  explorerOpen,
+  onToggleExplorer,
+  onExplorerRequest,
+  onQuickOpen,
+  onShowShortcuts,
+  onShowAbout,
+}: AppMenuProps) {
+  const workspace = useWorkspace()
+  const { file, folder } = workspace
+  const [editor, setEditor] = useState<EditorCommandState | null>(null)
+  const uploadRef = useRef<HTMLInputElement>(null)
+  const chosen = useRef<MenuAction | null>(null)
+
+  const choose = (action: MenuAction) => {
+    chosen.current = action
+  }
+
+  const focusEditor = () => {
+    if (editorRef.current) editorRef.current.focus()
+    else (document.activeElement as HTMLElement | null)?.blur()
+  }
+
+  const perform = (action: MenuAction) => {
+    if ('editor' in action) {
+      editorRef.current?.runCommand(action.editor)
+      return
+    }
+    const handle = editorRef.current
+    switch (action.app) {
+      case 'newFile':
+        return folder ? onExplorerRequest({ kind: 'file' }) : void workspace.newSingleFile()
+      case 'newFolder':
+        return onExplorerRequest({ kind: 'folder' })
+      case 'openFolder':
+        return void workspace.openFolder()
+      case 'openFile':
+        return workspace.canPickFile ? void workspace.openFile() : uploadRef.current?.click()
+      case 'quickOpen':
+        return onQuickOpen()
+      case 'save':
+        focusEditor()
+        return void workspace.save({ ask: true })
+      case 'saveACopy':
+        return void workspace.saveACopy()
+      case 'rename':
+        return file && onExplorerRequest({ kind: 'rename', path: file.path })
+      case 'delete':
+        return file && onExplorerRequest({ kind: 'delete', path: file.path })
+      case 'cut':
+      case 'copy':
+        return handle?.clipboard(action.app)
+      case 'paste':
+      case 'pastePlainText':
+        return void handle?.paste(action.app === 'pastePlainText')
+      case 'toggleExplorer':
+        return onToggleExplorer()
+      case 'keyboardShortcuts':
+        return onShowShortcuts()
+      case 'about':
+        return onShowAbout()
+      case 'focusEditor':
+        return focusEditor()
+    }
+  }
+
+  const onCloseAutoFocus = (event: Event) => {
+    const action = chosen.current
+    if (!action) return
+    chosen.current = null
+    event.preventDefault()
+    perform(action)
+  }
+
+  const readOnly = !!file?.notUtf8
+  const inFolder = !!(folder && file?.handle)
+  const canPaste = !!editor && !readOnly && canReadClipboard()
+
+  /** An item for an editor command, enabled and checked as the editor says. */
+  const command = (label: string, id: EditorCommandId, shortcut?: ShortcutName) => (
+    <Item
+      label={label}
+      action={{ editor: id }}
+      shortcut={shortcut}
+      enabled={!!editor?.enabled[id]}
+      checked={editor?.active[id]}
+      onChoose={choose}
+    />
+  )
+  const app = (
+    label: string,
+    action: Extract<MenuAction, { app: string }>['app'],
+    options: { shortcut?: ShortcutName; enabled?: boolean; checked?: boolean } = {},
+  ) => <Item label={label} action={{ app: action }} onChoose={choose} {...options} />
+
+  const content = (children: ReactNode) => (
+    <MenubarContent
+      className="min-w-56"
+      onCloseAutoFocus={onCloseAutoFocus}
+      // Escape closes the menu and gives the focus back to the editor (DR-MN-02.1).
+      onEscapeKeyDown={() => choose({ app: 'focusEditor' })}
+    >
+      {children}
+    </MenubarContent>
+  )
+
+  return (
+    <>
+      <Menubar
+        ref={menuBarRef}
+        aria-label="Menu bar"
+        className="h-9 rounded-none border-x-0 border-t-0 px-1"
+        onValueChange={(value) => {
+          if (value) setEditor(editorRef.current?.commandState() ?? null)
+        }}
+        onKeyDown={(event) => {
+          // Escape on the bar itself, with no menu open, also gives the focus back.
+          const target = event.target as HTMLElement
+          if (event.key === 'Escape' && target.getAttribute('aria-expanded') !== 'true') {
+            focusEditor()
+          }
+        }}
+      >
+        <MenubarMenu value="file">
+          <MenubarTrigger>File</MenubarTrigger>
+          {content(
+            <>
+              {app('New file', 'newFile', {
+                shortcut: 'newFile',
+                enabled: !!folder || workspace.canCreateSingleFile,
+              })}
+              {app('New folder', 'newFolder', { shortcut: 'newFolder', enabled: !!folder })}
+              <MenubarSeparator />
+              {app('Open folder…', 'openFolder', {
+                shortcut: 'openFolder',
+                enabled: workspace.canOpenFolder,
+              })}
+              {app('Open file…', 'openFile')}
+              {app('Quick open…', 'quickOpen', { shortcut: 'quickOpen', enabled: !!folder })}
+              <MenubarSeparator />
+              {app('Save', 'save', { shortcut: 'save', enabled: !!file && !readOnly })}
+              {app('Save a copy…', 'saveACopy', {
+                shortcut: 'saveACopy',
+                enabled: workspace.canSaveACopy,
+              })}
+              <MenubarSeparator />
+              {app('Rename', 'rename', { shortcut: 'rename', enabled: inFolder })}
+              {app('Delete', 'delete', { shortcut: 'delete', enabled: inFolder })}
+            </>,
+          )}
+        </MenubarMenu>
+
+        <MenubarMenu value="edit">
+          <MenubarTrigger>Edit</MenubarTrigger>
+          {content(
+            <>
+              {command('Undo', 'undo', 'undo')}
+              {command('Redo', 'redo', 'redo')}
+              <MenubarSeparator />
+              {app('Cut', 'cut', { shortcut: 'cut', enabled: !!editor && !readOnly })}
+              {app('Copy', 'copy', { shortcut: 'copy', enabled: !!editor })}
+              {app('Paste', 'paste', { shortcut: 'paste', enabled: canPaste })}
+              {app('Paste as plain text', 'pastePlainText', {
+                shortcut: 'pastePlainText',
+                enabled: canPaste,
+              })}
+              <MenubarSeparator />
+              {command('Select all', 'selectAll', 'selectAll')}
+            </>,
+          )}
+        </MenubarMenu>
+
+        <MenubarMenu value="format">
+          <MenubarTrigger>Format</MenubarTrigger>
+          {content(
+            <>
+              {command('Bold', 'bold', 'bold')}
+              {command('Italic', 'italic', 'italic')}
+              {command('Strikethrough', 'strikethrough', 'strikethrough')}
+              {command('Inline code', 'inlineCode', 'inlineCode')}
+              <MenubarSeparator />
+              {command('Paragraph', 'paragraph', 'paragraph')}
+              {command('Heading 1', 'heading1', 'heading1')}
+              {command('Heading 2', 'heading2', 'heading2')}
+              {command('Heading 3', 'heading3', 'heading3')}
+              {command('Heading 4', 'heading4', 'heading4')}
+              {command('Heading 5', 'heading5', 'heading5')}
+              {command('Heading 6', 'heading6', 'heading6')}
+              <MenubarSeparator />
+              {command('Blockquote', 'blockquote', 'blockquote')}
+            </>,
+          )}
+        </MenubarMenu>
+
+        <MenubarMenu value="insert">
+          <MenubarTrigger>Insert</MenubarTrigger>
+          {content(
+            <>
+              {command('Link…', 'link', 'link')}
+              {command('Image…', 'image')}
+              {command('Table', 'table')}
+              {command('Code block', 'codeBlock', 'codeBlock')}
+              {command('Horizontal rule', 'horizontalRule')}
+              <MenubarSeparator />
+              {command('Bulleted list', 'bulletList', 'bulletList')}
+              {command('Numbered list', 'orderedList', 'orderedList')}
+              {command('Task list', 'taskList', 'taskList')}
+            </>,
+          )}
+        </MenubarMenu>
+
+        <MenubarMenu value="view">
+          <MenubarTrigger>View</MenubarTrigger>
+          {content(
+            app('Explorer', 'toggleExplorer', {
+              shortcut: 'toggleExplorer',
+              checked: explorerOpen,
+            }),
+          )}
+        </MenubarMenu>
+
+        <MenubarMenu value="help">
+          <MenubarTrigger>Help</MenubarTrigger>
+          {content(
+            <>
+              {app('Keyboard shortcuts', 'keyboardShortcuts', { shortcut: 'keyboardShortcuts' })}
+              {app('About KimeruMD', 'about')}
+            </>,
+          )}
+        </MenubarMenu>
+      </Menubar>
+      <input
+        ref={uploadRef}
+        type="file"
+        accept=".md,.markdown"
+        hidden
+        data-testid="menu-upload-file"
+        onChange={(event) => {
+          const upload = event.target.files?.[0]
+          event.target.value = ''
+          if (upload) void workspace.openUploadedFile(upload)
+        }}
+      />
+    </>
+  )
+}

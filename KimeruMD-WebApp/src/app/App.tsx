@@ -2,8 +2,9 @@ import { type KeyboardEvent, type PointerEvent, useEffect, useRef, useState } fr
 import { PanelLeftOpen } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Editor, type EditorHandle } from '@/modules/document-editing'
+import { matchesShortcut, shortcutLabel } from '@/lib/shortcut'
 import {
-  type CreateRequest,
+  type ExplorerRequest,
   Explorer,
   FileNotices,
   QuickOpen,
@@ -12,12 +13,14 @@ import {
   useWorkspace,
   WorkspaceProvider,
 } from '@/modules/document-management'
-import { matchesShortcut, shortcuts } from './shortcuts'
+import { AppMenu } from './app-menu'
+import { AboutDialog, ShortcutsDialog } from './help-dialogs'
+import { shortcuts } from './shortcuts'
 
 const EXPLORER_WIDTH = { min: 180, max: 600, initial: 280 }
 
-// App shell: explorer (left), editor and status bar. The menu bar, toolbar and outline are added
-// by their features.
+// App shell: menu bar, explorer (left), editor and status bar. The toolbar is Crepe's, in the
+// editor; the outline is added by its feature.
 export function App() {
   const editorRef = useRef<EditorHandle>(null)
   return (
@@ -37,17 +40,64 @@ function Shell({ editorRef }: { editorRef: React.RefObject<EditorHandle | null> 
     newSingleFile,
     canSaveACopy,
     saveACopy,
+    canOpenFolder,
+    openFolder,
     images,
   } = useWorkspace()
   const [explorerOpen, setExplorerOpen] = useState(true)
-  const [createRequest, setCreateRequest] = useState<CreateRequest | null>(null)
+  const [explorerRequest, setExplorerRequest] = useState<ExplorerRequest | null>(null)
   const [quickOpen, setQuickOpen] = useState(false)
+  const [shortcutsOpen, setShortcutsOpen] = useState(false)
+  const [aboutOpen, setAboutOpen] = useState(false)
+  const menuBarRef = useRef<HTMLDivElement>(null)
   const [explorerWidth, setExplorerWidth] = useState(EXPLORER_WIDTH.initial)
   const dragStart = useRef<{ x: number; width: number } | null>(null)
 
+  /** New file or folder, Rename or Delete, done in the explorer, which opens if collapsed. */
+  const requestInExplorer = (request: ExplorerRequest) => {
+    setExplorerOpen(true)
+    setExplorerRequest(request)
+  }
+
+  const newItem = (kind: 'file' | 'folder') => {
+    if (folder) requestInExplorer({ kind })
+    else if (kind === 'file' && canCreateSingleFile) void newSingleFile()
+  }
+
+  const toggleExplorer = () => {
+    setExplorerRequest(null)
+    setExplorerOpen((open) => !open)
+  }
+
   useEffect(() => {
+    /** Gives the menu bar the focus (KIMP-006 DR-MN-02.1), or takes it back if it has it. */
+    const toggleMenuBarFocus = () => {
+      const bar = menuBarRef.current
+      if (!bar) return
+      if (bar.contains(document.activeElement)) {
+        if (editorRef.current) editorRef.current.focus()
+        else (document.activeElement as HTMLElement).blur()
+      } else {
+        bar.querySelector<HTMLElement>('[role="menuitem"]')?.focus()
+      }
+    }
+    // `Alt` pressed and released with no other key focuses the menu bar, as on Windows. Its
+    // default (the browser's own menu, in some setups) is prevented on release.
+    let altAlone = false
+
     const onKeyDown = (event: globalThis.KeyboardEvent) => {
-      if (matchesShortcut(event, shortcuts.save)) {
+      altAlone = event.key === 'Alt' && !event.ctrlKey && !event.shiftKey && !event.metaKey
+      if (matchesShortcut(event, shortcuts.focusMenuBar)) {
+        event.preventDefault()
+        toggleMenuBarFocus()
+      } else if (matchesShortcut(event, shortcuts.keyboardShortcuts)) {
+        event.preventDefault()
+        setShortcutsOpen(true)
+      } else if (matchesShortcut(event, shortcuts.openFolder)) {
+        // KIMP-017 DR-KS-02.1: never the browser's Open file dialog.
+        event.preventDefault()
+        if (canOpenFolder) void openFolder()
+      } else if (matchesShortcut(event, shortcuts.save)) {
         // KIMP-003 FR-SV-006: never the browser's "Save page" dialog.
         event.preventDefault()
         void save({ ask: true })
@@ -60,26 +110,32 @@ function Shell({ editorRef }: { editorRef: React.RefObject<EditorHandle | null> 
         if (folder) setQuickOpen(true)
       } else if (matchesShortcut(event, shortcuts.toggleExplorer)) {
         event.preventDefault()
-        setCreateRequest(null)
-        setExplorerOpen((open) => !open)
-      } else if (
-        matchesShortcut(event, shortcuts.newFile) ||
-        matchesShortcut(event, shortcuts.newFolder)
-      ) {
+        toggleExplorer()
+      } else if (matchesShortcut(event, shortcuts.newFile)) {
         event.preventDefault()
-        const kind = event.shiftKey ? 'folder' : 'file'
-        if (folder) {
-          // The name is typed in the explorer, so it opens if collapsed.
-          setExplorerOpen(true)
-          setCreateRequest({ kind })
-        } else if (kind === 'file' && canCreateSingleFile) {
-          void newSingleFile()
-        }
+        newItem('file')
+      } else if (matchesShortcut(event, shortcuts.newFolder)) {
+        event.preventDefault()
+        newItem('folder')
       }
     }
+    const onKeyUp = (event: globalThis.KeyboardEvent) => {
+      if (event.key !== 'Alt' || !altAlone) return
+      altAlone = false
+      event.preventDefault()
+      toggleMenuBarFocus()
+    }
+    // A click between pressing and releasing Alt isn't Alt on its own.
+    const onPointerDown = () => (altAlone = false)
     window.addEventListener('keydown', onKeyDown, { capture: true })
-    return () => window.removeEventListener('keydown', onKeyDown, { capture: true })
-  }, [save, folder, canCreateSingleFile, newSingleFile, canSaveACopy, saveACopy])
+    window.addEventListener('keyup', onKeyUp, { capture: true })
+    window.addEventListener('pointerdown', onPointerDown, { capture: true })
+    return () => {
+      window.removeEventListener('keydown', onKeyDown, { capture: true })
+      window.removeEventListener('keyup', onKeyUp, { capture: true })
+      window.removeEventListener('pointerdown', onPointerDown, { capture: true })
+    }
+  })
 
   const clampWidth = (width: number) =>
     Math.min(EXPLORER_WIDTH.max, Math.max(EXPLORER_WIDTH.min, width))
@@ -99,14 +155,24 @@ function Shell({ editorRef }: { editorRef: React.RefObject<EditorHandle | null> 
 
   return (
     <div className="flex h-screen flex-col bg-background text-foreground">
+      <AppMenu
+        editorRef={editorRef}
+        menuBarRef={menuBarRef}
+        explorerOpen={explorerOpen}
+        onToggleExplorer={toggleExplorer}
+        onExplorerRequest={requestInExplorer}
+        onQuickOpen={() => setQuickOpen(true)}
+        onShowShortcuts={() => setShortcutsOpen(true)}
+        onShowAbout={() => setAboutOpen(true)}
+      />
       <div className="flex min-h-0 flex-1">
         {explorerOpen ? (
           <>
             <div style={{ width: explorerWidth }} className="h-full shrink-0">
               <Explorer
-                createRequest={createRequest}
+                request={explorerRequest}
                 onCollapse={() => {
-                  setCreateRequest(null)
+                  setExplorerRequest(null)
                   setExplorerOpen(false)
                 }}
               />
@@ -132,7 +198,7 @@ function Shell({ editorRef }: { editorRef: React.RefObject<EditorHandle | null> 
               variant="ghost"
               size="icon-xs"
               aria-label="Show explorer"
-              title={`Show explorer (${shortcuts.toggleExplorer.label})`}
+              title={`Show explorer (${shortcutLabel(shortcuts.toggleExplorer)})`}
               onClick={() => setExplorerOpen(true)}
             >
               <PanelLeftOpen />
@@ -160,6 +226,8 @@ function Shell({ editorRef }: { editorRef: React.RefObject<EditorHandle | null> 
       </div>
       <StatusBar />
       {folder && <QuickOpen open={quickOpen} onOpenChange={setQuickOpen} />}
+      <ShortcutsDialog open={shortcutsOpen} onOpenChange={setShortcutsOpen} />
+      <AboutDialog open={aboutOpen} onOpenChange={setAboutOpen} />
     </div>
   )
 }

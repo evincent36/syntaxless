@@ -48,6 +48,23 @@ One shortcut map is shared by the menu, the toolbar tooltips, the help dialog an
 - macOS `Cmd` variants (KimeruMD is used on Windows). See OQ-01.
 - Shortcuts for the outline, which come with KIMP-030 (OQ-03).
 
+## Verification
+
+The map is `src/lib/shortcut.ts`'s `Shortcut` (keys written as Milkdown writes them, such as `Mod-Alt-x`), defined per module: `document-management/shortcuts.ts` (workspace and explorer), `document-editing/shortcuts.ts` (the editor; `configureShortcuts` sets Milkdown's keymaps from it, and KimeruMD's list and link keymaps use it) and `src/app/shortcuts.ts` (the app shell's, the merged map and the help dialog's groups). Labels are made from the keys, so a menu item, a tooltip and the dialog can't disagree with the binding. The app shell handles its shortcuts on `window` in the capture phase and calls `preventDefault`; editor shortcuts are Milkdown's keymaps, which do the same when they apply.
+
+Tests are in `KimeruMD-WebApp/`: `src/app/shortcuts.test.ts`, `src/modules/markdown-processing/menu-commands.test.ts`, `src/app/app-menu.test.tsx` and `tests/e2e/menu.spec.ts`. Each shortcut's own behaviour is tested by its feature (KIMP-003, 004, 008 to 016, 025, 033, 034).
+
+| Requirement | How |
+|---|---|
+| DR-KS-01.1 | `shortcuts.test.ts` "has the shortcuts in KIMP-017's table", "gives each key to one command only" |
+| DR-KS-01.2 | `menu-commands.test.ts` "binds each Milkdown shortcut to the keys in the map", "a menu command does what its shortcut does" (pressed from the map's keys); `shortcuts.test.ts` "shows keys as Ctrl, Alt, Shift and the key…" |
+| DR-KS-01.3 | Nothing to test yet: no shortcut of KIMP-029, 032 or 035 is in the map (`shortcuts.test.ts` "has the shortcuts in KIMP-017's table") |
+| DR-KS-02.1 | `app-menu.test.tsx` "Ctrl+/ shows every shortcut…", "Ctrl+O opens a folder and never the browser's Open file dialog" (`defaultPrevented`); `quick-open.test.tsx` and `save-a-copy.test.tsx` for `Ctrl+P` and `Ctrl+Shift+S`; KIMP-003 for `Ctrl+S` |
+| DR-KS-02.2 | `shortcuts.test.ts` "uses none of the keys the browser keeps for itself" |
+| DR-KS-02.3 | `menu.spec.ts` "Ctrl+/ shows the shortcuts, and Ctrl+P opens Quick open, not Print". Checked in Playwright's Chromium, and in the installed Microsoft Edge on 2026-12-11 (`menu.spec.ts` and `quick-open.spec.ts`, all passing): `Ctrl+P` opens Quick open and no Print dialog, `Ctrl+/`, `Alt` and `F10` reach the page. `Ctrl+O` is checked in jsdom (`defaultPrevented`) only. `Ctrl+F`, `Ctrl+H` and `Alt+Left` come with KIMP-032 and 035 |
+| DR-KS-03.1 | `app-menu.test.tsx` "Ctrl+/ shows every shortcut, grouped"; `shortcuts.test.ts` "lists every shortcut in the help dialog's groups" |
+| DR-KS-03.2 | `app-menu.test.tsx` "lists each menu's items with their shortcuts"; the Undo, Redo, Collapse explorer and Save a copy tooltips read the map. Top bar tooltips come with KIMP-007 |
+
 ## Open questions
 
 - **OQ-01 Decided (2026-12-11):** Windows only. `Cmd` is accepted where `Ctrl` is (Milkdown's `Mod`), but isn't tested on a Mac, and labels show `Ctrl`.

@@ -1,6 +1,8 @@
 import type { MouseEvent } from 'react'
 import { Redo2, Undo2 } from 'lucide-react'
+import { shortcutLabel } from '@/lib/shortcut'
 import type { HistoryAvailability } from './history-commands'
+import { editingShortcuts } from './shortcuts'
 
 interface HistoryButtonsProps {
   availability: HistoryAvailability
@@ -19,7 +21,7 @@ export function HistoryButtons({ availability, onUndo, onRedo }: HistoryButtonsP
         type="button"
         className="top-bar-item"
         aria-label="Undo"
-        title="Undo (Ctrl+Z)"
+        title={`Undo (${shortcutLabel(editingShortcuts.undo)})`}
         disabled={!availability.canUndo}
         onMouseDown={keepFocus}
         onClick={onUndo}
@@ -30,7 +32,7 @@ export function HistoryButtons({ availability, onUndo, onRedo }: HistoryButtonsP
         type="button"
         className="top-bar-item"
         aria-label="Redo"
-        title="Redo (Ctrl+Y)"
+        title={`Redo (${shortcutLabel(editingShortcuts.redo)})`}
         disabled={!availability.canRedo}
         onMouseDown={keepFocus}
         onClick={onRedo}

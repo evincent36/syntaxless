@@ -11,6 +11,7 @@ import type { Mark } from '@milkdown/kit/prose/model'
 import { Plugin, type EditorState, type PluginView } from '@milkdown/kit/prose/state'
 import type { EditorView } from '@milkdown/kit/prose/view'
 import { $command, $prose, $useKeymap } from '@milkdown/kit/utils'
+import { editingShortcuts } from './shortcuts'
 
 // Links (KIMP-012). Crepe's link tooltip gives the popover: the top bar and selection toolbar's
 // link buttons open its URL field, and hovering a link shows its URL with Copy, Edit and Remove.
@@ -67,24 +68,28 @@ function linkAroundSelection(ctx: Ctx, state: EditorState): LinkRange | null {
  * the selection, or with nothing selected to insert a link whose text is its URL. The menu
  * (KIMP-006) reuses it.
  */
-export const openLinkEditorCommand = $command('OpenLinkEditor', (ctx) => () => (state) => {
-  const api = ctx.get(linkTooltipAPI.key)
-  const link = linkAroundSelection(ctx, state)
-  if (link) {
-    api.editLink(link.mark, link.from, link.to)
+export const openLinkEditorCommand = $command(
+  'OpenLinkEditor',
+  (ctx) => () => (state, dispatch) => {
+    const api = ctx.get(linkTooltipAPI.key)
+    const link = linkAroundSelection(ctx, state)
+    if (link) {
+      // Without dispatch, only whether it applies (the menu's enabled state).
+      if (dispatch) api.editLink(link.mark, link.from, link.to)
+      return true
+    }
+    const { $from, from, to } = state.selection
+    if (!$from.parent.inlineContent || !$from.parent.type.allowsMarkType(linkSchema.type(ctx))) {
+      return false
+    }
+    if (dispatch) api.addLink(from, to)
     return true
-  }
-  const { $from, from, to } = state.selection
-  if (!$from.parent.inlineContent || !$from.parent.type.allowsMarkType(linkSchema.type(ctx))) {
-    return false
-  }
-  api.addLink(from, to)
-  return true
-})
+  },
+)
 
 export const linkKeymap = $useKeymap('kimeruLink', {
   OpenLinkEditor: {
-    shortcuts: 'Mod-k',
+    shortcuts: [...editingShortcuts.link.keys],
     command: (ctx) => () => ctx.get(commandsCtx).call(openLinkEditorCommand.key),
   },
 })

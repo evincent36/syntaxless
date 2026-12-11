@@ -10,7 +10,15 @@ import {
   splitFrontmatter,
   withFrontmatterYaml,
 } from '@/modules/markdown-processing'
+import type { Ctx } from '@milkdown/kit/ctx'
+import { type ClipboardAction, clipboardCommand, pasteFromClipboard } from './clipboard-commands'
 import { createEditor } from './create-editor'
+import {
+  type EditorCommandId,
+  type EditorCommandState,
+  editorCommandState,
+  runEditorCommand,
+} from './editor-commands'
 import { HistoryButtons } from './history-buttons'
 import { type HistoryAvailability, redoCommand, undoCommand } from './history-commands'
 import type { EditorImages, ImageDialogRequest } from './image-commands'
@@ -25,6 +33,16 @@ export interface EditorHandle {
   getMarkdown: () => string
   /** The cursor's block, focus and scroll position, or null before the editor is ready. */
   getViewState: () => EditorViewState | null
+  /** Runs a menu command in the editor (KIMP-006). Does nothing before the editor is ready. */
+  runCommand: (id: EditorCommandId) => void
+  /** Which commands can run and which toggles are on, or null before the editor is ready. */
+  commandState: () => EditorCommandState | null
+  /** Edit > Cut and Copy. */
+  clipboard: (action: ClipboardAction) => void
+  /** Edit > Paste and Paste as plain text. */
+  paste: (plain: boolean) => Promise<void>
+  /** Puts the keyboard focus in the document. */
+  focus: () => void
 }
 
 interface EditorProps {
@@ -139,6 +157,13 @@ export function Editor({
     crepeRef.current?.setReadonly(readOnly)
   }, [readOnly, split])
 
+  /** Runs `action` on the editor once it's ready; null before then. */
+  const withReadyEditor = <T,>(action: (ctx: Ctx) => T): T | null => {
+    const crepe = crepeRef.current
+    if (!crepe || !readyRef.current) return null
+    return crepe.editor.action(action)
+  }
+
   const runCommand = (key: typeof undoCommand.key) =>
     crepeRef.current?.editor.action((ctx) => ctx.get(commandsCtx).call(key))
 
@@ -151,10 +176,21 @@ export function Editor({
           // Until the editor is ready the body can't have been edited.
           crepeRef.current && readyRef.current ? crepeRef.current.getMarkdown() : split.body,
         ),
-      getViewState: () => {
-        const crepe = crepeRef.current
-        if (!crepe || !readyRef.current) return null
-        return crepe.editor.action((ctx) => readViewState(ctx.get(editorViewCtx)))
+      getViewState: () => withReadyEditor((ctx) => readViewState(ctx.get(editorViewCtx))),
+      runCommand: (id) => {
+        withReadyEditor((ctx) =>
+          runEditorCommand(ctx, id, { images: imagesRef.current, openImageDialog: setImageDialog }),
+        )
+      },
+      commandState: () => withReadyEditor(editorCommandState),
+      clipboard: (action) => {
+        withReadyEditor((ctx) => clipboardCommand(ctx.get(editorViewCtx), action))
+      },
+      paste: async (plain) => {
+        await withReadyEditor((ctx) => pasteFromClipboard(ctx.get(editorViewCtx), plain))
+      },
+      focus: () => {
+        withReadyEditor((ctx) => ctx.get(editorViewCtx).focus())
       },
     }),
     [split],

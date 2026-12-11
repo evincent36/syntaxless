@@ -12,6 +12,7 @@ import {
   orderedListSchema,
 } from '@milkdown/kit/preset/commonmark'
 import { $command, $useKeymap } from '@milkdown/kit/utils'
+import { editingShortcuts } from './shortcuts'
 
 // Lists from the keyboard (KIMP-010 FR-LS-001, DR-LS-02.2). One command per list type: in a
 // paragraph it wraps the block in a new list, as Milkdown's wrap commands do; inside a list of
@@ -176,15 +177,15 @@ export const splitTickedTaskItemCommand = $command(
 /** `Ctrl+Shift+8` bulleted, `Ctrl+Shift+7` numbered and `Ctrl+Shift+9` task list (FR-LS-001). */
 export const listKeymap = $useKeymap('kimeruList', {
   SetBulletList: {
-    shortcuts: 'Mod-Shift-8',
+    shortcuts: [...editingShortcuts.bulletList.keys],
     command: (ctx) => () => ctx.get(commandsCtx).call(setBulletListCommand.key),
   },
   SetOrderedList: {
-    shortcuts: 'Mod-Shift-7',
+    shortcuts: [...editingShortcuts.orderedList.keys],
     command: (ctx) => () => ctx.get(commandsCtx).call(setOrderedListCommand.key),
   },
   SetTaskList: {
-    shortcuts: 'Mod-Shift-9',
+    shortcuts: [...editingShortcuts.taskList.keys],
     command: (ctx) => () => ctx.get(commandsCtx).call(setTaskListCommand.key),
   },
   // Before Milkdown's own Enter in a list item (priority 50).

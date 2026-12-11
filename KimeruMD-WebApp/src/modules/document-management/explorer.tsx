@@ -35,10 +35,12 @@ import {
   ContextMenuTrigger,
 } from '@/components/ui/context-menu'
 import { Input } from '@/components/ui/input'
+import { shortcutLabel } from '@/lib/shortcut'
 import { cn } from '@/lib/utils'
 import { ConfirmDialog, type Confirmation, NameInput } from './explorer-editing'
 import { parentPath } from './file-access'
 import { nameProblem } from './manage-files'
+import { workspaceShortcuts } from './shortcuts'
 import { useWorkspace } from './workspace'
 import {
   ancestorPaths,
@@ -54,15 +56,17 @@ import {
 /** Moving through the tree with the keyboard loads only the file the user settles on (FR-XP-005). */
 export const SETTLE_DELAY_MS = 150
 
-/** A request from outside the explorer, such as a shortcut, to start a new file or folder. */
-export interface CreateRequest {
-  kind: 'file' | 'folder'
-}
+/**
+ * A request from outside the explorer, such as a shortcut or the File menu: start a new file or
+ * folder, or rename or delete a file (KIMP-006 FR-MN-001).
+ */
+export type ExplorerRequest =
+  { kind: 'file' | 'folder' } | { kind: 'rename' | 'delete'; path: string }
 
 interface ExplorerProps {
   onCollapse: () => void
-  /** Starts typing a new name in the tree. A new object is a new request. */
-  createRequest?: CreateRequest | null
+  /** Starts typing a name in the tree, or asks to delete. A new object is a new request. */
+  request?: ExplorerRequest | null
 }
 
 /** The name being typed in the tree: a new file or folder in `parent`, or a new name for `path`. */
@@ -81,7 +85,7 @@ function movePaths(paths: ReadonlySet<string>, from: string, to: string): Set<st
 /** The tree's element id, so Quick open can give it the keyboard (KIMP-034 FR-QO-003). */
 export const EXPLORER_TREE_ID = 'explorer-tree'
 
-export function Explorer({ onCollapse, createRequest = null }: ExplorerProps) {
+export function Explorer({ onCollapse, request = null }: ExplorerProps) {
   const workspace = useWorkspace()
   const { folder, tree, scanning, file, selectFile } = workspace
   const [filter, setFilter] = useState('')
@@ -204,10 +208,19 @@ export function Explorer({ onCollapse, createRequest = null }: ExplorerProps) {
 
   // A new request starts a name. The shell drops the request when the explorer collapses, so
   // showing the explorer again doesn't repeat it.
-  const [seenRequest, setSeenRequest] = useState<CreateRequest | null>(null)
-  if (createRequest !== seenRequest) {
-    setSeenRequest(createRequest)
-    if (createRequest) startCreate(createRequest.kind)
+  const [seenRequest, setSeenRequest] = useState<ExplorerRequest | null>(null)
+  if (request !== seenRequest) {
+    setSeenRequest(request)
+    if (request?.kind === 'file' || request?.kind === 'folder') startCreate(request.kind)
+    else if (request?.kind === 'rename') startRename(request.path)
+    else if (request?.kind === 'delete') {
+      // A file: a folder would need its files counted first (startDelete).
+      const node = findNode(tree, request.path)
+      if (node?.kind === 'file') {
+        setCursor(node.path)
+        setConfirmation({ kind: 'delete', node, files: 1 })
+      }
+    }
   }
 
   const cancelEditing = () => {
@@ -363,11 +376,11 @@ export function Explorer({ onCollapse, createRequest = null }: ExplorerProps) {
         if (row?.node.kind === 'folder') setFolderOpen(row.node.path, !isOpen(row))
         else if (row) openNow(row.node.path)
         break
-      case 'F2':
+      case workspaceShortcuts.rename.keys[0]:
         // KIMP-033 DR-MF-02.1.
         if (row) startRename(row.node.path)
         break
-      case 'Delete':
+      case workspaceShortcuts.delete.keys[0]:
         // KIMP-033 DR-MF-03.1.
         if (row) void startDelete(row.node.path)
         break
@@ -488,7 +501,7 @@ export function Explorer({ onCollapse, createRequest = null }: ExplorerProps) {
           variant="ghost"
           size="icon-xs"
           aria-label="Collapse explorer"
-          title="Collapse explorer (Ctrl+Shift+E)"
+          title={`Collapse explorer (${shortcutLabel(workspaceShortcuts.toggleExplorer)})`}
           onClick={onCollapse}
         >
           <PanelLeftClose />
@@ -615,14 +628,18 @@ export function Explorer({ onCollapse, createRequest = null }: ExplorerProps) {
               >
                 <FilePlus />
                 New file
-                <ContextMenuShortcut>Alt+N</ContextMenuShortcut>
+                <ContextMenuShortcut>
+                  {shortcutLabel(workspaceShortcuts.newFile)}
+                </ContextMenuShortcut>
               </ContextMenuItem>
               <ContextMenuItem
                 onSelect={() => (afterMenu.current = () => startCreate('folder', menuTarget))}
               >
                 <FolderPlus />
                 New folder
-                <ContextMenuShortcut>Alt+Shift+N</ContextMenuShortcut>
+                <ContextMenuShortcut>
+                  {shortcutLabel(workspaceShortcuts.newFolder)}
+                </ContextMenuShortcut>
               </ContextMenuItem>
               {menuTarget !== null && (
                 <>
@@ -632,7 +649,9 @@ export function Explorer({ onCollapse, createRequest = null }: ExplorerProps) {
                   >
                     <Pencil />
                     Rename
-                    <ContextMenuShortcut>F2</ContextMenuShortcut>
+                    <ContextMenuShortcut>
+                      {shortcutLabel(workspaceShortcuts.rename)}
+                    </ContextMenuShortcut>
                   </ContextMenuItem>
                   <ContextMenuItem
                     variant="destructive"
@@ -640,7 +659,9 @@ export function Explorer({ onCollapse, createRequest = null }: ExplorerProps) {
                   >
                     <Trash2 />
                     Delete
-                    <ContextMenuShortcut>Del</ContextMenuShortcut>
+                    <ContextMenuShortcut>
+                      {shortcutLabel(workspaceShortcuts.delete)}
+                    </ContextMenuShortcut>
                   </ContextMenuItem>
                 </>
               )}

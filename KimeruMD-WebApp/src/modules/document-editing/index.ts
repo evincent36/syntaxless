@@ -27,3 +27,12 @@ export {
   type ImageDialogRequest,
   type ImageFields,
 } from './image-commands'
+export { editingShortcuts, type EditingShortcut } from './shortcuts'
+export {
+  editorCommandIds,
+  editorCommandState,
+  runEditorCommand,
+  type EditorCommandId,
+  type EditorCommandState,
+} from './editor-commands'
+export { type ClipboardAction } from './clipboard-commands'
