@@ -29,6 +29,23 @@
 
 - Heading numbering and custom heading IDs (`{#id}`).
 
+## Verification
+
+Milkdown's commonmark preset provides the heading and paragraph keymap (`Mod-Alt-0` to `6`), `Shift-Enter` for a hard break and the `#` input rule, so KIMP-008 adds no commands of its own. One exception: Milkdown's input rule accepts any number of `#`s, so `####### ` made a level 7 heading (`<h7>`) that saved as `######`. `document-editing/heading-input-rule.ts` replaces it with the same rule limited to `#` to `######`, so seven `#`s stay text as in CommonMark (saved as `\#######`, remark's escape for a `#` that starts a line).
+
+Tests are in `KimeruMD-WebApp/`: `src/modules/markdown-processing/headings.test.ts` (jsdom, keys sent through the editor's keymaps and input rules, saved text compared in full) and `tests/e2e/headings.spec.ts` (real Chromium and keyboard, saved file compared in full).
+
+| Requirement | How |
+|---|---|
+| DR-HD-01.1 | `headings.spec.ts` "headings 1 to 6 have distinct sizes, larger than body text" (computed font sizes) |
+| DR-HD-01.2 | `headings.test.ts` "shows both forms as line breaks and keeps them when nothing is edited", "keeps the breaks of an edited paragraph, in the fixed backslash form" (an edited block's two-space break is rewritten as `\`, KIMP-018); the round-trip suite's `elements.md` fixture |
+| FR-HD-001 | `headings.test.ts` and `headings.spec.ts` "Shift+Enter inserts a hard line break…" |
+| DR-HD-01.3 | `headings.test.ts` "changing a heading level keeps its text and writes it in ATX style", "keeps the text of an edited setext heading…", "drops the closing #s of an edited heading…" |
+| DR-HD-02.1 | Shortcuts and typing by FR-HD-002 and FR-HD-003. The toolbar dropdown is checked by KIMP-007 and the Format menu by KIMP-006 (OQ-02) |
+| FR-HD-002 | `headings.test.ts` "Ctrl+Alt+1 … 6 turns a paragraph into a heading", "Ctrl+Alt+0 turns a heading into a paragraph"; `headings.spec.ts` "Ctrl+Alt+1 to 6 set heading levels and Ctrl+Alt+0 a paragraph" |
+| FR-HD-003 | `headings.test.ts` "# … ###### and a space start a heading", "seven #s stay text, as in CommonMark", "# and a space at the start of a heading set its level"; `headings.spec.ts` "typing # to ###### and a space starts a heading" |
+| DR-HD-02.3 | Checked by KIMP-030 (OQ-02) |
+
 ## Open questions
 
 - **OQ-01 Decided (2026-12-10):** keep `Ctrl+Alt+0` to `6`, Milkdown's default heading and paragraph keymap. On Windows `Ctrl+Alt` is also AltGr, so on some non-US keyboard layouts these keys type characters instead; that's accepted.
