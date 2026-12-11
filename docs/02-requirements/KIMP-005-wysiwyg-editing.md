@@ -36,7 +36,7 @@ The editor is the middle panel. It shows the current file fully formatted and le
 
   | Crepe feature | Setting | Used by |
   |---|---|---|
-  | TopBar (fixed toolbar) | On | KIMP-007 |
+  | TopBar (fixed toolbar) | **Off** | KIMP-007 builds its own toolbar instead ([ADR-0004](../03-design/decisions/ADR-0004-own-formatting-toolbar.md)) |
   | Toolbar (floating, on selected text) | On | KIMP-007 |
   | BlockEdit (block handles, slash menu) | On | KIMP-005 |
   | ListItem | On | KIMP-010 |
