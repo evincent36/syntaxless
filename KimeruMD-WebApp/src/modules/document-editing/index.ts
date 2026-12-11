@@ -10,3 +10,4 @@ export {
   setTaskListCommand,
   type ListType,
 } from './list-commands'
+export { deleteTableCommand, nextCellOrAddRowCommand } from './table-commands'

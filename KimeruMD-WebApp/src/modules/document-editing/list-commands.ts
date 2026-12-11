@@ -53,7 +53,7 @@ function switchList(ctx: Ctx, tr: Transaction, pos: number, to: ListType): boole
   // Each item's label and type drive how Crepe draws it, and Milkdown's list-order sync turns a
   // bullet list whose first item says "ordered" back into a numbered list.
   list.forEach((item, offset, index) => {
-    const attrs = {
+    const attrs: Record<string, unknown> = {
       ...item.attrs,
       listType: to === 'ordered' ? 'ordered' : 'bullet',
       label: to === 'ordered' ? `${index + 1}.` : '•',

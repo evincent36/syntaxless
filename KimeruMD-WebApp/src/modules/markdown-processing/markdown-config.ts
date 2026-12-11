@@ -1,5 +1,5 @@
 import { type Editor, preserveSourceCtx, remarkStringifyOptionsCtx } from '@milkdown/kit/core'
-import { remarkGFMPlugin } from '@milkdown/kit/preset/gfm'
+import { remarkGFMPlugin, tableCellSchema, tableHeaderSchema } from '@milkdown/kit/preset/gfm'
 import { keepLiterals } from './keep-literals'
 
 // The one place that configures how KimeruMD reads and writes Markdown (KIMP-018 DR-GN-02.2).
@@ -29,8 +29,41 @@ export const markdownStyle = {
 /** Compact tables: `| a | b |` with no padding to align columns. */
 export const tableStyle = { tablePipeAlign: false } as const
 
+/**
+ * New table cells have no alignment, written `| - |` like the repository's tables (KIMP-011
+ * FR-TA-003). Milkdown's cells default to left (`| :- |`). A cell read from Markdown keeps the
+ * alignment its column has, none included.
+ */
+function noAlignmentByDefault(editor: Editor) {
+  for (const schema of [tableCellSchema, tableHeaderSchema]) {
+    editor.config((ctx) =>
+      ctx.update(schema.key, (prev) => (schemaCtx) => {
+        const spec = prev(schemaCtx)
+        return {
+          ...spec,
+          attrs: {
+            ...spec.attrs,
+            alignment: {
+              default: null,
+              validate: (value: unknown) => value === null || typeof value === 'string',
+            },
+          },
+          parseDOM: spec.parseDOM?.map((rule) => ({
+            ...rule,
+            getAttrs: (dom: HTMLElement) => {
+              const attrs = typeof rule.getAttrs === 'function' ? rule.getAttrs(dom) : rule.attrs
+              return attrs === false ? false : { ...attrs, alignment: dom.style.textAlign || null }
+            },
+          })),
+        }
+      }),
+    )
+  }
+}
+
 /** Applies KimeruMD's Markdown configuration to a Milkdown editor before it's created. */
 export function configureMarkdown(editor: Editor): Editor {
+  noAlignmentByDefault(editor)
   return editor.config((ctx) => {
     ctx.set(preserveSourceCtx, true)
     ctx.update(remarkGFMPlugin.options.key, (prev) => ({ ...prev, ...tableStyle }))

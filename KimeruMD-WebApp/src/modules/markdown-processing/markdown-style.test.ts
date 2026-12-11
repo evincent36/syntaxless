@@ -76,8 +76,8 @@ describe('fixed Markdown style', () => {
         '1. one\n2. two\n3. three',
         '````ts\na ``` b\n````',
         '---',
-        // Crepe makes a new table's columns left-aligned.
-        '| a | b |\n| :- | :- |\n| 1 | 2 |',
+        // A new table's columns have no alignment (KIMP-011 FR-TA-003).
+        '| a | b |\n| - | - |\n| 1 | 2 |',
         '> quote',
         '![alt](pic.png)',
         longLine, // not wrapped (DR-GN-02.3)
