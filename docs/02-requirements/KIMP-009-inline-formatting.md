@@ -1,6 +1,6 @@
 # KIMP-009 Support bold, italic, strikethrough, and inline code formatting
 
-**Module:** Document Editing · **Depends on:** KIMP-005, KIMP-028 · **Status:** Draft. Resolve the open questions with the user before implementing.
+**Module:** Document Editing · **Depends on:** KIMP-005, KIMP-028 · **Status:** Agreed
 
 ## High-level requirements
 
@@ -14,8 +14,8 @@
 ### HLR-IF-01: Show and toggle inline formats
 
 - **DR-IF-01.1** Bold, italic, strikethrough (GFM `~~`) and inline code are shown formatted, and can be combined (except inside inline code).
-- **DR-IF-01.2** Each format toggles on the selection, or on the word at the cursor if nothing is selected.
-  - **FR-IF-001** Shortcuts: `Ctrl+B` bold, `Ctrl+I` italic, `Ctrl+Shift+X` strikethrough, `Ctrl+E` inline code.
+- **DR-IF-01.2** Each format toggles on the selection. With nothing selected, it toggles the format for the text typed next (Milkdown's behaviour, OQ-03).
+  - **FR-IF-001** Shortcuts: `Ctrl+B` bold, `Ctrl+I` italic, `Ctrl+Alt+X` strikethrough (OQ-02), `Ctrl+E` inline code.
   - **FR-IF-002** Typing the Markdown markers converts as you type (for example `**text**` becomes bold).
 - **DR-IF-01.3** Text inside inline code is shown literally. Markdown characters inside it aren't interpreted.
 
@@ -32,3 +32,5 @@
 ## Open questions
 
 - **OQ-01 Decided (2026-12-09):** fixed markers (KIMP-018).
+- **OQ-02 Decided (2026-12-10):** strikethrough uses `Ctrl+Alt+X`, Milkdown's default and the key Crepe's selection toolbar shows, instead of `Ctrl+Shift+X`. The AltGr caveat of KIMP-008 OQ-01 applies.
+- **OQ-03 Decided (2026-12-10):** with nothing selected, a format applies to the text typed next (Milkdown's default), not to the word at the cursor.
