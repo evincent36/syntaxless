@@ -11,3 +11,4 @@ export {
   type ListType,
 } from './list-commands'
 export { deleteTableCommand, nextCellOrAddRowCommand } from './table-commands'
+export { linkAt, openLinkEditorCommand, type LinkRange } from './link-commands'

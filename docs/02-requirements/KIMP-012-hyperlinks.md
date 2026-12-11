@@ -34,6 +34,33 @@ Following a link to another file in the workspace is covered by KIMP-029.
 - Checking whether external URLs work.
 - A Text field in the link popover (OQ-02).
 
+## Verification
+
+Crepe's link tooltip provides the popover: the top bar's and selection toolbar's link buttons open its URL field, and hovering a link shows its URL with Copy, Edit and Remove. A new link's URL is checked by Milkdown's `sanitizeLinkHref`, so an empty or unsafe URL (such as `javascript:`) changes nothing. KimeruMD adds the following in `document-editing/link-commands.ts`:
+
+- `openLinkEditorCommand` on `Ctrl+K`: edits the link at the cursor, or opens the URL field for the selection. The menu (KIMP-006) reuses it.
+- A DOM paste handler that links the selection when the pasted text is one `http(s)://` or `mailto:` URL, ahead of Milkdown's clipboard plugin.
+- The popover also shows while the text cursor is in or next to a link. Crepe has no option for this, so the preview tooltip's view is wrapped: while the cursor is in a link, Crepe's hover handler shows that link instead of hiding the popover.
+- A click on a relative URL in the popover is stopped (FR-LK-004).
+
+How Crepe behaves:
+
+- With nothing selected, the URL becomes the link's text, so it's saved as an autolink `<https://…>`.
+- Crepe's popover URL opens `http(s)` and `mailto:` links in a new tab.
+
+Tests are in `KimeruMD-WebApp/`: `src/modules/markdown-processing/links.test.ts` (jsdom, keys through the editor's keymaps, Crepe's URL field filled and confirmed, saved text compared in full) and `tests/e2e/links.spec.ts` (real Chromium, keyboard, top bar, paste and popover buttons, saved file compared in full).
+
+| Requirement | How |
+|---|---|
+| DR-LK-01.1, FR-LK-001 | `links.test.ts` "Ctrl+K opens the URL field" (selection, nothing selected, in a link, empty or unsafe URL, Escape); `links.spec.ts` "Ctrl+K links the selected text…", "the top bar link button opens the same URL field". The selection toolbar's button calls the same Crepe command as the top bar's. Insert > Link by KIMP-006 (OQ-05) |
+| FR-LK-002 | `links.test.ts` "pasting a URL over selected text makes it a link" (http, mailto over a link, and text, cursor and cross-block selections left to the normal paste); `links.spec.ts` "pasting a URL over selected text…" |
+| DR-LK-01.2 | `links.spec.ts` "the popover shows while the text cursor is in a link…" (reached by keyboard, kept while the mouse is elsewhere, hidden when the cursor leaves), "the popover shows on mouse hover…", "Edit in the popover changes the URL…"; `links.test.ts` "the link at the cursor" |
+| FR-LK-003 | `links.test.ts` "Remove link keeps the text"; `links.spec.ts` "Remove link in the popover keeps the text" |
+| FR-LK-004 | `links.spec.ts` "a relative URL in the popover opens nothing" |
+| DR-LK-01.3 | Delivered with KIMP-029 (OQ-01) |
+| DR-LK-02.1, DR-LK-02.2, DR-LK-02.3 | `links.test.ts` "link syntax on save" (every form untouched, other blocks edited, every block edited, a shared definition kept, a new link written inline); the fixture round-trip tests (KIMP-028 FR-MD-003) edit every block of files with links |
+| Look of the popover on the cursor | Crepe's own popover, unchanged; checked in the Chromium tests above |
+
 ## Open questions
 
 - **OQ-01 Decided (2026-12-11):** file-path suggestions in the URL field come with KIMP-029, which already resolves paths within the workspace.

@@ -2,6 +2,7 @@ import { Crepe, type CrepeFeature } from '@milkdown/crepe'
 import { configureMarkdown } from '@/modules/markdown-processing'
 import { atPathDecorations } from './at-path-decorations'
 import { replaceHeadingInputRule } from './heading-input-rule'
+import { addLinkCommands } from './link-commands'
 import { addListCommands } from './list-commands'
 import { replaceRuleInputRule } from './rule-input-rule'
 import { addTableCommands } from './table-commands'
@@ -45,6 +46,7 @@ export function createEditor({ root, body }: CreateEditorOptions): Crepe {
   replaceRuleInputRule(crepe.editor)
   addListCommands(crepe.editor)
   addTableCommands(crepe.editor)
+  addLinkCommands(crepe.editor)
   crepe.editor.use(atPathDecorations)
   return crepe
 }

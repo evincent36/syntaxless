@@ -54,7 +54,7 @@ Status is blank until work starts, 🔄 once development starts, and ✅ once th
 | [KIMP-009](../02-requirements/KIMP-009-inline-formatting.md) | Support bold, italic, strikethrough, and inline code formatting | Document Editing | ✅ |
 | [KIMP-010](../02-requirements/KIMP-010-lists.md) | Support ordered, unordered, and task lists | Document Editing | ✅ |
 | [KIMP-011](../02-requirements/KIMP-011-tables.md) | Create and edit Markdown tables | Document Editing | ✅ |
-| [KIMP-012](../02-requirements/KIMP-012-hyperlinks.md) | Insert and edit hyperlinks | Document Editing | 🔄 |
+| [KIMP-012](../02-requirements/KIMP-012-hyperlinks.md) | Insert and edit hyperlinks | Document Editing | ✅ |
 | [KIMP-013](../02-requirements/KIMP-013-images.md) | Insert and manage images | Document Editing | |
 | [KIMP-014](../02-requirements/KIMP-014-code-blocks.md) | Create and format fenced code blocks | Document Editing | |
 | [KIMP-015](../02-requirements/KIMP-015-blockquotes-rules.md) | Support blockquotes and horizontal rules | Document Editing | ✅ |
