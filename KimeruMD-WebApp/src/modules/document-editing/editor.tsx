@@ -1,6 +1,7 @@
 import { type Ref, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import type { Crepe } from '@milkdown/crepe'
-import { editorViewCtx } from '@milkdown/kit/core'
+import { commandsCtx, editorViewCtx } from '@milkdown/kit/core'
 import '@milkdown/crepe/theme/common/style.css'
 import '@milkdown/crepe/theme/frame.css'
 import {
@@ -10,10 +11,14 @@ import {
   withFrontmatterYaml,
 } from '@/modules/markdown-processing'
 import { createEditor } from './create-editor'
+import { HistoryButtons } from './history-buttons'
+import { type HistoryAvailability, redoCommand, undoCommand } from './history-commands'
 import type { EditorImages, ImageDialogRequest } from './image-commands'
 import { ImageDialog } from './image-dialog'
 import { PropertiesBlock } from './properties-block'
 import { applyViewState, type EditorViewState, readViewState } from './view-state'
+
+const noHistory: HistoryAvailability = { canUndo: false, canRedo: false }
 
 export interface EditorHandle {
   /** The document's current Markdown, frontmatter included (KIMP-020). */
@@ -57,6 +62,9 @@ export function Editor({
   }
 
   const [imageDialog, setImageDialog] = useState<ImageDialogRequest | null>(null)
+  // Undo and Redo go in Crepe's top bar, in a slot added once the editor is ready (KIMP-016).
+  const [historySlot, setHistorySlot] = useState<HTMLElement | null>(null)
+  const [history, setHistory] = useState<HistoryAvailability>(noHistory)
   // The editor is built once per document; it reads the latest images service through this ref.
   const imagesRef = useRef(images)
   useEffect(() => {
@@ -88,6 +96,9 @@ export function Editor({
         save: (file, fromClipboard) => imagesRef.current!.save(file, fromClipboard),
       },
       openImageDialog: setImageDialog,
+      onHistoryChange: (availability) => {
+        if (crepeRef.current === crepe) setHistory(availability)
+      },
     })
     crepeRef.current = crepe
     crepe.on((listener) => {
@@ -100,13 +111,26 @@ export function Editor({
     void created.then(() => {
       if (crepeRef.current !== crepe) return
       readyRef.current = true
-      const state = initialViewState.current
-      initialViewState.current = null
-      if (state) crepe.editor.action((ctx) => applyViewState(ctx.get(editorViewCtx), state))
+      crepe.editor.action((ctx) => {
+        const view = ctx.get(editorViewCtx)
+        // This editor's own top bar: a previous editor in the same root may not be gone yet.
+        const topBar = view.dom.parentElement?.querySelector(':scope > .milkdown-top-bar')
+        if (topBar) {
+          const slot = document.createElement('div')
+          slot.className = 'kimeru-history-bar'
+          topBar.prepend(slot)
+          setHistorySlot(slot)
+        }
+        const state = initialViewState.current
+        initialViewState.current = null
+        if (state) applyViewState(view, state)
+      })
     })
     return () => {
       crepeRef.current = null
       readyRef.current = false
+      setHistorySlot(null)
+      setHistory(noHistory)
       void created.then(() => crepe.destroy())
     }
   }, [split])
@@ -114,6 +138,9 @@ export function Editor({
   useEffect(() => {
     crepeRef.current?.setReadonly(readOnly)
   }, [readOnly, split])
+
+  const runCommand = (key: typeof undoCommand.key) =>
+    crepeRef.current?.editor.action((ctx) => ctx.get(commandsCtx).call(key))
 
   useImperativeHandle(
     ref,
@@ -148,6 +175,15 @@ export function Editor({
         />
       )}
       <div ref={rootRef} className="kimeru-editor" data-testid="editor" />
+      {historySlot &&
+        createPortal(
+          <HistoryButtons
+            availability={history}
+            onUndo={() => runCommand(undoCommand.key)}
+            onRedo={() => runCommand(redoCommand.key)}
+          />,
+          historySlot,
+        )}
       <ImageDialog
         request={imageDialog}
         listImages={listImages}

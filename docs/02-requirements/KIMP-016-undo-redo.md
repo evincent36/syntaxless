@@ -32,6 +32,23 @@ Undo and redo come from Milkdown's history plugin, which Crepe already includes.
 - A visible history panel or version timeline.
 - Undo history kept per file while the app is open (OQ-01).
 
+## Verification
+
+Milkdown's history plugin, which Crepe includes, provides the history, the pause-based typing groups, the `Ctrl+Z`, `Ctrl+Y` and `Ctrl+Shift+Z` keymap, and restores the selection. Crepe's code blocks send `Ctrl+Z` to the same history. `document-editing/history-commands.ts` adds two plugins. One reports whether undo and redo are available, for the buttons. The other keeps the browser's own page-wide undo out of the body: once the Properties field had nothing left to undo, the browser's undo moved on to the editor and undid body edits (seen in Chromium). The buttons (`history-buttons.tsx`) are rendered by React into a slot at the start of Crepe's top bar, so they stick and hide with it. File switches and reloads build a new editor, so the history starts empty.
+
+Tests are in `KimeruMD-WebApp/`: `src/modules/markdown-processing/undo-redo.test.ts` (jsdom, saved text compared in full on every fixture and line-ending variant), `src/modules/document-editing/editor.test.tsx` (the buttons) and `tests/e2e/undo-redo.spec.ts` (real Chromium and keyboard).
+
+| Requirement | How |
+|---|---|
+| DR-UR-01.1 | `undo-redo.test.ts` "undo gives back the file unchanged and redo the edit" (every fixture and variant), "redoes with Ctrl+Shift+Z too"; `editor.test.tsx` "undoes and redoes from the buttons…"; `undo-redo.spec.ts` "Ctrl+Z undoes, and Ctrl+Y and Ctrl+Shift+Z redo", "Undo and Redo buttons keep the focus…", "undo works inside a code block…". Checked in Playwright's Chromium, not in Edge itself. Edit > Undo and Redo by KIMP-006 |
+| DR-UR-01.2 | `undo-redo.test.ts` "undoes a formatting command in one step", "groups typing without a pause into one step…"; `undo-redo.spec.ts` "a formatting command is one step…", "typing after a pause is a new step" |
+| DR-UR-01.3 | `undo-redo.test.ts` "restores the selection with the content"; `undo-redo.spec.ts` "Undo and Redo buttons keep the focus and the cursor…", "…undo gives back the selection" |
+| DR-UR-01.4 | `undo-redo.test.ts` "reports when undo and redo are available"; `editor.test.tsx` "shows Undo and Redo first in the top bar, disabled…", "hides Undo and Redo with the top bar when read-only"; `undo-redo.spec.ts` "the buttons are disabled until there is something to undo or redo" |
+| DR-UR-01.5 | `undo-redo.spec.ts` "Ctrl+Z in the frontmatter field undoes the field's own typing, not the body"; `undo-redo.test.ts` "ignores the browser's undo while the focus is outside the editor" |
+| DR-UR-02.1 | `undo-redo.spec.ts` "undo after an autosave changes the document, and the next autosave writes it"; `autosave-and-changes.spec.ts` "autosaves after a pause without … losing undo" |
+| DR-UR-02.2 | `undo-redo.spec.ts` "switching files starts each file with an empty history"; `editor.test.tsx` "a new document starts with an empty history" |
+| DR-UR-02.3 | `autosave-and-changes.spec.ts` "reloads a file changed on disk…" (Undo disabled after the reload, and `Ctrl+Z` doesn't undo the change on disk) |
+
 ## Resolved questions
 
 - **OQ-01** Keep each file's undo history in memory while the app stays open? **No.** Each file opens with an empty history. It fits one file at a time, and avoids keeping history that a reload from disk would make wrong.

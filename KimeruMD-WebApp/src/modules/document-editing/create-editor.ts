@@ -12,6 +12,7 @@ import {
   showMissingImage,
 } from './image-commands'
 import { replaceHeadingInputRule } from './heading-input-rule'
+import { type HistoryAvailability, historyNeedsFocus, historyWatcher } from './history-commands'
 import { addLinkCommands } from './link-commands'
 import { addListCommands } from './list-commands'
 import { replaceRuleInputRule } from './rule-input-rule'
@@ -41,10 +42,17 @@ export interface CreateEditorOptions extends ImageOptions {
   root: HTMLElement
   /** The Markdown body, without frontmatter (see markdown-processing's splitFrontmatter). */
   body: string
+  /** Called when the editor starts and whenever undo or redo becomes available or not (KIMP-016). */
+  onHistoryChange?: (availability: HistoryAvailability) => void
 }
 
 /** Builds the Crepe editor with KimeruMD's Markdown configuration. Call `create()` on the result. */
-export function createEditor({ root, body, ...imageOptions }: CreateEditorOptions): Crepe {
+export function createEditor({
+  root,
+  body,
+  onHistoryChange,
+  ...imageOptions
+}: CreateEditorOptions): Crepe {
   const { images } = imageOptions
   // The top bar's and slash menu's Image items open KimeruMD's image dialog (KIMP-013 OQ-04).
   const openImageDialog = (ctx: Ctx) => openInsertImageDialog(ctx, imageOptions)
@@ -98,5 +106,7 @@ export function createEditor({ root, body, ...imageOptions }: CreateEditorOption
   addImageCommands(crepe.editor, imageOptions)
   addCodeBlockCommands(crepe.editor)
   crepe.editor.use(atPathDecorations)
+  crepe.editor.use(historyNeedsFocus)
+  if (onHistoryChange) crepe.editor.use(historyWatcher(onHistoryChange))
   return crepe
 }

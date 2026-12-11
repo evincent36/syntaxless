@@ -48,6 +48,8 @@ test('reloads a file changed on disk, keeping the cursor block, scroll and focus
   await seed(page, { 'long.md': LONG_DOC.replace('Paragraph 1.', 'Paragraph 1 changed.') })
   await expect(page.locator('.ProseMirror')).toContainText('Paragraph 1 changed.')
   await expect(page.getByTestId('status-note')).toHaveText('Reloaded: changed on disk')
+  // KIMP-016 DR-UR-02.3: the reload starts an empty history.
+  await expect(page.getByRole('button', { name: 'Undo', exact: true })).toBeDisabled()
   expect(Math.abs((await main.evaluate((element) => element.scrollTop)) - scrollTop)).toBeLessThan(
     5,
   )
