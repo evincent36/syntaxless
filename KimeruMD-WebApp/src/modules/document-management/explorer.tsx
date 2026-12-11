@@ -78,6 +78,9 @@ function movePaths(paths: ReadonlySet<string>, from: string, to: string): Set<st
   )
 }
 
+/** The tree's element id, so Quick open can give it the keyboard (KIMP-034 FR-QO-003). */
+export const EXPLORER_TREE_ID = 'explorer-tree'
+
 export function Explorer({ onCollapse, createRequest = null }: ExplorerProps) {
   const workspace = useWorkspace()
   const { folder, tree, scanning, file, selectFile } = workspace
@@ -526,6 +529,7 @@ export function Explorer({ onCollapse, createRequest = null }: ExplorerProps) {
             <ContextMenuTrigger asChild>
               <div
                 ref={treeRef}
+                id={EXPLORER_TREE_ID}
                 role="tree"
                 aria-label="Markdown files"
                 tabIndex={0}

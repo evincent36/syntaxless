@@ -94,6 +94,8 @@ export interface Workspace {
   /** Save mine as a copy needs the folder holding the file: not available for a single file. */
   canSaveCopy: boolean
   pendingLargeFile: PendingLargeFile | null
+  /** The workspace files opened this session, most recent first (KIMP-034 FR-QO-002). */
+  recentPaths: string[]
   canOpenFolder: boolean
   /** False in browsers without file handles: Open file uses an upload instead (FR-OP-012). */
   canPickFile: boolean

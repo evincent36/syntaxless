@@ -17,6 +17,8 @@ export const shortcuts = {
   newFile: { key: 'n', alt: true, label: 'Alt+N' },
   /** New folder (KIMP-033 DR-MF-01.1). */
   newFolder: { key: 'n', alt: true, shift: true, label: 'Alt+Shift+N' },
+  /** Find and open a workspace file by name (KIMP-034 DR-QO-01.1). */
+  quickOpen: { key: 'p', ctrl: true, label: 'Ctrl+P' },
 } satisfies Record<string, Shortcut>
 
 export function matchesShortcut(event: KeyboardEvent, shortcut: Shortcut): boolean {

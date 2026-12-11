@@ -9,6 +9,7 @@ The terms used in the code, the UI and the docs. Each term has one meaning. Add 
 | Workspace | The folder opened in KimeruMD, with its current file and save status. |
 | Explorer | The left panel showing the workspace's files and folders as a tree. |
 | Current file | The one file shown in the editor: the file that has focus in the explorer. |
+| Quick open | The `Ctrl+P` dialog that finds a workspace file by typing part of its name or path, and opens it. |
 | Outline | The right panel listing the current file's headings. |
 | Saved copy | The current file's text and modified time as last loaded or saved. A save compares against it to write only real changes and to spot external changes. |
 | Save status | The current file's state in the status bar: Saved, Unsaved changes, Saving…, Save failed, Changed on disk or Read-only. |

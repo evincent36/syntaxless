@@ -6,6 +6,7 @@ import {
   type CreateRequest,
   Explorer,
   FileNotices,
+  QuickOpen,
   StartScreen,
   StatusBar,
   useWorkspace,
@@ -30,6 +31,7 @@ function Shell({ editorRef }: { editorRef: React.RefObject<EditorHandle | null> 
   const { file, folder, save, markEdited, canCreateSingleFile, newSingleFile } = useWorkspace()
   const [explorerOpen, setExplorerOpen] = useState(true)
   const [createRequest, setCreateRequest] = useState<CreateRequest | null>(null)
+  const [quickOpen, setQuickOpen] = useState(false)
   const [explorerWidth, setExplorerWidth] = useState(EXPLORER_WIDTH.initial)
   const dragStart = useRef<{ x: number; width: number } | null>(null)
 
@@ -39,6 +41,10 @@ function Shell({ editorRef }: { editorRef: React.RefObject<EditorHandle | null> 
         // KIMP-003 FR-SV-006: never the browser's "Save page" dialog.
         event.preventDefault()
         void save({ ask: true })
+      } else if (matchesShortcut(event, shortcuts.quickOpen)) {
+        // KIMP-034 DR-QO-01.1: needs a folder; never the browser's Print dialog.
+        event.preventDefault()
+        if (folder) setQuickOpen(true)
       } else if (matchesShortcut(event, shortcuts.toggleExplorer)) {
         event.preventDefault()
         setCreateRequest(null)
@@ -139,6 +145,7 @@ function Shell({ editorRef }: { editorRef: React.RefObject<EditorHandle | null> 
         </main>
       </div>
       <StatusBar />
+      {folder && <QuickOpen open={quickOpen} onOpenChange={setQuickOpen} />}
     </div>
   )
 }

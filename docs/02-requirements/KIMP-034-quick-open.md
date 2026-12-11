@@ -27,6 +27,19 @@ A keyboard-driven file search, like VS Code's `Ctrl+P`, for jumping to a file by
 - Command palette actions (`>` commands). See OQ-01.
 - Folders as results: only Markdown files are listed.
 
+## Verification
+
+Tests are in `KimeruMD-WebApp/`: `src/modules/document-management/quick-open-match.test.ts` (matching and ordering), `src/app/quick-open.test.tsx` (the whole app, against an in-memory file system) and `tests/e2e/quick-open.spec.ts` (real Chromium file handles and keyboard).
+
+| Requirement | How |
+|---|---|
+| DR-QO-01.1 | `quick-open.test.tsx` "Ctrl+P opens a search over every Markdown file in the workspace", "does nothing without an open folder, and still prevents Print". The File menu item comes with KIMP-006 |
+| FR-QO-001 | `quick-open-match.test.ts` `matchPath` and `searchPaths`; `quick-open.test.tsx` "matches fuzzily, highlights the matched characters and shows the folder"; `quick-open.spec.ts` (the highlighted `tech` and `st`) |
+| FR-QO-002 | `quick-open-match.test.ts` `emptyQueryPaths`; `quick-open.test.tsx` "lists files opened this session first…"; `quick-open.spec.ts` (Ctrl+P, Enter goes back) |
+| DR-QO-01.2 | `quick-open.test.tsx` "arrow keys move through the results, wrapping around", "Escape closes the dialog…", "a click opens the file"; `quick-open.spec.ts` "Escape closes Quick open and keeps the current file" |
+| FR-QO-003 | `quick-open.test.tsx` "Enter opens the file, makes it current and focuses it in the explorer", "autosaves the current file before opening the chosen one"; `quick-open.spec.ts` (autosave, current file, explorer focus) |
+| DR-QO-01.3 | `quick-open-match.test.ts` "searches 2,000 files well within 100 ms" (matching only); `quick-open.spec.ts` "results stay fast in a workspace of 2,000 files" (key to list update, under 200 ms on the dev server). Checked manually against the production build on 2026-12-10, by running that spec against `vite preview`: opening took 20–46 ms and each key 2–60 ms. The list draws only the rows in view, so its cost doesn't grow with the number of files |
+
 ## Open questions
 
 - **OQ-01 Decided (2026-12-10):** no. Quick open finds files only.

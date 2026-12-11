@@ -102,6 +102,8 @@ export function WorkspaceProvider({ editor, children }: WorkspaceProviderProps) 
   const [notice, setNotice] = useState<Notice | null>(null)
   const [conflict, setConflictState] = useState<Conflict | null>(null)
   const [pendingLargeFile, setPendingLargeFile] = useState<PendingLargeFile | null>(null)
+  // KIMP-034 FR-QO-002: the workspace files opened this session, most recent first.
+  const [recentPaths, setRecentPaths] = useState<string[]>([])
 
   // Async actions read the latest values through refs.
   const folderRef = useRef<FileSystemDirectoryHandle | null>(null)
@@ -133,6 +135,12 @@ export function WorkspaceProvider({ editor, children }: WorkspaceProviderProps) 
   const setCurrentFile = useCallback((next: OpenFile | null) => {
     fileRef.current = next
     setFile(next)
+    if (next && folderRef.current) {
+      const path = next.path
+      setRecentPaths((recent) =>
+        recent[0] === path ? recent : [path, ...recent.filter((other) => other !== path)],
+      )
+    }
   }, [])
 
   const setConflict = useCallback((next: Conflict | null) => {
@@ -432,6 +440,7 @@ export function WorkspaceProvider({ editor, children }: WorkspaceProviderProps) 
       if (!(await leaveCurrentFile())) return
       folderRef.current = picked
       keptFoldersRef.current = new Set()
+      setRecentPaths([])
       setFolder(picked)
       clearCurrentFile()
       pendingTargetRef.current = null
@@ -466,6 +475,7 @@ export function WorkspaceProvider({ editor, children }: WorkspaceProviderProps) 
       folderRef.current = null
       treeRef.current = []
       keptFoldersRef.current = new Set()
+      setRecentPaths([])
       setFolder(null)
       setTree([])
       setScanning(false)
@@ -838,6 +848,11 @@ export function WorkspaceProvider({ editor, children }: WorkspaceProviderProps) 
             isWithin(kept, path) ? newPath + kept.slice(path.length) : kept,
           ),
         )
+        setRecentPaths((recent) =>
+          recent.map((other) =>
+            isWithin(other, path) ? newPath + other.slice(path.length) : other,
+          ),
+        )
         if (current && movesCurrent && fileRef.current === current) {
           // It stays open under its new path, without reloading the editor.
           const filePath = newPath + current.path.slice(path.length)
@@ -927,6 +942,7 @@ export function WorkspaceProvider({ editor, children }: WorkspaceProviderProps) 
       conflict,
       canSaveCopy: folder !== null,
       pendingLargeFile,
+      recentPaths,
       canOpenFolder: supportsFolderAccess(),
       openFolder,
       canPickFile: supportsFileHandles(),
@@ -964,6 +980,7 @@ export function WorkspaceProvider({ editor, children }: WorkspaceProviderProps) 
       notice,
       conflict,
       pendingLargeFile,
+      recentPaths,
       openFolder,
       openFile,
       openUploadedFile,
