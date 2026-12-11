@@ -18,18 +18,20 @@ import {
 import { createTable, getGfmFormat, toggleStrikethroughCommand } from '@milkdown/kit/preset/gfm'
 import { selectAll } from '@milkdown/kit/prose/commands'
 import type { Node as ProseNode, NodeType } from '@milkdown/kit/prose/model'
-import type { Command, EditorState } from '@milkdown/kit/prose/state'
-import type { $Command } from '@milkdown/kit/utils'
+import { type Command, type EditorState, Plugin, PluginKey } from '@milkdown/kit/prose/state'
+import type { EditorView } from '@milkdown/kit/prose/view'
+import { type $Command, $prose } from '@milkdown/kit/utils'
 import { type ImageOptions, openInsertImageDialog } from './image-commands'
 import { openLinkEditorCommand } from './link-commands'
 import { setBulletListCommand, setOrderedListCommand, setTaskListCommand } from './list-commands'
 
-// The editor commands the menu runs (KIMP-006 DR-MN-01.3). Each is the command its shortcut or
-// Crepe's top bar runs, so the menu has no editing logic of its own:
+// The editor commands the menu and the formatting toolbar run (KIMP-006 DR-MN-01.3, KIMP-007
+// DR-TB-01.3). Each is the command its shortcut runs, or the one Crepe's top bar ran before KimeruMD
+// replaced it (ADR-0004), so the menu and toolbar have no editing logic of their own:
 // - marks, paragraph, headings, lists, code block and link: the shortcut's command;
-// - blockquote, table and horizontal rule: the top bar's (the blockquote toggles, so the menu item
-//   can also take the cursor's block out of its blockquote);
-// - image: KimeruMD's image dialog, as the top bar opens it (KIMP-013).
+// - blockquote, table and horizontal rule: Milkdown's commands, as Crepe's top bar ran them (the
+//   blockquote toggles, so it can also take the cursor's block out of its blockquote);
+// - image: KimeruMD's image dialog (KIMP-013).
 
 export type EditorCommandId =
   | 'undo'
@@ -74,7 +76,7 @@ function milkdown<T>(command: $Command<T>, payload?: T) {
   return (ctx: Ctx): Command => ctx.get(commandsCtx).get(command.key)(payload)
 }
 
-/** Inserts a block through Milkdown's AddBlockType, as Crepe's top bar does. */
+/** Inserts a block through Milkdown's AddBlockType, as Crepe's top bar did. */
 function addBlock(block: (ctx: Ctx) => NodeType | ProseNode, selectInside = false) {
   return (ctx: Ctx): Command =>
     (state, dispatch) => {
@@ -84,7 +86,7 @@ function addBlock(block: (ctx: Ctx) => NodeType | ProseNode, selectInside = fals
       if (!dispatch) return true
       const { from } = state.selection
       commands.call(addBlockTypeCommand.key, { nodeType })
-      // Crepe's top bar puts the cursor in the new table's first cell.
+      // As Crepe's top bar did, the cursor goes in the new table's first cell.
       if (selectInside) commands.call(selectTextNearPosCommand.key, { pos: from })
       return true
     }
@@ -172,8 +174,10 @@ export function runEditorCommand(ctx: Ctx, id: EditorCommandId, options: ImageOp
   return definition.command(ctx, options)(view.state, view.dispatch, view)
 }
 
-export function editorCommandState(ctx: Ctx): EditorCommandState {
-  const view = ctx.get(editorViewCtx)
+export function editorCommandState(
+  ctx: Ctx,
+  view: EditorView = ctx.get(editorViewCtx),
+): EditorCommandState {
   const { state } = view
   const enabled = {} as Record<EditorCommandId, boolean>
   const active: Partial<Record<EditorCommandId, boolean>> = {}
@@ -184,4 +188,32 @@ export function editorCommandState(ctx: Ctx): EditorCommandState {
     if (definition.active) active[id] = definition.active(ctx, state)
   }
   return { enabled, active }
+}
+
+const sameState = (a: EditorCommandState, b: EditorCommandState) =>
+  editorCommandIds.every((id) => a.enabled[id] === b.enabled[id] && a.active[id] === b.active[id])
+
+/**
+ * Reports the command state when the editor starts and whenever it changes, for the formatting
+ * toolbar (KIMP-007 DR-TB-03.1, DR-TB-03.2). A change that leaves it the same isn't reported.
+ */
+export function commandStateWatcher(onChange: (state: EditorCommandState) => void) {
+  return $prose(
+    (ctx) =>
+      new Plugin({
+        key: new PluginKey('kimeru-command-state'),
+        view: (view) => {
+          let last = editorCommandState(ctx, view)
+          onChange(last)
+          return {
+            update: (updated) => {
+              const next = editorCommandState(ctx, updated)
+              if (sameState(last, next)) return
+              last = next
+              onChange(next)
+            },
+          }
+        },
+      }),
+  )
 }

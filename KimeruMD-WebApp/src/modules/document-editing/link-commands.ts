@@ -13,8 +13,8 @@ import type { EditorView } from '@milkdown/kit/prose/view'
 import { $command, $prose, $useKeymap } from '@milkdown/kit/utils'
 import { editingShortcuts } from './shortcuts'
 
-// Links (KIMP-012). Crepe's link tooltip gives the popover: the top bar and selection toolbar's
-// link buttons open its URL field, and hovering a link shows its URL with Copy, Edit and Remove.
+// Links (KIMP-012). Crepe's link tooltip gives the popover: the toolbar's and selection toolbar's
+// link buttons open its URL field (through `Ctrl+K`'s command), and hovering a link shows its URL with Copy, Edit and Remove.
 // This file adds what it doesn't have:
 // - `Ctrl+K` opens the URL field, or edits the link at the cursor (DR-LK-01.1, FR-LK-001).
 // - Pasting a URL over selected text links the selection (FR-LK-002).

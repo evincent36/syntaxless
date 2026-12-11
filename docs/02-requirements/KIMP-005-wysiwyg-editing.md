@@ -71,9 +71,9 @@ Tests are in `KimeruMD-WebApp/`: `src/modules/document-editing/editor.test.tsx` 
 | FR-WY-004 | `editing.spec.ts` "copying puts Markdown and HTML on the clipboard", "copying unformatted text inside one paragraph gives just the text" |
 | DR-WY-02.2 | `editing.spec.ts` "Markdown typed as text converts as you type" (`## `, `- `) |
 | DR-WY-02.3 | `editing.spec.ts` "the editing column has a readable width and scrolls on its own" (at most 56rem; the editor area scrolls, the page and explorer don't) |
-| DR-WY-03.1 | `editor.test.tsx` "sets every Crepe feature as agreed…", "shows the fixed top bar, without a maths item", "hides the top bar when read-only", "shows a placeholder in an empty document" |
+| DR-WY-03.1 | `editor.test.tsx` "sets every Crepe feature as agreed…", "doesn't show Crepe's top bar…" (KIMP-007's toolbar replaces it, ADR-0004), "shows a placeholder in an empty document" |
 | DR-WY-03.2 | Crepe's `--crepe-*` variables are mapped to the shadcn variables in `src/index.css`; `editor.test.tsx` "puts the Crepe editor in the themed, readable column". The look was checked by eye in a Chromium screenshot of the every-element fixture |
-| DR-WY-03.3 | The round-trip suite builds the editor with `createEditor`, so every feature that's on (TopBar now included) runs through it: identical bytes without edits, and only the edited block changes |
+| DR-WY-03.3 | The round-trip suite builds the editor with `createEditor`, so every feature that's on runs through it: identical bytes without edits, and only the edited block changes |
 
 ## Open questions
 

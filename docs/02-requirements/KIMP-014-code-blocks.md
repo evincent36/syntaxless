@@ -15,7 +15,7 @@ Code blocks are everywhere in repository docs: commands, config, folder layouts 
 
 ### HLR-CB-01: Insert and edit code blocks
 
-- **DR-CB-01.1** A code block can be inserted from the top bar, the slash menu, `Ctrl+Alt+C`, or by typing three backticks and Enter (or a space). Insert > Code block comes with the menu, KIMP-006.
+- **DR-CB-01.1** A code block can be inserted from the toolbar (KIMP-007), the slash menu, `Ctrl+Alt+C`, or by typing three backticks and Enter (or a space). Insert > Code block comes with the menu, KIMP-006.
 - **DR-CB-01.2** Code blocks are provided by Crepe's CodeMirror feature (KIMP-005), with syntax highlighting (KIMP-036). They use a monospace font and keep whitespace. `Tab` inserts indentation inside a code block instead of moving focus.
   - **FR-CB-001** `Tab` indents with a tab character when the block already has a line indented with a tab (a Makefile, say), and with 2 spaces otherwise (OQ-05).
 - **DR-CB-01.3** The language (info string) can be set or changed from a field on the block, with suggestions for common languages (`bash`, `powershell`, `ts`, `tsx`, `json`, `yaml`, `csharp`, `md`).
@@ -37,7 +37,7 @@ Code blocks are everywhere in repository docs: commands, config, folder layouts 
 
 ## Verification
 
-Crepe's CodeMirror feature draws each code block as a CodeMirror editor with a language picker and a copy button, and Milkdown's commonmark preset provides the top bar and slash menu items, `Ctrl+Alt+C` and the three-backtick input rule. KimeruMD adds the following:
+Crepe's CodeMirror feature draws each code block as a CodeMirror editor with a language picker and a copy button, and Milkdown's commonmark preset provides the command the toolbar and `Ctrl+Alt+C` run, the slash menu item and the three-backtick input rule. KimeruMD adds the following:
 
 - **`markdown-processing/markdown-config.ts`:** a `meta` attribute on the code block, read from and written after the language, so an edited block keeps its whole info string (OQ-07).
 - **`document-editing/code-blocks.ts`:** CodeMirror's languages renamed to their short names, common ones first (the picker writes a language's name), the picker's `Name (id)` labels, Tab's indent unit, and a plugin that applies a typed language when Enter is pressed in the picker's search box. `create-editor.ts` passes these to Crepe's CodeMirror feature.
@@ -49,11 +49,11 @@ How it behaves:
 - A language typed into the picker takes its first word only, because a space ends the language in an info string. A typed name that matches a listed language (`TypeScript`, `ps1`) sets that language's short name.
 - An unclosed fence at the end of a file is closed when its block is edited.
 
-Tests are in `KimeruMD-WebApp/`: `src/modules/markdown-processing/code-blocks.test.ts` (jsdom, saved text compared in full, with the file-level variants), `src/modules/document-editing/code-blocks.test.ts` (the language list, typed languages, and Tab against a CodeMirror state) and `tests/e2e/code-blocks.spec.ts` (real Chromium, top bar, slash menu, keyboard, picker, Tab, copy button, saved file compared in full).
+Tests are in `KimeruMD-WebApp/`: `src/modules/markdown-processing/code-blocks.test.ts` (jsdom, saved text compared in full, with the file-level variants), `src/modules/document-editing/code-blocks.test.ts` (the language list, typed languages, and Tab against a CodeMirror state) and `tests/e2e/code-blocks.spec.ts` (real Chromium, toolbar, slash menu, keyboard, picker, Tab, copy button, saved file compared in full).
 
 | Requirement | How |
 |---|---|
-| DR-CB-01.1 | `code-blocks.spec.ts` "the top bar turns…", "the slash menu Code item…", "three backticks and Enter, and Ctrl+Alt+C…"; `code-blocks.test.ts` "inserting a code block". Insert > Code block by KIMP-006 |
+| DR-CB-01.1 | `code-blocks.spec.ts` "the toolbar turns…", "the slash menu Code item…", "three backticks and Enter, and Ctrl+Alt+C…"; `code-blocks.test.ts` "inserting a code block". Insert > Code block by KIMP-006 |
 | DR-CB-01.2, FR-CB-001 | `code-blocks.spec.ts` "Tab indents with the block's indentation…" (tab in a Makefile block, 2 spaces in a plain one, typing continues in the block) and "blocks are highlighted…" (monospace font); `document-editing/code-blocks.test.ts` "Tab in a code block" |
 | DR-CB-01.3, FR-CB-002 | `code-blocks.spec.ts` "the picker lists common languages first…"; `document-editing/code-blocks.test.ts` "lists the common languages first…", "every language has a unique lowercase name…", "the picker shows the full name…" |
 | FR-CB-003 | `code-blocks.spec.ts` "a language typed into the picker is applied with Enter"; `document-editing/code-blocks.test.ts` "a language typed into the picker" |

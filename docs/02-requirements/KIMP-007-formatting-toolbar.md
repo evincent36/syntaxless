@@ -38,6 +38,27 @@ Two toolbars: a fixed **formatting toolbar** across the window under the menu ba
 - Customising which buttons appear at run time.
 - An overflow menu for narrow windows (OQ-02).
 
+## Verification
+
+The toolbar is `document-editing/formatting-toolbar.tsx`: shadcn Buttons and Select with Lucide icons, rendered by `App.tsx` under the menu bar. Each button runs `runEditorCommand` through the editor's handle, as the menu does. The editor reports its command state (`editorCommandState`, the menu's enabled and active states) when it starts and on each change that alters it (`commandStateWatcher` in `editor-commands.ts`), and null once it's gone; with no file the toolbar gets null and disables everything. A button keeps the focus in the editor by preventing its mouse down, and the command focuses the editor. The block type dropdown runs its choice once it has closed, because Radix keeps the focus in the list while it's open; the current block type stays enabled, so the keyboard starts on it. Crepe's floating toolbar is configured in `create-editor.ts` (`buildToolbar`): its items run the menu's commands, and their shortcuts come from the shortcut map.
+
+Tests are in `KimeruMD-WebApp/`: `src/modules/document-editing/formatting-toolbar.test.tsx` (jsdom, the real editor with the toolbar), `src/modules/markdown-processing/menu-commands.test.ts` (the shared commands' round-trips, saved text compared in full) and `tests/e2e/toolbar.spec.ts` (real Chromium, saved file compared in full).
+
+| Requirement | How |
+|---|---|
+| DR-TB-01.1 | `formatting-toolbar.test.tsx` "shows the groups in order…"; `toolbar.spec.ts` "the toolbar is under the menu bar…", "the block type dropdown sets the block…"; `editing.spec.ts` "renders the code block with CodeMirror, and the formatting toolbar instead of Crepe's top bar" |
+| FR-TB-003 | `toolbar.spec.ts` "wraps onto more rows on a narrow window, with every button on screen" |
+| DR-TB-01.2 | `formatting-toolbar.test.tsx` "undoes and redoes from the buttons…". Back and Forward come with KIMP-035 |
+| DR-TB-01.3 | `formatting-toolbar.test.tsx` "runs the menu's command and keeps the selection" (lists switch as their shortcuts do); the commands' round-trips in `menu-commands.test.ts`; the toolbar's Code block, Table, Link and Image in `code-blocks.spec.ts`, `tables.spec.ts`, `links.spec.ts` and `images.spec.ts` |
+| FR-TB-001 | `formatting-toolbar.test.tsx` "…each button labelled, with its shortcut in the tooltip" |
+| FR-TB-002 | `toolbar.spec.ts` "a click keeps the focus and the selection in the editor", "the block type dropdown sets the block, and typing goes on in it"; `formatting-toolbar.test.tsx` "runs the menu's command and keeps the selection" |
+| FR-TB-004 | `toolbar.spec.ts` "the block type dropdown works from the keyboard", "Escape closes the dropdown without changing the block" |
+| DR-TB-02.1 | `formatting-toolbar.test.tsx` "labels the floating toolbar's buttons with the shortcut map's shortcuts"; `toolbar.spec.ts` "selecting text shows the floating toolbar, which formats the selection" |
+| DR-TB-03.1 | `formatting-toolbar.test.tsx` "shows the formats and block type at the cursor"; `toolbar.spec.ts` "shows the formats and block type at the cursor", "a click keeps the focus…" (Italic pressed) |
+| DR-TB-03.2 | `formatting-toolbar.test.tsx` "disables every button and the dropdown with no file open…", "…when the file is read-only", "disables the buttons whose command can't apply at the cursor"; `toolbar.spec.ts` "the toolbar is under the menu bar, with every button disabled" |
+
+Checked in Playwright's Chromium, not in Edge itself.
+
 ## Open questions
 
 - **OQ-01 Decided (2026-12-09):** yes, a floating toolbar on selection, provided by Crepe.

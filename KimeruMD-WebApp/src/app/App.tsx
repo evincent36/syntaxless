@@ -1,7 +1,12 @@
 import { type KeyboardEvent, type PointerEvent, useEffect, useRef, useState } from 'react'
 import { PanelLeftOpen } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Editor, type EditorHandle } from '@/modules/document-editing'
+import {
+  Editor,
+  type EditorCommandState,
+  type EditorHandle,
+  FormattingToolbar,
+} from '@/modules/document-editing'
 import { matchesShortcut, shortcutLabel } from '@/lib/shortcut'
 import {
   type ExplorerRequest,
@@ -19,8 +24,8 @@ import { shortcuts } from './shortcuts'
 
 const EXPLORER_WIDTH = { min: 180, max: 600, initial: 280 }
 
-// App shell: menu bar, explorer (left), editor and status bar. The toolbar is Crepe's, in the
-// editor; the outline is added by its feature.
+// App shell: menu bar, formatting toolbar, explorer (left), editor and status bar. The outline is
+// added by its feature.
 export function App() {
   const editorRef = useRef<EditorHandle>(null)
   return (
@@ -49,6 +54,8 @@ function Shell({ editorRef }: { editorRef: React.RefObject<EditorHandle | null> 
   const [quickOpen, setQuickOpen] = useState(false)
   const [shortcutsOpen, setShortcutsOpen] = useState(false)
   const [aboutOpen, setAboutOpen] = useState(false)
+  // The editor's command state, for the formatting toolbar (KIMP-007); null with no file open.
+  const [commandState, setCommandState] = useState<EditorCommandState | null>(null)
   const menuBarRef = useRef<HTMLDivElement>(null)
   const [explorerWidth, setExplorerWidth] = useState(EXPLORER_WIDTH.initial)
   const dragStart = useRef<{ x: number; width: number } | null>(null)
@@ -165,6 +172,10 @@ function Shell({ editorRef }: { editorRef: React.RefObject<EditorHandle | null> 
         onShowShortcuts={() => setShortcutsOpen(true)}
         onShowAbout={() => setAboutOpen(true)}
       />
+      <FormattingToolbar
+        state={file ? commandState : null}
+        onRun={(id) => editorRef.current?.runCommand(id)}
+      />
       <div className="flex min-h-0 flex-1">
         {explorerOpen ? (
           <>
@@ -216,6 +227,7 @@ function Shell({ editorRef }: { editorRef: React.RefObject<EditorHandle | null> 
               readOnly={file.notUtf8}
               onChange={markEdited}
               images={images}
+              onCommandStateChange={setCommandState}
             />
           ) : folder ? (
             <p className="p-8 text-sm text-muted-foreground">Select a file in the explorer.</p>

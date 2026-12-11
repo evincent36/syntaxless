@@ -1,9 +1,9 @@
-// Tables in a real browser (KIMP-011): inserting from the top bar, typing in cells, Tab, and
+// Tables in a real browser (KIMP-011): inserting from the toolbar, typing in cells, Tab, and
 // Crepe's row and column handles with KimeruMD's No alignment and Delete table buttons. Each
 // change is saved and the file compared in full.
 
 import { expect, type Page, test } from '@playwright/test'
-import { openWorkspace, readFile, treeItem } from './helpers.ts'
+import { openWorkspace, readFile, toolbarButton, treeItem } from './helpers.ts'
 
 const TABLE = ['| Name | Kind |', '|---|---|', '| alpha | one |', '| beta | two |']
 const DOC = ['Intro paragraph.', '', ...TABLE, '', 'Last paragraph.', ''].join('\n')
@@ -14,9 +14,6 @@ const cell = (page: Page, text: string) =>
   page.locator('.ProseMirror .milkdown-table-block :is(td, th)', { hasText: text })
 const columnHandle = (page: Page) => page.locator('[data-role="col-drag-handle"]')
 const rowHandle = (page: Page) => page.locator('[data-role="row-drag-handle"]')
-// Crepe's top bar buttons have no labels: this is the one with Crepe's table icon.
-const topBarTable = (page: Page) =>
-  page.locator('.milkdown-top-bar .top-bar-item:has(path[d^="M20 3H5C3.9"])')
 
 test.beforeEach(async ({ page }) => {
   await openWorkspace(page, { 'notes.md': DOC })
@@ -43,12 +40,12 @@ async function openHandle(page: Page, text: string, which: 'column' | 'row') {
   return group
 }
 
-test('the top bar inserts a 3 × 3 table with no column alignment (DR-TA-01.1, FR-TA-003)', async ({
+test('the toolbar inserts a 3 × 3 table with no column alignment (DR-TA-01.1, FR-TA-003)', async ({
   page,
 }) => {
   await page.locator('.ProseMirror p', { hasText: 'Last paragraph.' }).click()
   await page.keyboard.press('End')
-  await topBarTable(page).click()
+  await toolbarButton(page, 'Table').click()
   await expect(page.locator('.ProseMirror table.children')).toHaveCount(2)
   // Crepe leaves the cursor where it was, so click into the new table's first cell.
   await page.locator('.ProseMirror .milkdown-table-block').last().locator('th').first().click()

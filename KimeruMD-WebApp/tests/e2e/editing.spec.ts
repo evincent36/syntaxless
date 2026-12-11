@@ -35,10 +35,11 @@ async function saved(page: Page) {
   return (await readFile(page, 'notes.md')).text
 }
 
-test('renders the code block with CodeMirror and the fixed top bar (DR-WY-01.1, DR-WY-03.1)', async ({
+test("renders the code block with CodeMirror, and the formatting toolbar instead of Crepe's top bar (DR-WY-01.1, DR-WY-03.1)", async ({
   page,
 }) => {
-  await expect(page.locator('.milkdown-top-bar')).toBeVisible()
+  await expect(page.getByRole('toolbar', { name: 'Formatting' })).toBeVisible()
+  await expect(page.locator('.milkdown-top-bar')).toHaveCount(0)
   await expect(page.locator('.milkdown-code-block .cm-content')).toHaveText('const x = 1')
   await expect(editor(page)).not.toContainText('```')
 })

@@ -1,7 +1,7 @@
 # ADR-0004: KimeruMD's own formatting toolbar instead of Crepe's TopBar
 
 **Status:** Accepted
-**Carried out:** Not yet
+**Carried out:** 2026-12-11 (KIMP-007)
 **Date:** 2026-12-11
 
 ## Context

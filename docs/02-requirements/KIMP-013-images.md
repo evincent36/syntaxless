@@ -25,7 +25,7 @@ Repository docs reference images by relative path, such as `tree_view.png` next 
 
 ### HLR-IM-02: Insert and edit images
 
-- **DR-IM-02.1** The top bar's Image button and the slash menu's Image item open KimeruMD's image dialog, with a Path or URL field and an Alt text field (OQ-04). Insert > Image reuses the dialog with the menu, KIMP-006.
+- **DR-IM-02.1** The toolbar's Image button (KIMP-007) and the slash menu's Image item open KimeruMD's image dialog, with a Path or URL field and an Alt text field (OQ-04). Insert > Image reuses the dialog with the menu, KIMP-006.
   - **FR-IM-004** The Path field suggests the workspace's image files (`.png`, `.jpg`, `.jpeg`, `.gif`, `.svg`, `.webp`) as you type, and a chosen file is inserted as a path relative to the current file.
   - **FR-IM-005** New images are written `![alt](path)`.
 - **DR-IM-02.2** A selected image shows Edit and Remove buttons. Edit opens the image dialog with the image's path and alt text; Remove deletes the image.
@@ -49,7 +49,7 @@ Crepe's ImageBlock draws an image that is alone in its paragraph, with its capti
 
 - **`document-management/workspace-images.ts`:** resolving an image path from the current file, listing the workspace's image files, reading an image (with its MIME type set from the extension, which SVGs need), and saving a pasted or dropped image into `images/` under a free name. The workspace provider offers these to the editor as an `images` service (`EditorImages`), so the editor never touches files itself.
 - **`document-editing/image-commands.ts`:** `insertImageCommand`, `updateImageCommand` and `removeImageCommand` (the menu, KIMP-006, reuses them); Edit and Remove buttons added to the image toolbar's DOM, as the table buttons are; Crepe's uploader replaced, so a file that can't be saved inserts nothing and a paste is told from a drop; and the missing-image placeholder.
-- **`document-editing/image-dialog.tsx`:** the image dialog, opened by the top bar's and slash menu's Image items (their `onRun` is replaced through Crepe's `buildTopBar` and `buildMenu`) and by Edit.
+- **`document-editing/image-dialog.tsx`:** the image dialog, opened by the toolbar's Image button, the slash menu's Image item (its `onRun` is replaced through Crepe's `buildMenu`) and by Edit.
 - **`index.css`:** hides the resize handle, keeps the toolbar visible on a selected image, and draws the placeholder.
 
 How it behaves:
@@ -58,7 +58,7 @@ How it behaves:
 - An image inside text (an inline image, such as a badge in a README) is shown from the workspace too, but has no Edit and Remove buttons or missing-image placeholder: Crepe draws it with its inline image view. It's edited as part of its paragraph.
 - Clipboard images from a browser that come with HTML (an image copied from a web page) are pasted as the HTML's image URL, not saved (Crepe's upload plugin leaves HTML pastes to the clipboard plugin).
 
-Tests are in `KimeruMD-WebApp/`: `src/modules/document-management/workspace-images.test.ts` and `workspace-images-service.test.tsx` (in-memory file system; the second through the workspace provider), `src/modules/markdown-processing/images.test.ts` (jsdom, commands and the uploader called as Crepe calls them, saved text compared in full) and `tests/e2e/images.spec.ts` (real Chromium, real PNG and SVG files in the private file system, top bar, slash menu, dialog, image buttons, paste and drop events, saved file compared in full).
+Tests are in `KimeruMD-WebApp/`: `src/modules/document-management/workspace-images.test.ts` and `workspace-images-service.test.tsx` (in-memory file system; the second through the workspace provider), `src/modules/markdown-processing/images.test.ts` (jsdom, commands and the uploader called as Crepe calls them, saved text compared in full) and `tests/e2e/images.spec.ts` (real Chromium, real PNG and SVG files in the private file system, toolbar, slash menu, dialog, image buttons, paste and drop events, saved file compared in full).
 
 | Requirement | How |
 |---|---|
@@ -66,7 +66,7 @@ Tests are in `KimeruMD-WebApp/`: `src/modules/document-management/workspace-imag
 | FR-IM-002 | `workspace-images.test.ts` (URLs aren't workspace paths); `images.spec.ts` "a URL is given to the browser as it is" |
 | FR-IM-003 | `images.spec.ts` "a missing image shows its path and alt text, and the file is unchanged"; the placeholder's look checked by eye in a Chromium screenshot (dashed box with the path and alt text, the toolbar's Edit and Remove beside it) |
 | DR-IM-01.2, DR-IM-01.3 | `images.test.ts` "image syntax on save" (every form untouched, paragraphs edited around images, an image edited keeps its title, a reference image becomes inline); `<img>` and a linked badge are in the same document |
-| DR-IM-02.1, FR-IM-004, FR-IM-005 | `images.spec.ts` "the top bar opens the image dialog…", "suggestions include images above the file…", "the slash menu Image item opens the dialog"; `images.test.ts` "inserting an image"; `workspace-images.test.ts` "the path from the current file…", "listing image files". Insert > Image by KIMP-006 |
+| DR-IM-02.1, FR-IM-004, FR-IM-005 | `images.spec.ts` "the toolbar opens the image dialog…", "suggestions include images above the file…", "the slash menu Image item opens the dialog"; `images.test.ts` "inserting an image"; `workspace-images.test.ts` "the path from the current file…", "listing image files". Insert > Image by KIMP-006 |
 | DR-IM-02.2 | `images.spec.ts` "Edit on an image…", "Remove on an image…"; `images.test.ts` "editing and removing an image" |
 | DR-IM-02.3 | `images.spec.ts` "the resize handle is hidden; the caption button stays" |
 | DR-IM-03.1, FR-IM-006 | `workspace-images.test.ts` "saving a pasted or dropped image"; `images.test.ts` "pasting and dropping image files"; `images.spec.ts` "a pasted image is saved into images/ and linked", "a dropped image keeps its name, and a taken name gets -1" |
@@ -77,4 +77,4 @@ Tests are in `KimeruMD-WebApp/`: `src/modules/document-management/workspace-imag
 - **OQ-01 Decided (2026-12-11):** pasted, dropped and uploaded images are saved in an `images/` folder next to the document, keeping their name (or a timestamp name for clipboard data), with `-1`, `-2` added when the name is taken.
 - **OQ-02 Decided (2026-12-11):** HTML `<img>` tags stay raw HTML.
 - **OQ-03 Decided (2026-12-11):** hide Crepe's resize handle; keep its caption button, which writes the image title.
-- **OQ-04 Decided (2026-12-11):** a KimeruMD image dialog (Path with workspace image suggestions, Alt text) is opened by the top bar, the slash menu and Edit on a selected image, instead of Crepe's empty image block.
+- **OQ-04 Decided (2026-12-11):** a KimeruMD image dialog (Path with workspace image suggestions, Alt text) is opened by the toolbar, the slash menu and Edit on a selected image, instead of Crepe's empty image block.

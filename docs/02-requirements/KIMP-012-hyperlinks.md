@@ -15,7 +15,7 @@ Following a link to another file in the workspace is covered by KIMP-029.
 
 ### HLR-LK-01: Insert, edit and remove links
 
-- **DR-LK-01.1** `Ctrl+K`, the top bar's link button and the selection toolbar's link button open Crepe's link popover, which has a URL field (OQ-02). Insert > Link is delivered with the menu, KIMP-006 (OQ-05).
+- **DR-LK-01.1** `Ctrl+K`, the toolbar's Link button (KIMP-007) and the selection toolbar's link button open Crepe's link popover, which has a URL field (OQ-02). Insert > Link is delivered with the menu, KIMP-006 (OQ-05).
   - **FR-LK-001** With text selected, the link is applied to the selection. With nothing selected, the URL is inserted as the link's text. With the cursor in a link, `Ctrl+K` edits that link's URL.
   - **FR-LK-002** Pasting a URL over selected text makes the selection a link to it.
 - **DR-LK-01.2** A small popover shows the link's URL with Copy, Edit and Remove link actions. It appears when the mouse is over a link (Crepe's behaviour) and when the text cursor is in a link (OQ-03). The Open action comes with KIMP-029 (OQ-04).
@@ -36,7 +36,7 @@ Following a link to another file in the workspace is covered by KIMP-029.
 
 ## Verification
 
-Crepe's link tooltip provides the popover: the top bar's and selection toolbar's link buttons open its URL field, and hovering a link shows its URL with Copy, Edit and Remove. A new link's URL is checked by Milkdown's `sanitizeLinkHref`, so an empty or unsafe URL (such as `javascript:`) changes nothing. KimeruMD adds the following in `document-editing/link-commands.ts`:
+Crepe's link tooltip provides the popover: the toolbar's and selection toolbar's link buttons open its URL field (through `Ctrl+K`'s command), and hovering a link shows its URL with Copy, Edit and Remove. A new link's URL is checked by Milkdown's `sanitizeLinkHref`, so an empty or unsafe URL (such as `javascript:`) changes nothing. KimeruMD adds the following in `document-editing/link-commands.ts`:
 
 - `openLinkEditorCommand` on `Ctrl+K`: edits the link at the cursor, or opens the URL field for the selection. The menu (KIMP-006) reuses it.
 - A DOM paste handler that links the selection when the pasted text is one `http(s)://` or `mailto:` URL, ahead of Milkdown's clipboard plugin.
@@ -48,11 +48,11 @@ How Crepe behaves:
 - With nothing selected, the URL becomes the link's text, so it's saved as an autolink `<https://…>`.
 - Crepe's popover URL opens `http(s)` and `mailto:` links in a new tab.
 
-Tests are in `KimeruMD-WebApp/`: `src/modules/markdown-processing/links.test.ts` (jsdom, keys through the editor's keymaps, Crepe's URL field filled and confirmed, saved text compared in full) and `tests/e2e/links.spec.ts` (real Chromium, keyboard, top bar, paste and popover buttons, saved file compared in full).
+Tests are in `KimeruMD-WebApp/`: `src/modules/markdown-processing/links.test.ts` (jsdom, keys through the editor's keymaps, Crepe's URL field filled and confirmed, saved text compared in full) and `tests/e2e/links.spec.ts` (real Chromium, keyboard, toolbar, paste and popover buttons, saved file compared in full).
 
 | Requirement | How |
 |---|---|
-| DR-LK-01.1, FR-LK-001 | `links.test.ts` "Ctrl+K opens the URL field" (selection, nothing selected, in a link, empty or unsafe URL, Escape); `links.spec.ts` "Ctrl+K links the selected text…", "the top bar link button opens the same URL field". The selection toolbar's button calls the same Crepe command as the top bar's. Insert > Link by KIMP-006 (OQ-05) |
+| DR-LK-01.1, FR-LK-001 | `links.test.ts` "Ctrl+K opens the URL field" (selection, nothing selected, in a link, empty or unsafe URL, Escape); `links.spec.ts` "Ctrl+K links the selected text…", "the toolbar link button opens the same URL field". The selection toolbar's button runs the same command (KIMP-007 DR-TB-02.1). Insert > Link by KIMP-006 (OQ-05) |
 | FR-LK-002 | `links.test.ts` "pasting a URL over selected text makes it a link" (http, mailto over a link, and text, cursor and cross-block selections left to the normal paste); `links.spec.ts` "pasting a URL over selected text…" |
 | DR-LK-01.2 | `links.spec.ts` "the popover shows while the text cursor is in a link…" (reached by keyboard, kept while the mouse is elsewhere, hidden when the cursor leaves), "the popover shows on mouse hover…", "Edit in the popover changes the URL…"; `links.test.ts` "the link at the cursor" |
 | FR-LK-003 | `links.test.ts` "Remove link keeps the text"; `links.spec.ts` "Remove link in the popover keeps the text" |

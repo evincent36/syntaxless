@@ -3,12 +3,7 @@ export { AT_PATH_CLASS } from './at-path-decorations'
 export { createEditor, editorFeatures, type CreateEditorOptions } from './create-editor'
 export { Editor, type EditorHandle } from './editor'
 export type { EditorViewState } from './view-state'
-export {
-  historyAvailability,
-  redoCommand,
-  undoCommand,
-  type HistoryAvailability,
-} from './history-commands'
+export { redoCommand, undoCommand } from './history-commands'
 export {
   listTypeOf,
   setBulletListCommand,
@@ -28,6 +23,7 @@ export {
   type ImageFields,
 } from './image-commands'
 export { editingShortcuts, type EditingShortcut } from './shortcuts'
+export { FormattingToolbar } from './formatting-toolbar'
 export {
   editorCommandIds,
   editorCommandState,

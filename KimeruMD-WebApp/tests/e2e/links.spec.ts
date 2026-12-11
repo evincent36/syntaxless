@@ -1,9 +1,9 @@
-// Links in a real browser (KIMP-012): Ctrl+K and the top bar's link button with Crepe's URL field,
+// Links in a real browser (KIMP-012): Ctrl+K and the toolbar's link button with Crepe's URL field,
 // pasting a URL over a selection, and Crepe's link popover on hover and on the text cursor, with
 // Edit and Remove link. Each change is saved and the file compared in full.
 
 import { expect, type Page, test } from '@playwright/test'
-import { openWorkspace, readFile, treeItem } from './helpers.ts'
+import { openWorkspace, readFile, toolbarButton, treeItem } from './helpers.ts'
 
 const DOC = [
   'Plain words here.',
@@ -18,9 +18,6 @@ const editor = (page: Page) => page.locator('.ProseMirror')
 const urlField = (page: Page) => page.locator('.milkdown-link-edit input')
 const popover = (page: Page) => page.locator('.milkdown-link-preview')
 const link = (page: Page, text: string) => page.locator('.ProseMirror a', { hasText: text })
-// Crepe's top bar buttons have no labels: this is the one with Crepe's link icon.
-const topBarLink = (page: Page) =>
-  page.locator('.milkdown-top-bar .top-bar-item:has(path[d^="M17.0385 19.5003"])')
 
 test.beforeEach(async ({ page }) => {
   await openWorkspace(page, { 'notes.md': DOC })
@@ -79,9 +76,9 @@ test('Ctrl+K links the selected text to the URL typed (DR-LK-01.1, FR-LK-001)', 
   )
 })
 
-test('the top bar link button opens the same URL field (DR-LK-01.1)', async ({ page }) => {
+test('the toolbar link button opens the same URL field (DR-LK-01.1)', async ({ page }) => {
   await selectWord(page, 'Last')
-  await topBarLink(page).click()
+  await toolbarButton(page, 'Link').click()
   await expect(urlField(page)).toBeFocused()
   await page.keyboard.type('docs/b.md')
   await page.keyboard.press('Enter')

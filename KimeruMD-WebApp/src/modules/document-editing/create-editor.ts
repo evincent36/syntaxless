@@ -2,6 +2,7 @@ import { Crepe, type CrepeFeature } from '@milkdown/crepe'
 import { commandsCtx } from '@milkdown/kit/core'
 import type { Ctx } from '@milkdown/kit/ctx'
 import { clearTextInCurrentBlockCommand } from '@milkdown/kit/preset/commonmark'
+import { shortcutLabel } from '@/lib/shortcut'
 import { configureMarkdown } from '@/modules/markdown-processing'
 import { atPathDecorations } from './at-path-decorations'
 import { addCodeBlockCommands, blockIndentUnit, codeLanguages, renderLanguage } from './code-blocks'
@@ -12,18 +13,25 @@ import {
   showMissingImage,
 } from './image-commands'
 import { replaceHeadingInputRule } from './heading-input-rule'
-import { type HistoryAvailability, historyNeedsFocus, historyWatcher } from './history-commands'
+import {
+  commandStateWatcher,
+  type EditorCommandId,
+  type EditorCommandState,
+  runEditorCommand,
+} from './editor-commands'
+import { historyNeedsFocus } from './history-commands'
 import { addLinkCommands } from './link-commands'
 import { addListCommands } from './list-commands'
 import { replaceRuleInputRule } from './rule-input-rule'
-import { configureShortcuts } from './shortcuts'
+import { configureShortcuts, editingShortcuts } from './shortcuts'
 import { addTableCommands } from './table-commands'
 
 // Crepe's features, all set explicitly so a new Crepe default can't switch one on unnoticed
 // (KIMP-005 DR-WY-03.1). Latex is off because `$` is common in shell text in repository docs, and
 // AI is out of scope (ADR-0002). Every feature that's on passes the round-trip tests (DR-WY-03.3).
 export const editorFeatures: Record<CrepeFeature, boolean> = {
-  [Crepe.Feature.TopBar]: true,
+  // Off: KimeruMD's own formatting toolbar replaces it (KIMP-007, ADR-0004).
+  [Crepe.Feature.TopBar]: false,
   [Crepe.Feature.Toolbar]: true,
   [Crepe.Feature.BlockEdit]: true,
   [Crepe.Feature.ListItem]: true,
@@ -37,25 +45,34 @@ export const editorFeatures: Record<CrepeFeature, boolean> = {
   [Crepe.Feature.AI]: false,
 }
 
+/** The floating toolbar's items, by Crepe's key, and the menu command each runs. */
+const floatingToolbarCommands: Record<string, EditorCommandId & keyof typeof editingShortcuts> = {
+  bold: 'bold',
+  italic: 'italic',
+  strikethrough: 'strikethrough',
+  code: 'inlineCode',
+  link: 'link',
+}
+
 export const placeholderText = 'Type, or press / for blocks'
 
 export interface CreateEditorOptions extends ImageOptions {
   root: HTMLElement
   /** The Markdown body, without frontmatter (see markdown-processing's splitFrontmatter). */
   body: string
-  /** Called when the editor starts and whenever undo or redo becomes available or not (KIMP-016). */
-  onHistoryChange?: (availability: HistoryAvailability) => void
+  /** Called when the editor starts and whenever the commands' state changes (KIMP-007). */
+  onCommandStateChange?: (state: EditorCommandState) => void
 }
 
 /** Builds the Crepe editor with KimeruMD's Markdown configuration. Call `create()` on the result. */
 export function createEditor({
   root,
   body,
-  onHistoryChange,
+  onCommandStateChange,
   ...imageOptions
 }: CreateEditorOptions): Crepe {
   const { images } = imageOptions
-  // The top bar's and slash menu's Image items open KimeruMD's image dialog (KIMP-013 OQ-04).
+  // The slash menu's Image item opens KimeruMD's image dialog (KIMP-013 OQ-04).
   const openImageDialog = (ctx: Ctx) => openInsertImageDialog(ctx, imageOptions)
   const crepe: Crepe = new Crepe({
     root,
@@ -78,10 +95,18 @@ export function createEditor({
         onUpload: async (file) => (await images?.save(file, false)) ?? '',
         onImageLoadError: (event) => crepe.editor.action((ctx) => showMissingImage(ctx, event)),
       },
-      [Crepe.Feature.TopBar]: {
-        buildTopBar: (builder) => {
-          const item = builder.getGroup('insert').group.items.find((it) => it.key === 'image')
-          if (item) item.onRun = openImageDialog
+      [Crepe.Feature.Toolbar]: {
+        // The floating toolbar on selected text runs the menu's commands, and its tooltips show
+        // the shortcuts from the shortcut map (KIMP-007 DR-TB-02.1).
+        buildToolbar: (builder) => {
+          for (const group of ['formatting', 'function']) {
+            for (const item of builder.getGroup(group).group.items) {
+              const id = floatingToolbarCommands[item.key]
+              if (!id) continue
+              item.onRun = (ctx) => runEditorCommand(ctx, id, imageOptions)
+              item.shortcut = shortcutLabel(editingShortcuts[id])
+            }
+          }
         },
       },
       [Crepe.Feature.BlockEdit]: {
@@ -109,6 +134,6 @@ export function createEditor({
   addCodeBlockCommands(crepe.editor)
   crepe.editor.use(atPathDecorations)
   crepe.editor.use(historyNeedsFocus)
-  if (onHistoryChange) crepe.editor.use(historyWatcher(onHistoryChange))
+  if (onCommandStateChange) crepe.editor.use(commandStateWatcher(onCommandStateChange))
   return crepe
 }

@@ -40,7 +40,7 @@ One shortcut map is shared by the menu, the toolbar tooltips, the help dialog an
 ### HLR-KS-03: Show the shortcuts
 
 - **DR-KS-03.1** Help > Keyboard shortcuts (`Ctrl+/`) opens a dialog listing every shortcut, grouped as above.
-- **DR-KS-03.2** Menu items and toolbar tooltips show their shortcut from the same map. Tooltips on Crepe's top bar buttons come with the toolbar, KIMP-007 (its OQ-03); the Undo and Redo buttons already have them.
+- **DR-KS-03.2** Menu items and toolbar tooltips show their shortcut from the same map. The formatting toolbar's and floating toolbar's tooltips read it too (KIMP-007 FR-TB-001, DR-TB-02.1).
 
 ## Out of scope
 
@@ -63,7 +63,7 @@ Tests are in `KimeruMD-WebApp/`: `src/app/shortcuts.test.ts`, `src/modules/markd
 | DR-KS-02.2 | `shortcuts.test.ts` "uses none of the keys the browser keeps for itself" |
 | DR-KS-02.3 | `menu.spec.ts` "Ctrl+/ shows the shortcuts, and Ctrl+P opens Quick open, not Print". Checked in Playwright's Chromium, and in the installed Microsoft Edge on 2026-12-11 (`menu.spec.ts` and `quick-open.spec.ts`, all passing): `Ctrl+P` opens Quick open and no Print dialog, `Ctrl+/`, `Alt` and `F10` reach the page. `Ctrl+O` is checked in jsdom (`defaultPrevented`) only. `Ctrl+F`, `Ctrl+H` and `Alt+Left` come with KIMP-032 and 035 |
 | DR-KS-03.1 | `app-menu.test.tsx` "Ctrl+/ shows every shortcut, grouped"; `shortcuts.test.ts` "lists every shortcut in the help dialog's groups" |
-| DR-KS-03.2 | `app-menu.test.tsx` "lists each menu's items with their shortcuts"; the Undo, Redo, Collapse explorer and Save a copy tooltips read the map. Top bar tooltips come with KIMP-007 |
+| DR-KS-03.2 | `app-menu.test.tsx` "lists each menu's items with their shortcuts"; the Collapse explorer and Save a copy tooltips read the map; `formatting-toolbar.test.tsx` "shows the groups in order, each button labelled, with its shortcut in the tooltip" and "labels the floating toolbar's buttons…" |
 
 ## Open questions
 

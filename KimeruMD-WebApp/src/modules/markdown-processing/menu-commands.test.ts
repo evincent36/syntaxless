@@ -106,7 +106,7 @@ describe('a menu command does what its shortcut does (DR-MN-01.3)', () => {
   }
 })
 
-describe('commands from the top bar', () => {
+describe("commands Crepe's top bar ran, now the menu's and toolbar's", () => {
   it('Blockquote toggles: a second time takes the block back out, leaving the file unchanged', async () => {
     await withDocument(DOC, (opened) => {
       selectText(opened, 'Intro')

@@ -1,10 +1,10 @@
 // Images in a real browser (KIMP-013): workspace images shown from relative paths, the missing
-// image placeholder, the image dialog from the top bar and slash menu with workspace suggestions,
+// image placeholder, the image dialog from the toolbar and slash menu with workspace suggestions,
 // Edit and Remove on an image, and pasted and dropped images saved into images/. Each change is
 // saved and the file compared in full.
 
 import { expect, type Page, test } from '@playwright/test'
-import { openWorkspace, readFile, treeItem } from './helpers.ts'
+import { openWorkspace, readFile, toolbarButton, treeItem } from './helpers.ts'
 
 // A 1 × 1 PNG.
 const PNG_BASE64 =
@@ -31,9 +31,6 @@ const editor = (page: Page) => page.locator('.ProseMirror')
 const image = (page: Page, alt: string) =>
   page.locator('.ProseMirror .milkdown-image-block', { has: page.locator(`img[alt="${alt}"]`) })
 const dialog = (page: Page) => page.getByRole('dialog')
-// Crepe's top bar buttons have no labels: this is the one with Crepe's image icon.
-const topBarImage = (page: Page) =>
-  page.locator('.milkdown-top-bar .top-bar-item:has(path[d^="M19 5V19H5V5H19Z"])')
 
 /** Writes a binary file into the test folder. */
 async function seedBinary(page: Page, path: string, base64: string) {
@@ -121,11 +118,11 @@ test('the resize handle is hidden; the caption button stays (DR-IM-02.3)', async
   await expect(image(page, 'Tree').locator('.operation-item').first()).toBeVisible()
 })
 
-test('the top bar opens the image dialog, which suggests workspace images (DR-IM-02.1, FR-IM-004)', async ({
+test('the toolbar opens the image dialog, which suggests workspace images (DR-IM-02.1, FR-IM-004)', async ({
   page,
 }) => {
   await page.locator('.ProseMirror p', { hasText: 'Intro paragraph.' }).click()
-  await topBarImage(page).click()
+  await toolbarButton(page, 'Image').click()
   await expect(dialog(page).getByRole('heading', { name: 'Insert image' })).toBeVisible()
   await page.keyboard.type('diag')
   const option = dialog(page).getByRole('option', { name: 'pictures/diagram.png' })
@@ -144,7 +141,7 @@ test('the top bar opens the image dialog, which suggests workspace images (DR-IM
 
 test('suggestions include images above the file, as ../ paths (FR-IM-004)', async ({ page }) => {
   await page.locator('.ProseMirror p', { hasText: 'Intro paragraph.' }).click()
-  await topBarImage(page).click()
+  await toolbarButton(page, 'Image').click()
   await page.keyboard.type('logo')
   await expect(dialog(page).getByRole('option', { name: '../logo.svg' })).toBeVisible()
   await page.keyboard.press('Escape') // closes the list

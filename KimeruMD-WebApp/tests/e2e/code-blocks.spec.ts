@@ -1,9 +1,9 @@
-// Code blocks in a real browser (KIMP-014, KIMP-036): inserting from the top bar, the slash menu
+// Code blocks in a real browser (KIMP-014, KIMP-036): inserting from the toolbar, the slash menu
 // and the keyboard, Crepe's language picker with short names and typed languages, Tab, the copy
 // button and highlighting. Each change is saved and the file compared in full.
 
 import { expect, type Page, test } from '@playwright/test'
-import { openWorkspace, readFile, treeItem } from './helpers.ts'
+import { openWorkspace, readFile, toolbarButton, treeItem } from './helpers.ts'
 
 const META = ['```ts title="a.ts"', 'const a: number = 1', '```']
 const MAKE = ['```make', 'all:', '\techo a', 'echo b', '```']
@@ -27,9 +27,6 @@ const editor = (page: Page) => page.locator('.ProseMirror')
 const block = (page: Page, index: number) => page.locator('.milkdown-code-block').nth(index)
 const line = (page: Page, index: number, text: string) =>
   block(page, index).locator('.cm-line', { hasText: text })
-// Crepe's top bar buttons have no labels: this is the one with Crepe's code block icon.
-const topBarCodeBlock = (page: Page) =>
-  page.locator('.milkdown-top-bar .top-bar-item:has(path[d^="M3 3h18a1 1 0 0 1 1 1v16"])')
 
 test.beforeEach(async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
@@ -50,9 +47,9 @@ async function endOfLastParagraph(page: Page) {
   await page.keyboard.press('End')
 }
 
-test('the top bar turns the current paragraph into a code block (DR-CB-01.1)', async ({ page }) => {
+test('the toolbar turns the current paragraph into a code block (DR-CB-01.1)', async ({ page }) => {
   await endOfLastParagraph(page)
-  await topBarCodeBlock(page).click()
+  await toolbarButton(page, 'Code block').click()
   await expect(page.locator('.milkdown-code-block')).toHaveCount(4)
   expect(await saved(page)).toBe(DOC.replace('Last paragraph.\n', '```\nLast paragraph.\n```\n'))
 })

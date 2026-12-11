@@ -14,8 +14,8 @@ import { renderToStaticMarkup } from 'react-dom/server'
 // caption button that writes the image title. This file adds what it doesn't have:
 // - Workspace images: the editor is given an `EditorImages` service by document-management, which
 //   reads relative paths from the folder, lists its image files and saves pasted images.
-// - KimeruMD's image dialog (image-dialog.tsx) for inserting and editing, opened by the top bar's
-//   and slash menu's Image items and by an Edit button on the image (DR-IM-02.1, DR-IM-02.2).
+// - KimeruMD's image dialog (image-dialog.tsx) for inserting and editing, opened by the toolbar's
+//   Image button, the slash menu's Image item and an Edit button on the image (DR-IM-02.1, DR-IM-02.2).
 // - Edit and Remove buttons on the image's toolbar. Crepe has no way to add buttons there, so
 //   they are added to its DOM, as the table buttons are.
 // - Pasted and dropped image files are saved into the workspace (HLR-IM-03): Crepe's upload
@@ -149,7 +149,7 @@ function imageBlockAt(
   return found
 }
 
-/** Opens the image dialog to insert an image at the cursor (the top bar and slash menu). */
+/** Opens the image dialog to insert an image at the cursor (the toolbar and slash menu). */
 export function openInsertImageDialog(ctx: Ctx, options: ImageOptions) {
   options.openImageDialog?.({
     mode: 'insert',
@@ -283,7 +283,7 @@ export async function uploadImages(
 
 /**
  * Adds the image commands, buttons and paste and drop handling. Call before the editor is
- * created; create-editor.ts passes the same options to Crepe's ImageBlock, top bar and slash menu.
+ * created; create-editor.ts passes the same options to Crepe's ImageBlock and slash menu.
  */
 export function addImageCommands(editor: Editor, options: ImageOptions): Editor {
   return editor

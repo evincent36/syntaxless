@@ -51,3 +51,7 @@ export async function openWorkspace(page: Page, files: Record<string, string>) {
 
 export const treeItem = (page: Page, name: string) =>
   page.getByRole('treeitem', { name, exact: true })
+
+/** A button of the formatting toolbar under the menu bar (KIMP-007), by its label. */
+export const toolbarButton = (page: Page, name: string) =>
+  page.getByRole('toolbar', { name: 'Formatting' }).getByRole('button', { name, exact: true })

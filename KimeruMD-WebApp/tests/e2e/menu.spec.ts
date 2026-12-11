@@ -35,9 +35,12 @@ test('F10, arrows and Enter run a menu item, and the edit saves (DR-MN-02.1)', a
   await expect(trigger(page, 'File')).toBeFocused()
   // Radix records the focused trigger on the next render; a person never presses that fast.
   await page.evaluate(() => new Promise(requestAnimationFrame))
-  // File → Edit → Format, open it, down to Heading 2.
-  await page.keyboard.press('ArrowRight')
-  await page.keyboard.press('ArrowRight')
+  // File → Edit → Format, open it, down to Heading 2. Each arrow waits for the focus to move.
+  for (const name of ['Edit', 'Format']) {
+    await page.keyboard.press('ArrowRight')
+    await expect(trigger(page, name)).toBeFocused()
+    await page.evaluate(() => new Promise(requestAnimationFrame))
+  }
   await page.keyboard.press('Enter')
   const menu = page.getByRole('menu')
   await expect(menu).toBeVisible()

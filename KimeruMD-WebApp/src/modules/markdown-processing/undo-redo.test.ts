@@ -5,7 +5,7 @@
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { editorViewCtx } from '@milkdown/kit/core'
-import type { HistoryAvailability } from '@/modules/document-editing'
+import type { EditorCommandState } from '@/modules/document-editing'
 import {
   cursorAt,
   fixtures,
@@ -100,7 +100,9 @@ describe('undo and redo (KIMP-016)', () => {
   })
 
   it('reports when undo and redo are available (DR-UR-01.4)', async () => {
-    const reports: HistoryAvailability[] = []
+    const reports: { canUndo: boolean; canRedo: boolean }[] = []
+    const report = ({ enabled }: EditorCommandState) =>
+      reports.push({ canUndo: enabled.undo, canRedo: enabled.redo })
     await withDocument(
       'Text.\n',
       (opened) => {
@@ -112,12 +114,12 @@ describe('undo and redo (KIMP-016)', () => {
         expect(reports.at(-1)).toEqual({ canUndo: false, canRedo: true })
         redo(opened)
         expect(reports.at(-1)).toEqual({ canUndo: true, canRedo: false })
-        // Moving the cursor changes nothing, so nothing is reported.
+        // Moving the cursor within the paragraph changes nothing, so nothing is reported.
         const count = reports.length
         cursorAt(opened, 0)
         expect(reports).toHaveLength(count)
       },
-      { onHistoryChange: (availability) => reports.push(availability) },
+      { onCommandStateChange: report },
     )
   })
 

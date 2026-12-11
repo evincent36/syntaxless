@@ -77,9 +77,9 @@ const elements = [
 ].join('\n')
 
 describe('Editor: WYSIWYG editing (KIMP-005)', () => {
-  it('sets every Crepe feature as agreed: Latex and AI off, the rest on (DR-WY-03.1)', () => {
+  it('sets every Crepe feature as agreed: TopBar, Latex and AI off, the rest on (DR-WY-03.1)', () => {
     expect(editorFeatures).toEqual({
-      [Crepe.Feature.TopBar]: true,
+      [Crepe.Feature.TopBar]: false,
       [Crepe.Feature.Toolbar]: true,
       [Crepe.Feature.BlockEdit]: true,
       [Crepe.Feature.ListItem]: true,
@@ -94,22 +94,9 @@ describe('Editor: WYSIWYG editing (KIMP-005)', () => {
     })
   })
 
-  it('shows the fixed top bar, without a maths item (DR-WY-03.1)', async () => {
+  it("doesn't show Crepe's top bar: KimeruMD's formatting toolbar replaces it (KIMP-007, ADR-0004)", async () => {
     const { view } = await renderEditor('Text\n')
-    await waitFor(() =>
-      expect(view.container.querySelector('.milkdown-top-bar .top-bar-inner')).not.toBeNull(),
-    )
-    // Heading selector, 7 inline and list items, 3 insert items, code block, quote and rule.
-    expect(
-      view.container.querySelectorAll('.milkdown-top-bar .top-bar-inner .top-bar-item'),
-    ).toHaveLength(13)
-  })
-
-  it('hides the top bar when read-only (DR-WY-03.1)', async () => {
-    const { view } = await renderEditor('Text\n', true)
-    await waitFor(() =>
-      expect(view.container.querySelector('.milkdown-top-bar')).toHaveStyle({ display: 'none' }),
-    )
+    expect(view.container.querySelector('.milkdown-top-bar')).toBeNull()
   })
 
   it('renders each element formatted, without its Markdown syntax (DR-WY-01.1, FR-WY-001)', async () => {
@@ -166,63 +153,5 @@ describe('Editor: WYSIWYG editing (KIMP-005)', () => {
   it('puts the Crepe editor in the themed, readable column (DR-WY-03.2, DR-WY-02.3)', async () => {
     const { view } = await renderEditor('Text\n')
     expect(view.container.querySelector('.kimeru-editor .milkdown .ProseMirror')).not.toBeNull()
-  })
-})
-
-describe('Editor: undo and redo (KIMP-016)', () => {
-  const button = (name: string) => screen.findByRole('button', { name })
-
-  it('shows Undo and Redo first in the top bar, disabled with nothing to undo (DR-UR-01.1, DR-UR-01.4)', async () => {
-    const { view } = await renderEditor('Text\n')
-    const undo = await button('Undo')
-    expect(view.container.querySelector('.milkdown-top-bar')!.firstElementChild).toContainElement(
-      undo,
-    )
-    expect(undo).toBeDisabled()
-    expect(await button('Redo')).toBeDisabled()
-  })
-
-  it('undoes and redoes from the buttons, enabling each when it applies (DR-UR-01.1, DR-UR-01.4)', async () => {
-    const { ref, view } = await renderEditor('# Title\n\nText\n')
-    const pm = view.container.querySelector('.ProseMirror')!
-    // Enter splits the cursor's block: an edit made through the editor's keymap.
-    fireEvent.keyDown(pm, { key: 'Enter', keyCode: 13 })
-    const edited = ref.current!.getMarkdown()
-    expect(edited).not.toBe('# Title\n\nText\n')
-    await waitFor(async () => expect(await button('Undo')).toBeEnabled())
-    expect(await button('Redo')).toBeDisabled()
-
-    fireEvent.click(await button('Undo'))
-    expect(ref.current!.getMarkdown()).toBe('# Title\n\nText\n')
-    await waitFor(async () => expect(await button('Undo')).toBeDisabled())
-    expect(await button('Redo')).toBeEnabled()
-
-    fireEvent.click(await button('Redo'))
-    expect(ref.current!.getMarkdown()).toBe(edited)
-    await waitFor(async () => expect(await button('Redo')).toBeDisabled())
-  })
-
-  it('hides Undo and Redo with the top bar when read-only (DR-UR-01.4)', async () => {
-    const { view } = await renderEditor('Text\n', true)
-    const undo = await screen.findByRole('button', { name: 'Undo', hidden: true })
-    await waitFor(() =>
-      expect(view.container.querySelector('.milkdown-top-bar')).toHaveStyle({ display: 'none' }),
-    )
-    expect(view.container.querySelector('.milkdown-top-bar')).toContainElement(undo)
-  })
-
-  it('a new document starts with an empty history (DR-UR-02.2, DR-UR-02.3)', async () => {
-    const ref = createRef<EditorHandle>()
-    const view = render(<Editor markdown={'One\n'} ref={ref} />)
-    await waitFor(() => expect(view.container.querySelector('.ProseMirror')).not.toBeNull())
-    fireEvent.keyDown(view.container.querySelector('.ProseMirror')!, { key: 'Enter', keyCode: 13 })
-    await waitFor(async () => expect(await button('Undo')).toBeEnabled())
-
-    view.rerender(<Editor markdown={'Two\n'} ref={ref} />)
-    await waitFor(() =>
-      expect(view.container.querySelector('.ProseMirror')).toHaveTextContent('Two'),
-    )
-    await waitFor(async () => expect(await button('Undo')).toBeDisabled())
-    expect(await button('Redo')).toBeDisabled()
   })
 })

@@ -16,7 +16,7 @@ GFM tables are used heavily in repository docs (feature lists, ADR indexes, test
 
 ### HLR-TA-01: Insert a table
 
-- **DR-TA-01.1** The top bar's table button and the slash menu insert a 3 × 3 table with a header row, which is then resized with the row and column handles (OQ-02). Insert > Table is delivered with the menu, KIMP-006 (OQ-03).
+- **DR-TA-01.1** The toolbar's Table button (KIMP-007) and the slash menu insert a 3 × 3 table with a header row, which is then resized with the row and column handles (OQ-02). Insert > Table is delivered with the menu, KIMP-006 (OQ-03).
 
 ### HLR-TA-02: Edit a table's content and structure
 
@@ -40,22 +40,22 @@ GFM tables are used heavily in repository docs (feature lists, ADR indexes, test
 
 ## Verification
 
-Milkdown's GFM preset provides the table commands (insert, add and delete rows and columns, alignment, moving rows and columns), `Tab` and `Shift+Tab` between cells, `Enter` leaving the table and the `|3x2| ` input rule. Remark escapes a typed `|`. Crepe's table block draws the row and column handles that call these commands, and its top bar and slash menu insert a 3 × 3 table. KimeruMD adds the following:
+Milkdown's GFM preset provides the table commands (insert, add and delete rows and columns, alignment, moving rows and columns), `Tab` and `Shift+Tab` between cells, `Enter` leaving the table and the `|3x2| ` input rule. Remark escapes a typed `|`. Crepe's table block draws the row and column handles that call these commands, and its slash menu inserts a 3 × 3 table, as KimeruMD's toolbar does. KimeruMD adds the following:
 
 - **`document-editing/table-commands.ts`:** `Tab` in the last cell adds a row, which takes its columns' alignment, and moves into it (Milkdown's `Tab` does nothing there). It also defines `deleteTableCommand`, and adds the No alignment and Delete table buttons to Crepe's handle toolbars. Crepe has no way to add buttons there, so a small ProseMirror plugin appends them to the toolbars' DOM. No alignment is on the column handle; Delete table is on both handles, because the header row's handle has no toolbar.
 - **`markdown-processing/markdown-config.ts`:** new header and body cells have no alignment (`null` instead of Milkdown's `left`), so new tables, rows and columns are written `| - |` (FR-TA-003). Cells read from a file keep their column's alignment.
 
 How Crepe behaves:
 
-- The top bar inserts the table after the current block and leaves the cursor where it was.
+- The toolbar inserts the table after the current block and leaves the cursor where it was.
 - After an alignment button is used, the column handle's toolbar opens again only once a cell has been clicked.
 - A table put back as it was loaded (for example aligned centre, then No alignment) is saved with its original lines (preserveSource).
 
-Tests are in `KimeruMD-WebApp/`: `src/modules/markdown-processing/tables.test.ts` (jsdom, commands called as Crepe's handles call them, keys through the editor's keymaps, saved text compared in full) and `tests/e2e/tables.spec.ts` (real Chromium, top bar, keyboard, handle buttons and dragging, saved file compared in full).
+Tests are in `KimeruMD-WebApp/`: `src/modules/markdown-processing/tables.test.ts` (jsdom, commands called as Crepe's handles call them, keys through the editor's keymaps, saved text compared in full) and `tests/e2e/tables.spec.ts` (real Chromium, toolbar, keyboard, handle buttons and dragging, saved file compared in full).
 
 | Requirement | How |
 |---|---|
-| DR-TA-01.1, FR-TA-003 | `tables.spec.ts` "the top bar inserts a 3 × 3 table with no column alignment"; `tables.test.ts` "inserts a 3 × 3 table…", "typing \|3x2\| makes a table…". The slash menu uses the same Crepe call as the top bar. Insert > Table by KIMP-006 (OQ-03) |
+| DR-TA-01.1, FR-TA-003 | `tables.spec.ts` "the toolbar inserts a 3 × 3 table with no column alignment"; `tables.test.ts` "inserts a 3 × 3 table…", "typing \|3x2\| makes a table…". The slash menu inserts the same 3 × 3 table as the toolbar. Insert > Table by KIMP-006 (OQ-03) |
 | DR-TA-02.1 | `tables.test.ts` "cells keep inline formatting, code and links", "Enter in a cell leaves the table"; `tables.spec.ts` "typing in a cell, a pipe, and Tab in the last cell" |
 | FR-TA-001 | `tables.test.ts` "move to the next and previous cell…", "Tab in the last cell adds a row…", "Tab outside a table is left to the other keymaps"; `tables.spec.ts` "typing in a cell, a pipe, and Tab in the last cell" |
 | FR-TA-002 | `tables.test.ts` "a pipe typed in a cell is escaped on save"; `tables.spec.ts` (same test as FR-TA-001) |

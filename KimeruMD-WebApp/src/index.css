@@ -163,7 +163,7 @@
 }
 
 /* A readable column, centred in the editor area (DR-WY-02.3). The left padding leaves room for
-   Crepe's block handles. The top bar stays full width. */
+   Crepe's block handles. */
 .kimeru-editor .milkdown .ProseMirror {
   max-width: 56rem;
   margin-inline: auto;
@@ -205,30 +205,4 @@
 .kimeru-editor .milkdown .milkdown-code-block {
   --crepe-color-surface: var(--muted);
   border-radius: var(--radius);
-}
-
-/* Undo and Redo at the start of the top bar (KIMP-016 DR-UR-01.1). Crepe's own items fill the
-   rest of the row. Lucide's icons are stroked, where Crepe's are filled. */
-.kimeru-editor .milkdown .milkdown-top-bar {
-  flex-wrap: nowrap;
-}
-.kimeru-editor .milkdown .milkdown-top-bar .top-bar-inner {
-  width: auto;
-  flex: 1;
-}
-.kimeru-editor .milkdown .kimeru-history-bar {
-  display: flex;
-  align-items: center;
-  flex-shrink: 0;
-}
-.kimeru-editor .milkdown .kimeru-history-bar .top-bar-item svg {
-  fill: none;
-  stroke: var(--crepe-color-outline);
-  width: 20px;
-  height: 20px;
-}
-.kimeru-editor .milkdown .kimeru-history-bar .top-bar-item:disabled {
-  cursor: default;
-  opacity: 0.35;
-  background: none;
 }

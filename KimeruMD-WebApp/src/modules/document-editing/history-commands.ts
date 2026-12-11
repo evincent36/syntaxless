@@ -1,44 +1,10 @@
-import { redoDepth, undoDepth } from '@milkdown/kit/prose/history'
-import { Plugin, PluginKey, type EditorState } from '@milkdown/kit/prose/state'
+import { Plugin, PluginKey } from '@milkdown/kit/prose/state'
 import { $prose } from '@milkdown/kit/utils'
 
 // Undo and redo (KIMP-016). The history itself, its typing groups and its shortcuts (`Ctrl+Z`,
 // `Ctrl+Y`, `Ctrl+Shift+Z`) are Milkdown's history plugin, which Crepe includes. KimeruMD only
-// adds buttons for it, so the commands are Milkdown's own.
+// adds buttons for it (in the formatting toolbar, KIMP-007), so the commands are Milkdown's own.
 export { redoCommand, undoCommand } from '@milkdown/kit/plugin/history'
-
-export interface HistoryAvailability {
-  canUndo: boolean
-  canRedo: boolean
-}
-
-export function historyAvailability(state: EditorState): HistoryAvailability {
-  return { canUndo: undoDepth(state) > 0, canRedo: redoDepth(state) > 0 }
-}
-
-const key = new PluginKey('kimeru-history-availability')
-
-/** Reports whether there's anything to undo or redo, when the editor starts and on each change. */
-export function historyWatcher(onChange: (availability: HistoryAvailability) => void) {
-  return $prose(
-    () =>
-      new Plugin({
-        key,
-        view: (view) => {
-          let last = historyAvailability(view.state)
-          onChange(last)
-          return {
-            update: (updated) => {
-              const next = historyAvailability(updated.state)
-              if (next.canUndo === last.canUndo && next.canRedo === last.canRedo) return
-              last = next
-              onChange(next)
-            },
-          }
-        },
-      }),
-  )
-}
 
 /**
  * The browser keeps one undo list for the whole page. Once a field outside the editor (the
