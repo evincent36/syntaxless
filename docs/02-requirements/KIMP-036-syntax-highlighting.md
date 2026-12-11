@@ -32,6 +32,19 @@ Provided by Crepe's CodeMirror feature, which highlights and edits code blocks w
 
 - Code formatting, linting or running code.
 
+## Verification
+
+Crepe's CodeMirror feature highlights each block with the language its loader finds by alias, and loads that language's support only when a block needs it. KimeruMD's language list (`document-editing/code-blocks.ts`, KIMP-014) adds the short names CodeMirror lacks (`md`, `ps1`, `pwsh`). Crepe's default One Dark theme is replaced by CodeMirror's light highlighting, and `index.css` puts the block on the app's muted surface.
+
+| Requirement | How |
+|---|---|
+| DR-SH-01.1, FR-SH-001, FR-SH-004 | `document-editing/code-blocks.test.ts` "… is highlighted" (each name finds a language and its support loads); `code-blocks.spec.ts` "blocks are highlighted by language…" |
+| FR-SH-002 | `document-editing/code-blocks.test.ts` "… has no highlighter"; `code-blocks.spec.ts` "blocks are highlighted…" (a block with no language has no highlighted tokens) |
+| DR-SH-01.2 | KIMP-014 FR-CB-002 and FR-CB-003 |
+| DR-SH-01.3 | `code-blocks.spec.ts` "blocks are highlighted…" (block and gutter on the app's muted colour); checked by eye in a Chromium screenshot (TypeScript and Bash blocks, picker open) |
+| DR-SH-01.4 | `document-editing/code-blocks.test.ts` "no language support is loaded until a block needs it" |
+| DR-SH-02.1, FR-SH-003 | `markdown-processing/code-blocks.test.ts` "saves a file of code blocks unchanged", "editing a block in each highlighted language changes only its own line", "a block with an unknown language keeps it" |
+
 ## Open questions
 
 - **OQ-01 Decided (2026-12-11):** built with KIMP-014 (its OQ-06), committed separately.
