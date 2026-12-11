@@ -33,7 +33,7 @@ Generation (serialisation) turns the editor's document back into Markdown text f
   | Code blocks | Fenced with three backticks (longer if the content contains backticks) |
   | Horizontal rules | `---` |
   | Links and images | Inline (`[text](url)`). A reference link in an edited block becomes inline with the same URL and title; its definition is kept while any block still uses it |
-  | Tables | Compact, no padding: `\| a \| b \|` with a `\| - \| - \|` delimiter row (`\| :- \|` for an aligned column; Crepe makes a new table's columns left-aligned) |
+  | Tables | Compact, no padding: `\| a \| b \|` with a `\| - \| - \|` delimiter row (`\| :- \|` for an aligned column; a new table's columns have no alignment, KIMP-011 OQ-04) |
   | Blank lines | One between blocks |
   | Hard line breaks | A backslash at the end of the line |
 
