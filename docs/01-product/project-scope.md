@@ -50,7 +50,7 @@ Status is blank until work starts, 🔄 once development starts, and ✅ once th
 | [KIMP-005](../02-requirements/KIMP-005-wysiwyg-editing.md) | Edit formatted content directly within a WYSIWYG interface | Document Editing | ✅ |
 | [KIMP-006](../02-requirements/KIMP-006-application-menu.md) | Provide a comprehensive application menu system | Document Editing | |
 | [KIMP-007](../02-requirements/KIMP-007-formatting-toolbar.md) | Provide a rich formatting toolbar | Document Editing | |
-| [KIMP-008](../02-requirements/KIMP-008-headings-paragraphs.md) | Support headings and paragraph formatting | Document Editing | 🔄 |
+| [KIMP-008](../02-requirements/KIMP-008-headings-paragraphs.md) | Support headings and paragraph formatting | Document Editing | ✅ |
 | [KIMP-009](../02-requirements/KIMP-009-inline-formatting.md) | Support bold, italic, strikethrough, and inline code formatting | Document Editing | |
 | [KIMP-010](../02-requirements/KIMP-010-lists.md) | Support ordered, unordered, and task lists | Document Editing | |
 | [KIMP-011](../02-requirements/KIMP-011-tables.md) | Create and edit Markdown tables | Document Editing | |
