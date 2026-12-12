@@ -398,3 +398,40 @@
 .kimeru-editor .milkdown .milkdown-code-block .cm-editor .cm-cursor {
   border-left-color: var(--foreground);
 }
+
+/* Mermaid diagrams (KIMP-037): each is drawn in the light and the dark theme, and the app's theme
+   picks which one shows, so switching theme needs no redraw (DR-MM-01.2). */
+.kimeru-editor .milkdown .milkdown-code-block .kimeru-mermaid-dark,
+:root[data-theme='dark'] .kimeru-editor .milkdown .milkdown-code-block .kimeru-mermaid-light {
+  display: none;
+}
+:root[data-theme='dark'] .kimeru-editor .milkdown .milkdown-code-block .kimeru-mermaid-dark {
+  display: block;
+}
+/* Centred, as GitHub shows them. */
+.kimeru-editor .milkdown .milkdown-code-block .kimeru-mermaid svg {
+  display: block;
+  margin: 0 auto;
+}
+
+/* A diagram Mermaid can't draw shows the error and the source (FR-MM-001). */
+.kimeru-editor .milkdown .milkdown-code-block .kimeru-mermaid-error {
+  text-align: left;
+  font-size: 0.875rem;
+  color: var(--foreground);
+}
+.kimeru-editor .milkdown .milkdown-code-block .kimeru-mermaid-error p {
+  margin: 0 0 6px;
+  color: var(--destructive);
+  font-weight: 600;
+}
+.kimeru-editor .milkdown .milkdown-code-block .kimeru-mermaid-error pre {
+  margin: 0 0 8px;
+  padding: 0;
+  background: none;
+  white-space: pre-wrap;
+  font-family: var(--crepe-font-code);
+}
+.kimeru-editor .milkdown .milkdown-code-block .kimeru-mermaid-error .kimeru-mermaid-error-message {
+  color: var(--destructive);
+}

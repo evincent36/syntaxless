@@ -23,6 +23,7 @@ The application follows a modular frontend architecture, prioritizing simplicity
 - **End-to-End Testing:** Playwright
 - **Code Quality:** ESLint + Prettier
 - **YAML:** `yaml` (eemeli/yaml), only to warn about invalid frontmatter (KIMP-027). The frontmatter text is always saved as typed
+- **Diagrams:** `mermaid`, only to draw Mermaid code blocks in their preview (KIMP-037, [ADR-0008](../decisions/ADR-0008-mermaid-diagrams.md)). Loaded on demand, when a file has a Mermaid block
 
 Milkdown is the primary editing engine and is responsible for visual document editing, structured document representation, and Markdown parsing and generation.
 

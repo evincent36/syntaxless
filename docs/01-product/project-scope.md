@@ -81,7 +81,7 @@ Status is blank until work starts, 🔄 once development starts, and ✅ once th
 | [KIMP-034](../02-requirements/KIMP-034-quick-open.md) | Quick open: find and open a workspace file by name (`Ctrl+P`) | Document Management | ✅ |
 | [KIMP-035](../02-requirements/KIMP-035-back-forward-navigation.md) | Go back and forward between files opened in the session | Document Editing | ✅ |
 | [KIMP-036](../02-requirements/KIMP-036-syntax-highlighting.md) | Syntax highlighting in code blocks | Document Editing | ✅ |
-| [KIMP-037](../02-requirements/KIMP-037-mermaid-diagrams.md) | Render Mermaid diagrams in code blocks | Document Editing | |
+| [KIMP-037](../02-requirements/KIMP-037-mermaid-diagrams.md) | Render Mermaid diagrams in code blocks | Document Editing | ✅ |
 | [KIMP-038](../02-requirements/KIMP-038-theme.md) | Choose a light, dark or system theme | Document Editing | ✅ |
 | [KIMP-039](../02-requirements/KIMP-039-session-restore.md) | Restore the workspace (folder, current file, explorer layout) after a browser refresh or reopening the app | Document Management | ✅ |
 | [KIMP-040](../02-requirements/KIMP-040-tabs.md) | Open several files at once, each in a tab above the editor (ADR-0007) | Document Management | ✅ |

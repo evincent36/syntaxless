@@ -25,6 +25,7 @@ import { historyNeedsFocus } from './history-commands'
 import { addLinkCommands } from './link-commands'
 import { followLinksPlugin, type LinkFollowing } from './follow-links'
 import { addListCommands } from './list-commands'
+import { renderMermaidPreview } from './mermaid-diagrams'
 import { cursorSectionWatcher } from './outline'
 import { replaceRuleInputRule } from './rule-input-rule'
 import { configureShortcuts, editingShortcuts } from './shortcuts'
@@ -103,6 +104,10 @@ export function createEditor({
         theme: codeHighlighting,
         // Find's highlights inside code blocks (KIMP-032 FR-FR-008).
         extensions: [blockIndentUnit, codeBlockFindHighlights],
+        // Mermaid blocks show their diagram, and open showing only the diagram (KIMP-037 OQ-01).
+        // Only Mermaid blocks have a preview, so other blocks are unchanged.
+        renderPreview: renderMermaidPreview,
+        previewOnlyByDefault: true,
       },
       [Crepe.Feature.ImageBlock]: {
         // Without a workspace (tests), paths are given to the browser as they are.
