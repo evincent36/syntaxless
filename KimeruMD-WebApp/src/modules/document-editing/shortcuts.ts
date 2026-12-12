@@ -51,6 +51,11 @@ export const editingShortcuts = {
   orderedList: { keys: ['Mod-Shift-7'] },
   taskList: { keys: ['Mod-Shift-9'] },
   codeBlock: { keys: ['Mod-Alt-c'] },
+  /**
+   * Delete block (KIMP-041), VS Code's "Delete line". Inside a code block's source, CodeMirror's own
+   * Mod-Shift-k deletes the line instead.
+   */
+  deleteBlock: { keys: ['Mod-Shift-k'] },
   /** Show or hide the outline, handled by the app shell (KIMP-030 DR-OL-03.1, OQ-02). */
   toggleOutline: { keys: ['Alt-Shift-o'] },
 } satisfies Record<string, Shortcut>

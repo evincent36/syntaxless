@@ -7,8 +7,7 @@ import type { EditorView } from '@milkdown/kit/prose/view'
 import { uploadConfig } from '@milkdown/kit/plugin/upload'
 import { $command, $prose } from '@milkdown/kit/utils'
 import { Pencil, Trash2 } from 'lucide-react'
-import { createElement, type ComponentType } from 'react'
-import { renderToStaticMarkup } from 'react-dom/server'
+import { iconMarkup } from './dom-buttons'
 
 // Images (KIMP-013). Crepe's ImageBlock draws an image that is alone in its paragraph, with a
 // caption button that writes the image title. This file adds what it doesn't have:
@@ -171,11 +170,7 @@ export function openEditImageDialog(ctx: Ctx, options: ImageOptions, pos: number
 
 export const IMAGE_BUTTON_CLASS = 'kimeru-image-button'
 
-function icon(component: ComponentType<{ size?: number; style?: object }>) {
-  return renderToStaticMarkup(
-    createElement(component, { size: 18, style: { fill: 'none', stroke: 'currentColor' } }),
-  )
-}
+const icon = (component: Parameters<typeof iconMarkup>[0]) => iconMarkup(component, 18)
 
 function button(ctx: Ctx, label: string, svg: string, run: (block: Element) => void) {
   const element = document.createElement('div')

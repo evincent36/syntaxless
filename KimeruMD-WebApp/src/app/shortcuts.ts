@@ -86,6 +86,7 @@ export const shortcutGroups: ShortcutGroup[] = [
       entry('Numbered list', shortcuts.orderedList),
       entry('Task list', shortcuts.taskList),
       entry('Code block', shortcuts.codeBlock),
+      entry('Delete block', shortcuts.deleteBlock),
     ],
   },
   {

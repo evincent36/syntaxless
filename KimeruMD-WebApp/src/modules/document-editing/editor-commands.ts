@@ -21,6 +21,7 @@ import type { Node as ProseNode, NodeType } from '@milkdown/kit/prose/model'
 import { type Command, type EditorState, Plugin, PluginKey } from '@milkdown/kit/prose/state'
 import type { EditorView } from '@milkdown/kit/prose/view'
 import { type $Command, $prose } from '@milkdown/kit/utils'
+import { deleteBlockCommand } from './block-commands'
 import { type ImageOptions, openInsertImageDialog } from './image-commands'
 import { openLinkEditorCommand } from './link-commands'
 import { setBulletListCommand, setOrderedListCommand, setTaskListCommand } from './list-commands'
@@ -31,7 +32,8 @@ import { setBulletListCommand, setOrderedListCommand, setTaskListCommand } from 
 // - marks, paragraph, headings, lists, code block and link: the shortcut's command;
 // - blockquote, table and horizontal rule: Milkdown's commands, as Crepe's top bar ran them (the
 //   blockquote toggles, so it can also take the cursor's block out of its blockquote);
-// - image: KimeruMD's image dialog (KIMP-013).
+// - image: KimeruMD's image dialog (KIMP-013);
+// - delete block: KimeruMD's Delete block (KIMP-041).
 
 export type EditorCommandId =
   | 'undo'
@@ -57,6 +59,7 @@ export type EditorCommandId =
   | 'bulletList'
   | 'orderedList'
   | 'taskList'
+  | 'deleteBlock'
 
 /** Which commands can run now, and which toggles are on (KIMP-006 FR-MN-007). */
 export interface EditorCommandState {
@@ -161,6 +164,7 @@ const definitions: Record<EditorCommandId, CommandDefinition> = {
     command: milkdown(setTaskListCommand),
     active: (ctx, state) => getGfmFormat(ctx, state).list === 'task',
   },
+  deleteBlock: { command: milkdown(deleteBlockCommand) },
 }
 
 export const editorCommandIds = Object.keys(definitions) as EditorCommandId[]

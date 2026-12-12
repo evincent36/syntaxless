@@ -12,6 +12,12 @@ export {
   type ListType,
 } from './list-commands'
 export { deleteTableCommand, nextCellOrAddRowCommand } from './table-commands'
+export {
+  BLOCK_HANDLE_DELETE_CLASS,
+  CODE_BLOCK_DELETE_CLASS,
+  deletableBlock,
+  deleteBlockCommand,
+} from './block-commands'
 export { linkAt, openLinkEditorCommand, type LinkRange } from './link-commands'
 export {
   atPathAt,

@@ -6,8 +6,7 @@ import type { EditorView } from '@milkdown/kit/prose/view'
 import { addRowAfterCommand, setAlignCommand } from '@milkdown/kit/preset/gfm'
 import { $command, $prose, $useKeymap } from '@milkdown/kit/utils'
 import { Grid2x2X, RemoveFormatting } from 'lucide-react'
-import { createElement, type ComponentType } from 'react'
-import { renderToStaticMarkup } from 'react-dom/server'
+import { iconMarkup } from './dom-buttons'
 
 // Tables (KIMP-011). Crepe's table block gives the row and column handles: add, delete, align
 // left, centre or right, and drag to reorder. Milkdown gives Tab and Shift+Tab between cells. This
@@ -42,15 +41,9 @@ export const tableKeymap = $useKeymap('kimeruTable', {
 
 export const TABLE_BUTTON_CLASS = 'kimeru-table-button'
 
-/** A Lucide icon as markup. Crepe fills the table's icons; Lucide's are drawn with strokes. */
-function icon(component: ComponentType<{ size?: number; style?: object }>) {
-  return renderToStaticMarkup(
-    createElement(component, {
-      size: 20,
-      style: { fill: 'none', stroke: 'var(--crepe-color-outline)' },
-    }),
-  )
-}
+/** A Lucide icon in the table handles' size and outline colour. */
+const icon = (component: Parameters<typeof iconMarkup>[0]) =>
+  iconMarkup(component, 20, 'var(--crepe-color-outline)')
 
 function button(ctx: Ctx, label: string, svg: string, run: () => void) {
   const element = document.createElement('button')

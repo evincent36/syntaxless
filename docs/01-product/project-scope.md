@@ -85,7 +85,7 @@ Status is blank until work starts, 🔄 once development starts, and ✅ once th
 | [KIMP-038](../02-requirements/KIMP-038-theme.md) | Choose a light, dark or system theme | Document Editing | ✅ |
 | [KIMP-039](../02-requirements/KIMP-039-session-restore.md) | Restore the workspace (folder, current file, explorer layout) after a browser refresh or reopening the app | Document Management | ✅ |
 | [KIMP-040](../02-requirements/KIMP-040-tabs.md) | Open several files at once, each in a tab above the editor (ADR-0007) | Document Management | ✅ |
-| [KIMP-041](../02-requirements/KIMP-041-delete-blocks.md) | Delete any block (table, image, Mermaid diagram, code block, rule, raw HTML and so on) from the menu, a shortcut, the block handle or a code block's toolbar | Document Editing | |
+| [KIMP-041](../02-requirements/KIMP-041-delete-blocks.md) | Delete any block (table, image, Mermaid diagram, code block, rule, raw HTML and so on) from the menu, a shortcut, the block handle or a code block's toolbar | Document Editing | ✅ |
 
 ## Delivery order
 

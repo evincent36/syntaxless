@@ -102,6 +102,7 @@ describe('the menus (HLR-MN-01)', () => {
         'PasteCtrl+V',
         'Paste as plain textCtrl+Shift+V',
         'Select allCtrl+A',
+        'Delete blockCtrl+Shift+K',
         'FindCtrl+F',
         'ReplaceCtrl+H',
       ],

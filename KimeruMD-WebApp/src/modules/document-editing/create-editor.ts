@@ -5,6 +5,7 @@ import { clearTextInCurrentBlockCommand } from '@milkdown/kit/preset/commonmark'
 import { shortcutLabel } from '@/lib/shortcut'
 import { configureMarkdown } from '@/modules/markdown-processing'
 import { atPathDecorations } from './at-path-decorations'
+import { addBlockCommands, BLOCK_HANDLE_OFFSET } from './block-commands'
 import { addCodeBlockCommands, blockIndentUnit, codeLanguages, renderLanguage } from './code-blocks'
 import { codeHighlighting } from './code-highlight'
 import {
@@ -134,6 +135,9 @@ export function createEditor({
         },
       },
       [Crepe.Feature.BlockEdit]: {
+        // The handle has three buttons with Delete block (KIMP-041), so it sits closer to its
+        // block than Crepe's 16px, to stay inside the editor's padding (index.css).
+        blockHandle: { getOffset: () => BLOCK_HANDLE_OFFSET },
         buildMenu: (builder) => {
           const item = builder.getGroup('advanced').group.items.find((it) => it.key === 'image')
           if (item) {
@@ -153,6 +157,7 @@ export function createEditor({
   replaceRuleInputRule(crepe.editor)
   addListCommands(crepe.editor)
   addTableCommands(crepe.editor)
+  addBlockCommands(crepe.editor)
   addLinkCommands(crepe.editor, links?.follow)
   if (links) crepe.editor.use(followLinksPlugin(links))
   addImageCommands(crepe.editor, imageOptions)

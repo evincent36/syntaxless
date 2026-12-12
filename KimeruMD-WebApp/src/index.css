@@ -299,12 +299,13 @@
   --crepe-font-code: var(--font-mono);
 }
 
-/* A readable column, centred in the editor area (DR-WY-02.3). The left padding leaves room for
-   Crepe's block handles. */
+/* A readable column, centred in the editor area (DR-WY-02.3). The side padding leaves room for
+   the block handle: three 28px buttons with Delete block (KIMP-041), 2px gaps and an 8px offset
+   (BLOCK_HANDLE_OFFSET), so 96px. */
 .kimeru-editor .milkdown .ProseMirror {
   max-width: 56rem;
   margin-inline: auto;
-  padding: 40px 72px 120px;
+  padding: 40px 96px 120px;
   font-size: 16px;
   line-height: 1.65;
 }
@@ -434,4 +435,19 @@
 }
 .kimeru-editor .milkdown .milkdown-code-block .kimeru-mermaid-error .kimeru-mermaid-error-message {
   color: var(--destructive);
+}
+
+/* The block handle's buttons, a little smaller than Crepe's, to fit Delete block (KIMP-041). */
+.kimeru-editor .milkdown .milkdown-block-handle .operation-item {
+  width: 28px;
+  height: 28px;
+  padding: 4px;
+}
+.kimeru-editor .milkdown .milkdown-block-handle .operation-item svg {
+  width: 20px;
+  height: 20px;
+}
+/* A read-only file keeps the handle only to drag a block out, as Crepe hides its add button. */
+.kimeru-editor .milkdown .milkdown-block-handle[data-readonly='true'] .kimeru-block-handle-delete {
+  display: none;
 }

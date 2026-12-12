@@ -312,6 +312,8 @@ export function AppMenu({
               <MenubarSeparator />
               {command('Select all', 'selectAll', 'selectAll')}
               <MenubarSeparator />
+              {command('Delete block', 'deleteBlock', 'deleteBlock')}
+              <MenubarSeparator />
               {app('Find', 'find', { shortcut: 'find', enabled: !!editor })}
               {app('Replace', 'replace', { shortcut: 'replace', enabled: !!editor })}
             </>,
