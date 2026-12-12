@@ -52,7 +52,7 @@ Tests are in `KimeruMD-WebApp/`: `src/modules/document-management/navigation-his
 | DR-NV-02.1 | `follow-links.spec.ts` "Ctrl+click follows…; Alt+Left and Alt+Right…", "the toolbar buttons…"; `app-menu.test.tsx` "lists each menu's items with their shortcuts" (View > Go back, Go forward) |
 | DR-NV-02.2 | `follow-links-and-history.test.tsx` "goes back and forward…" (the preview tab reopens the file), "switching to an open tab…" (its tab activated). Autosave before switching is the tabs' own (KIMP-040 DR-TS-04.1) |
 | DR-NV-02.3 | `follow-links-and-history.test.tsx` "a file that no longer exists is skipped, with a notice", "a deleted file with nothing beyond it leaves the user where they were" |
-| DR-NV-02.4 | `follow-links.spec.ts` "the toolbar buttons…" (Back disabled and `Alt+Left` staying in the app at the first entry). Manual check still to do: in Edge, with a folder open and one file shown, `Alt+Left` and the mouse's back button; `Alt+Left` must stay in KimeruMD |
+| DR-NV-02.4 | `follow-links.spec.ts` "the toolbar buttons…" (Back disabled and `Alt+Left` staying in the app at the first entry). Checked manually in Edge on 2026-12-11: with a folder open and one file shown, `Alt+Left` stays in KimeruMD |
 
 ## Out of scope
 
