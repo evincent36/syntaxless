@@ -6,6 +6,8 @@
 | Component | Vitest + React Testing Library | Editor, menu and toolbar components | `npm run test` |
 | End to end | Playwright | Open, edit and save workflows in a real browser | `npm run test:e2e` |
 
+The end-to-end tests start their own dev server on port 5174, so they don't use or depend on a dev server running on 5173 for normal work.
+
 Once the repo is on GitHub, CI (`.github/workflows/ci.yml`) runs every suite on each push to `main` and each pull request. Changes that only touch `docs/**` or `*.md` files don't trigger it.
 
 ## Choosing what to run at commit
