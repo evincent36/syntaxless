@@ -1,6 +1,6 @@
 import { createRef } from 'react'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { Crepe } from '@milkdown/crepe'
 import { AT_PATH_CLASS } from './at-path-decorations'
 import { editorFeatures, placeholderText } from './create-editor'
@@ -49,6 +49,37 @@ describe('Editor', () => {
       ),
     )
     expect(screen.getByLabelText('Frontmatter YAML')).toHaveAttribute('readonly')
+  })
+})
+
+describe('Editor: content changed signal (KIMP-020 HLR-SY-02)', () => {
+  it('reports an edit, and getMarkdown has it (DR-SY-02.1, DR-SY-01.1)', async () => {
+    const onChange = vi.fn()
+    const ref = createRef<EditorHandle>()
+    render(<Editor markdown={'Text\n'} onChange={onChange} ref={ref} />)
+    await waitFor(() => expect(ref.current!.commandState()).not.toBeNull())
+    ref.current!.runCommand('heading2')
+    expect(ref.current!.getMarkdown()).toBe('## Text\n')
+    await waitFor(() => expect(onChange).toHaveBeenCalled())
+  })
+
+  it('does not report loading or reloading a file as an edit (DR-SY-02.2)', async () => {
+    const onChange = vi.fn()
+    const ref = createRef<EditorHandle>()
+    const view = render(<Editor markdown={file} onChange={onChange} ref={ref} />)
+    await waitFor(() => expect(ref.current!.commandState()).not.toBeNull())
+    // A reload from disk gives the editor new text, with the view state from before.
+    view.rerender(
+      <Editor
+        markdown={file.replace('Rules', 'New rules')}
+        viewState={{ block: 1, focused: false, scrollTop: 0 }}
+        onChange={onChange}
+        ref={ref}
+      />,
+    )
+    await waitFor(() => expect(view.container.textContent).toContain('New rules'))
+    await new Promise((resolve) => setTimeout(resolve, 400)) // past the listener's 200 ms pause
+    expect(onChange).not.toHaveBeenCalled()
   })
 })
 
