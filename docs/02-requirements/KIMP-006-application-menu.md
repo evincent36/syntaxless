@@ -25,7 +25,7 @@ A menu bar at the top of the page, styled like a desktop app's (File, Edit, Form
 - **DR-MN-01.2** Menu items reflect the current state.
   - **FR-MN-007** Each item shows its shortcut. Items that can't apply are disabled (for example Format items with no file open, Redo with nothing to redo). Toggles show a check mark when active.
 - **DR-MN-01.3** Each menu item runs the shared command defined in Document Editing. Menus contain no logic of their own.
-- **DR-MN-01.4** Items for features that aren't built yet (Find and Replace, KIMP-032; Show or hide the outline, KIMP-030; Go back and Go forward, KIMP-035) are left out. Each of those features adds its own menu item (OQ-03).
+- **DR-MN-01.4** Items for features that aren't built yet (Show or hide the outline, KIMP-030; Go back and Go forward, KIMP-035) are left out. Edit > Find and Replace came with KIMP-032. Each of those features adds its own menu item (OQ-03).
 
 ### HLR-MN-02: Make the menus usable from the keyboard
 
@@ -52,7 +52,7 @@ Tests are in `KimeruMD-WebApp/`: `src/app/app-menu.test.tsx` (jsdom, the whole a
 | FR-MN-006 | `app-menu.test.tsx` "Help > About shows what KimeruMD is"; Keyboard shortcuts by KIMP-017 DR-KS-03.1 |
 | DR-MN-01.2, FR-MN-007 | `app-menu.test.tsx` "lists each menu's items with their shortcuts", "disables what can't apply with nothing open", "disables Undo and Redo… and checks the current block"; `menu-commands.test.ts` "menu state" (Undo and Redo, check marks, code block, read-only); `menu.spec.ts` "a menu shows the current state…" |
 | DR-MN-01.3 | `menu-commands.test.ts` "a menu command does what its shortcut does" |
-| DR-MN-01.4 | `app-menu.test.tsx` "leaves out items of features not built yet" |
+| DR-MN-01.4 | `app-menu.test.tsx` "leaves out items of features not built yet"; Find and Replace in "lists each menu's items with their shortcuts" and "Edit > Find and Replace…" (KIMP-032) |
 | DR-MN-02.1 | `app-menu.test.tsx` "F10 focuses the menu bar, and Escape gives the focus back…", "Alt pressed and released on its own focuses the menu bar", "Alt with another key doesn't…", "Escape in an open menu closes it…"; `menu.spec.ts` "F10, arrows and Enter run a menu item…", "Alt on its own focuses the menu bar…". Playwright can't see the browser's own window, so whether Edge also highlights its own menu on `Alt` isn't tested; if it does, `F10` is the way in (OQ-02) |
 
 ## Open questions

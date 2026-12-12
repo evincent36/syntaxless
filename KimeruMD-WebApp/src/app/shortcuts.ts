@@ -53,6 +53,11 @@ export const shortcutGroups: ShortcutGroup[] = [
       entry('Paste', shortcuts.paste),
       entry('Paste as plain text', shortcuts.pastePlainText),
       entry('Select all', shortcuts.selectAll),
+      entry('Find', shortcuts.find),
+      entry('Replace', shortcuts.replace),
+      entry('Next match', shortcuts.findNext),
+      entry('Previous match', shortcuts.findPrevious),
+      entry('Replace all (in the find bar)', shortcuts.replaceAll),
     ],
   },
   {

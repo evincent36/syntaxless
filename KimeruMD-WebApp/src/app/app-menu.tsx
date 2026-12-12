@@ -60,6 +60,8 @@ type MenuAction =
         | 'copy'
         | 'paste'
         | 'pastePlainText'
+        | 'find'
+        | 'replace'
         | 'toggleExplorer'
         | 'keyboardShortcuts'
         | 'about'
@@ -161,6 +163,9 @@ export function AppMenu({
       case 'paste':
       case 'pastePlainText':
         return void handle?.paste(action.app === 'pastePlainText')
+      case 'find':
+      case 'replace':
+        return handle?.openFind(action.app === 'replace')
       case 'toggleExplorer':
         return onToggleExplorer()
       case 'keyboardShortcuts':
@@ -277,6 +282,9 @@ export function AppMenu({
               })}
               <MenubarSeparator />
               {command('Select all', 'selectAll', 'selectAll')}
+              <MenubarSeparator />
+              {app('Find', 'find', { shortcut: 'find', enabled: !!editor })}
+              {app('Replace', 'replace', { shortcut: 'replace', enabled: !!editor })}
             </>,
           )}
         </MenubarMenu>

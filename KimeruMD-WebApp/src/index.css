@@ -162,6 +162,34 @@
   font-size: 0.92em;
 }
 
+/* Find and replace (KIMP-032 FR-FR-001): every match, and the current one stronger. The same
+   classes mark matches in code blocks' CodeMirror. HTML shown raw is marked as a whole. */
+.kimeru-editor .kimeru-find-match {
+  background: color-mix(in oklch, #f5b83d 35%, transparent);
+  border-radius: 2px;
+}
+.kimeru-editor .kimeru-find-current {
+  /* Clear of the sticky find bar when scrolled into view. */
+  scroll-margin-block: 5rem;
+  background: color-mix(in oklch, #f08c1a 65%, transparent);
+  border-radius: 2px;
+  outline: 1px solid #d9770699;
+}
+.kimeru-editor
+  .milkdown
+  .ProseMirror
+  :is(.kimeru-raw-block, .kimeru-raw-comment):is(.kimeru-find-match, .kimeru-find-current) {
+  background: var(--muted);
+  outline: 2px solid color-mix(in oklch, #f5b83d 60%, transparent);
+  outline-offset: 1px;
+}
+.kimeru-editor
+  .milkdown
+  .ProseMirror
+  :is(.kimeru-raw-block, .kimeru-raw-comment).kimeru-find-current {
+  outline-color: #f08c1a;
+}
+
 /* Unsupported content shown raw (KIMP-023 HLR-UC-02): a monospace block with a small label, inline
    HTML and footnote references as quiet raw text, and HTML comments as a muted line. */
 .kimeru-editor .milkdown .ProseMirror .kimeru-raw-block {

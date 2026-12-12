@@ -25,6 +25,13 @@ export const editingShortcuts = {
   paste: { keys: ['Mod-v'] },
   pastePlainText: { keys: ['Mod-Shift-v'] },
   selectAll: { keys: ['Mod-a'] },
+  /** Find and replace (KIMP-032), handled by the app shell so they work outside the editor too. */
+  find: { keys: ['Mod-f'] },
+  replace: { keys: ['Mod-h'] },
+  findNext: { keys: ['F3'] },
+  findPrevious: { keys: ['Shift-F3'] },
+  /** In the find bar's replace field. */
+  replaceAll: { keys: ['Mod-Alt-Enter'] },
   bold: { keys: ['Mod-b'] },
   italic: { keys: ['Mod-i'] },
   /** Milkdown's default (KIMP-009 OQ-02). */

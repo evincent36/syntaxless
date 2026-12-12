@@ -101,6 +101,8 @@ describe('the menus (HLR-MN-01)', () => {
         'PasteCtrl+V',
         'Paste as plain textCtrl+Shift+V',
         'Select allCtrl+A',
+        'FindCtrl+F',
+        'ReplaceCtrl+H',
       ],
       Format: [
         'BoldCtrl+B',
@@ -135,9 +137,6 @@ describe('the menus (HLR-MN-01)', () => {
 
   it('leaves out items of features not built yet (DR-MN-01.4, OQ-03)', async () => {
     await openNotes()
-    expect(within(openMenu('Edit')).queryByRole('menuitem', { name: /Find|Replace/ })).toBeNull()
-    fireEvent.keyDown(screen.getByRole('menu'), { key: 'Escape' })
-    await waitFor(() => expect(screen.queryByRole('menu')).toBeNull())
     const view = openMenu('View')
     expect(menuItems(view).map((item) => item.textContent)).toEqual([
       'ExplorerCtrl+Shift+E',
@@ -346,5 +345,36 @@ describe('app shortcuts (KIMP-017)', () => {
     window.dispatchEvent(event)
     expect(event.defaultPrevented).toBe(true)
     await waitFor(() => expect(treeItem('a.md')).toBeInTheDocument())
+  })
+
+  it('Ctrl+F, Ctrl+H, F3 and Shift+F3 work the find bar, never the browser’s find or History (KIMP-032)', async () => {
+    await openNotes()
+    const press = (init: KeyboardEventInit) => {
+      const event = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...init })
+      window.dispatchEvent(event)
+      return event.defaultPrevented
+    }
+    expect(press({ key: 'f', ctrlKey: true })).toBe(true)
+    const find = await screen.findByRole('textbox', { name: 'Find' })
+    expect(find).toHaveFocus()
+    expect(screen.queryByRole('textbox', { name: 'Replace with' })).toBeNull()
+    expect(press({ key: 'h', ctrlKey: true })).toBe(true)
+    expect(await screen.findByRole('textbox', { name: 'Replace with' })).toBeInTheDocument()
+    fireEvent.change(find, { target: { value: 'line' } })
+    expect(screen.getByRole('status')).toHaveTextContent('1 of 1')
+    expect(press({ key: 'F3' })).toBe(true)
+    expect(press({ key: 'F3', shiftKey: true })).toBe(true)
+    expect(screen.getByRole('status')).toHaveTextContent('1 of 1')
+  })
+})
+
+describe('Edit > Find and Replace (KIMP-032 DR-FR-01.1, DR-FR-02.1)', () => {
+  it('open the find bar, with the replace field for Replace', async () => {
+    await openNotes()
+    await choose('Edit', /^Find/)
+    expect(await screen.findByRole('textbox', { name: 'Find' })).toHaveFocus()
+    expect(screen.queryByRole('textbox', { name: 'Replace with' })).toBeNull()
+    await choose('Edit', /^Replace/)
+    expect(screen.getByRole('textbox', { name: 'Replace with' })).toBeInTheDocument()
   })
 })

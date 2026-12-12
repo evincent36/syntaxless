@@ -20,6 +20,7 @@ import {
   type EditorCommandState,
   runEditorCommand,
 } from './editor-commands'
+import { codeBlockFindHighlights, findPlugin, type FindStatus } from './find-replace'
 import { historyNeedsFocus } from './history-commands'
 import { addLinkCommands } from './link-commands'
 import { addListCommands } from './list-commands'
@@ -64,6 +65,8 @@ export interface CreateEditorOptions extends ImageOptions {
   body: string
   /** Called when the editor starts and whenever the commands' state changes (KIMP-007). */
   onCommandStateChange?: (state: EditorCommandState) => void
+  /** Called whenever find's matches or its current match change (KIMP-032). */
+  onFindChange?: (status: FindStatus) => void
 }
 
 /** Builds the Crepe editor with KimeruMD's Markdown configuration. Call `create()` on the result. */
@@ -71,6 +74,7 @@ export function createEditor({
   root,
   body,
   onCommandStateChange,
+  onFindChange,
   ...imageOptions
 }: CreateEditorOptions): Crepe {
   const { images } = imageOptions
@@ -89,7 +93,8 @@ export function createEditor({
         // KimeruMD's highlighting, in the app's light or dark colours, not Crepe's One Dark
         // (KIMP-036 DR-SH-01.3).
         theme: codeHighlighting,
-        extensions: [blockIndentUnit],
+        // Find's highlights inside code blocks (KIMP-032 FR-FR-008).
+        extensions: [blockIndentUnit, codeBlockFindHighlights],
       },
       [Crepe.Feature.ImageBlock]: {
         // Without a workspace (tests), paths are given to the browser as they are.
@@ -137,6 +142,7 @@ export function createEditor({
   showUnsupportedContent(crepe.editor)
   crepe.editor.use(atPathDecorations)
   crepe.editor.use(historyNeedsFocus)
+  crepe.editor.use(findPlugin(onFindChange))
   if (onCommandStateChange) crepe.editor.use(commandStateWatcher(onCommandStateChange))
   return crepe
 }

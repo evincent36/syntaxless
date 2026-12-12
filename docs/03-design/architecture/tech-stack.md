@@ -11,7 +11,7 @@ The application follows a modular frontend architecture, prioritizing simplicity
 - **Framework:** React + TypeScript
 - **Build Tool:** Vite
 - **Package Manager:** npm
-- **Markdown Editor:** Milkdown **Crepe** (Milkdown's ready-made editor), configured through its feature flags, with `preserveSource` on; Latex and AI features off ([ADR-0002](../decisions/ADR-0002-crepe-and-markdown-style.md)). Packages Crepe brings with it (such as CodeMirror for code blocks, and `@lezer/highlight` for its highlighting tags) are approved along with it
+- **Markdown Editor:** Milkdown **Crepe** (Milkdown's ready-made editor), configured through its feature flags, with `preserveSource` on; Latex and AI features off ([ADR-0002](../decisions/ADR-0002-crepe-and-markdown-style.md)). Packages Crepe brings with it (such as CodeMirror for code blocks, `@codemirror/view` for find's highlights inside them, and `@lezer/highlight` for its highlighting tags) are approved along with it
 - **Editor Engine:** ProseMirror (provided through Milkdown)
 - **Markdown Processing:** Remark ecosystem (provided through Milkdown)
 - **UI Components:** shadcn/ui (the packages a shadcn component installs are approved along with it)

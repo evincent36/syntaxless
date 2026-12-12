@@ -11,6 +11,7 @@ The terms used in the code, the UI and the docs. Each term has one meaning. Add 
 | Current file | The one file shown in the editor: the file that has focus in the explorer. |
 | Quick open | The `Ctrl+P` dialog that finds a workspace file by typing part of its name or path, and opens it. |
 | Outline | The right panel listing the current file's headings. |
+| Find bar | The bar at the top of the editor for finding text in the current file (`Ctrl+F`) and replacing it (`Ctrl+H`) (KIMP-032). |
 | Saved copy | The current file's text and modified time as last loaded or saved. A save compares against it to write only real changes and to spot external changes. |
 | Save status | The current file's state in the status bar: Saved, Unsaved changes, Saving…, Save failed, Changed on disk or Read-only. |
 | Save a copy | Writing the current file's Markdown to a new file, chosen in the browser's save dialog or downloaded. The open file is unaffected. |

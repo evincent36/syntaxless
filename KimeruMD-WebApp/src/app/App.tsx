@@ -142,6 +142,23 @@ function Shell({ editorRef }: { editorRef: React.RefObject<EditorHandle | null> 
       } else if (matchesShortcut(event, shortcuts.newFolder)) {
         event.preventDefault()
         newItem('folder')
+      } else if (
+        editorRef.current &&
+        (matchesShortcut(event, shortcuts.find) || matchesShortcut(event, shortcuts.replace))
+      ) {
+        // KIMP-032: KimeruMD's find bar, never the browser's find or its History page, and not a
+        // code block's own CodeMirror search panel.
+        event.preventDefault()
+        event.stopPropagation()
+        editorRef.current.openFind(matchesShortcut(event, shortcuts.replace))
+      } else if (
+        editorRef.current &&
+        (matchesShortcut(event, shortcuts.findNext) ||
+          matchesShortcut(event, shortcuts.findPrevious))
+      ) {
+        event.preventDefault()
+        event.stopPropagation()
+        editorRef.current.findNext(matchesShortcut(event, shortcuts.findPrevious))
       }
     }
     const onKeyUp = (event: globalThis.KeyboardEvent) => {

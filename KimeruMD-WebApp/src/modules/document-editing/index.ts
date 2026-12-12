@@ -32,3 +32,17 @@ export {
   type EditorCommandState,
 } from './editor-commands'
 export { type ClipboardAction } from './clipboard-commands'
+export {
+  expandReplacement,
+  findInDoc,
+  findInText,
+  findPattern,
+  findStatus,
+  replaceAllCommand,
+  replaceCurrentCommand,
+  searchCommand,
+  setCurrentCommand,
+  FIND_CURRENT_CLASS,
+  FIND_MATCH_CLASS,
+  type FindQuery,
+} from './find-replace'

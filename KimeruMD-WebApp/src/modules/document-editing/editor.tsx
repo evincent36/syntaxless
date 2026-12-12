@@ -1,6 +1,15 @@
-import { type Ref, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
+import {
+  type Ref,
+  useEffect,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react'
 import type { Crepe } from '@milkdown/crepe'
 import { editorViewCtx } from '@milkdown/kit/core'
+import type { EditorView } from '@milkdown/kit/prose/view'
 import '@milkdown/crepe/theme/common/style.css'
 import '@milkdown/crepe/theme/frame.css'
 import {
@@ -19,9 +28,11 @@ import {
   editorCommandState,
   runEditorCommand,
 } from './editor-commands'
+import { FindBar } from './find-bar'
+import { FindController } from './find-controller'
 import type { EditorImages, ImageDialogRequest } from './image-commands'
 import { ImageDialog } from './image-dialog'
-import { PropertiesBlock } from './properties-block'
+import { PropertiesBlock, type PropertiesHandle } from './properties-block'
 import { applyViewState, type EditorViewState, readViewState } from './view-state'
 
 export interface EditorHandle {
@@ -39,6 +50,10 @@ export interface EditorHandle {
   paste: (plain: boolean) => Promise<void>
   /** Puts the keyboard focus in the document. */
   focus: () => void
+  /** Ctrl+F or Ctrl+H: opens the find bar, with the replace field for Replace (KIMP-032). */
+  openFind: (replace: boolean) => void
+  /** F3 or Shift+F3: the next or previous match; opens the find bar if it's closed. */
+  findNext: (backward: boolean) => void
 }
 
 interface EditorProps {
@@ -103,6 +118,21 @@ export function Editor({
     frontmatterRef.current = frontmatter
   }, [frontmatter])
 
+  const propertiesRef = useRef<PropertiesHandle>(null)
+  // Find and replace (KIMP-032): one find bar per document, searching the frontmatter and the body.
+  const [find] = useState(() => new FindController())
+  useEffect(() => {
+    find.connect({
+      view: () =>
+        crepeRef.current && readyRef.current
+          ? crepeRef.current.editor.action((ctx) => ctx.get(editorViewCtx) as EditorView)
+          : null,
+      frontmatter: () => frontmatterRef.current?.yaml ?? null,
+      focusFrontmatter: (match) => propertiesRef.current?.select(match.from, match.to),
+    })
+  }, [find])
+  const findState = useSyncExternalStore(find.subscribe, find.getSnapshot)
+
   useEffect(() => {
     const root = rootRef.current
     if (!root) return
@@ -117,6 +147,9 @@ export function Editor({
       openImageDialog: setImageDialog,
       onCommandStateChange: (state) => {
         if (crepeRef.current === crepe) onCommandStateChangeRef.current?.(state)
+      },
+      onFindChange: () => {
+        if (crepeRef.current === crepe) find.bodyChanged()
       },
     })
     crepeRef.current = crepe
@@ -143,7 +176,7 @@ export function Editor({
       onCommandStateChangeRef.current?.(null)
       void created.then(() => crepe.destroy())
     }
-  }, [split])
+  }, [split, find])
 
   useEffect(() => {
     crepeRef.current?.setReadonly(readOnly)
@@ -183,21 +216,27 @@ export function Editor({
       focus: () => {
         withReadyEditor((ctx) => ctx.get(editorViewCtx).focus())
       },
+      openFind: (replace) => find.open(replace),
+      findNext: (backward) => find.step(backward),
     }),
-    [split],
+    [split, find],
   )
 
   return (
     <div>
+      <FindBar controller={find} readOnly={readOnly} />
       {frontmatter && (
         <PropertiesBlock
+          ref={propertiesRef}
           yaml={frontmatter.yaml}
           readOnly={readOnly}
+          findMatch={findState.frontmatterMatch}
           onChange={(yaml) => {
             const next = withFrontmatterYaml(frontmatter, yaml)
             frontmatterRef.current = next
             setFrontmatter(next)
             onChangeRef.current?.()
+            find.frontmatterChanged()
           }}
         />
       )}
