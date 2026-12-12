@@ -19,8 +19,8 @@ export class FakeFileSystem {
   /** When set, this many more writes succeed and the rest fail (a copy that fails partway). */
   writesLeft: number | null = null
   /**
-   * What handle.move() renames: everything, files only (it fails on folders), or nothing (it
-   * fails on every handle). It always exists, as in Edge and Chrome.
+   * What handle.move() renames or moves into another folder: everything, files only (it fails on
+   * folders), or nothing (it fails on every handle). It always exists, as in Edge and Chrome.
    */
   moveSupport: 'all' | 'files' | 'none' = 'all'
   /** Paths written by the app, in order. */
@@ -143,6 +143,16 @@ function join(parent: string, name: string) {
   return parent ? `${parent}/${name}` : name
 }
 
+/** Where move(newName) or move(folder, newName?) puts an entry: its folder and name. */
+function moveTarget(
+  from: FakeDirectoryHandle,
+  name: string,
+  target: string | FakeDirectoryHandle,
+  newName?: string,
+): [FakeDirectoryHandle, string] {
+  return typeof target === 'string' ? [from, target] : [target, newName ?? name]
+}
+
 function notFound(name: string) {
   return new DOMException(`${name} not found`, 'NotFoundError')
 }
@@ -204,14 +214,27 @@ class FakeDirectoryHandle {
     this.folders.delete(name)
   }
 
-  async move(newName: string) {
+  async isSameEntry(other: unknown): Promise<boolean> {
+    return other === this
+  }
+
+  /** Whether `dir` is this folder or inside it. */
+  contains(dir: FakeDirectoryHandle): boolean {
+    for (let at: FakeDirectoryHandle | null = dir; at; at = at.parent) if (at === this) return true
+    return false
+  }
+
+  async move(target: string | FakeDirectoryHandle, newName?: string) {
     if (this.fs.permission !== 'granted') throw new DOMException('denied', 'NotAllowedError')
     if (this.fs.moveSupport !== 'all' || !this.parent)
       throw new DOMException('move not supported', 'NotSupportedError')
     if (!this.parent.folders.has(this.name)) throw notFound(this.name)
+    const [dir, name] = moveTarget(this.parent, this.name, target, newName)
+    if (this.contains(dir)) throw new DOMException('into itself', 'InvalidModificationError')
     this.parent.folders.delete(this.name)
-    this.name = newName
-    this.parent.folders.set(newName, this)
+    this.name = name
+    this.parent = dir
+    dir.folders.set(name, this)
   }
 
   queryPermission() {
@@ -226,7 +249,7 @@ class FakeDirectoryHandle {
 class FakeFileHandle {
   readonly kind = 'file'
   private readonly fs: FakeFileSystem
-  private readonly dir: FakeDirectoryHandle
+  private dir: FakeDirectoryHandle
   name: string
 
   constructor(fs: FakeFileSystem, dir: FakeDirectoryHandle, name: string) {
@@ -279,15 +302,17 @@ class FakeFileHandle {
     }
   }
 
-  async move(newName: string) {
+  async move(target: string | FakeDirectoryHandle, newName?: string) {
     if (this.fs.permission !== 'granted') throw new DOMException('denied', 'NotAllowedError')
     if (this.fs.moveSupport === 'none')
       throw new DOMException('move not supported', 'NotSupportedError')
     const entry = this.dir.files.get(this.name)
     if (!entry) throw notFound(this.name)
+    const [dir, name] = moveTarget(this.dir, this.name, target, newName)
     this.dir.files.delete(this.name)
-    this.dir.files.set(newName, entry)
-    this.name = newName
+    dir.files.set(name, entry)
+    this.dir = dir
+    this.name = name
   }
 
   queryPermission() {

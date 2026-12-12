@@ -114,6 +114,15 @@ export function ancestorPaths(path: string): string[] {
 }
 
 /**
+ * Whether `path` can move into the folder `target` (`''` for the top): not into its own folder,
+ * itself, or a folder inside it (KIMP-042 FR-MV-001).
+ */
+export function canMoveInto(path: string, target: string): boolean {
+  const ownFolder = ancestorPaths(path).at(-1) ?? ''
+  return target !== ownFolder && target !== path && !target.startsWith(`${path}/`)
+}
+
+/**
  * Files whose name or path contains the text, case-insensitive, with their parent folders
  * (DR-XP-03.1). Covers the whole tree, expanded or not (FR-XP-006).
  */

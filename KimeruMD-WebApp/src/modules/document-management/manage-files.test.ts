@@ -1,11 +1,13 @@
-// Creating, renaming and deleting on disk (KIMP-001, KIMP-033), against the in-memory file system.
+// Creating, renaming, moving and deleting on disk (KIMP-001, KIMP-033, KIMP-042), against the in-memory file system.
 
 import { describe, expect, it } from 'vitest'
 import { FakeFileSystem } from '@/test/fake-file-system'
 import {
   countFiles,
   createEmptyFile,
+  createFolder as createFolderIn,
   isNameTaken,
+  moveEntry,
   nameProblem,
   PartialCopyError,
   renameEntry,
@@ -135,6 +137,73 @@ describe('renaming (KIMP-033 DR-MF-02.3, FR-MF-003)', () => {
     await expect(renameEntry(docs, guide, 'intro.md')).rejects.toThrow()
     fs.permission = 'granted'
     expect(fs.list('docs')).toEqual(['api', 'guide.md', 'logo.png'])
+  })
+})
+
+describe('moving into another folder (KIMP-042 DR-MV-02.3, FR-MV-004)', () => {
+  for (const moveSupport of ['all', 'files', 'none'] as const) {
+    describe(`move() support: ${moveSupport}`, () => {
+      it('moves a file down and up, keeping its name and bytes exactly', async () => {
+        const fs = files()
+        fs.moveSupport = moveSupport
+        const docs = await dir(fs, 'docs')
+        const moved = await moveEntry(
+          docs,
+          await docs.getFileHandle('guide.md'),
+          await dir(fs, 'docs/api'),
+        )
+        expect(moved.name).toBe('guide.md')
+        expect(fs.list('docs')).toEqual(['api', 'logo.png'])
+        expect(fs.read('docs/api/guide.md')).toBe('# Guide\r\n\r\nKeep CRLF.\r\n')
+
+        const api = await dir(fs, 'docs/api')
+        await moveEntry(api, await api.getFileHandle('guide.md'), fs.rootHandle)
+        expect(fs.list()).toEqual(['CLAUDE.md', 'docs', 'guide.md', 'notes.txt'])
+        expect(fs.list('docs/api')).toEqual(['index.md'])
+      })
+
+      it('moves a folder with everything in it, including non-Markdown files', async () => {
+        const fs = new FakeFileSystem('repo', {
+          docs: {
+            'guide.md': '# Guide\n',
+            'logo.png': new Uint8Array([1, 2, 3]),
+            sub: { 'a.md': 'A' },
+          },
+          archive: {},
+        })
+        fs.moveSupport = moveSupport
+        await moveEntry(fs.rootHandle, await dir(fs, 'docs'), await dir(fs, 'archive'))
+        expect(fs.list()).toEqual(['archive'])
+        expect(fs.list('archive/docs')).toEqual(['guide.md', 'logo.png', 'sub'])
+        expect(fs.bytes('archive/docs/logo.png')).toEqual(new Uint8Array([1, 2, 3]))
+        expect(fs.read('archive/docs/sub/a.md')).toBe('A')
+      })
+    })
+  }
+
+  it('keeps the original and reports the partial copy when copying a folder fails', async () => {
+    const fs = files()
+    fs.moveSupport = 'none'
+    fs.writesLeft = 1
+    const target = await createFolderIn(fs.rootHandle, 'archive')
+    const error = await moveEntry(fs.rootHandle, await dir(fs, 'docs'), target).catch(
+      (caught: unknown) => caught,
+    )
+    expect(error).toBeInstanceOf(PartialCopyError)
+    expect((error as PartialCopyError).copyName).toBe('docs')
+    expect(fs.list('docs')).toEqual(['api', 'guide.md', 'logo.png'])
+    expect(fs.has('archive/docs')).toBe(true)
+  })
+
+  it('reports lost access instead of copying', async () => {
+    const fs = files()
+    const docs = await dir(fs, 'docs')
+    const guide = await docs.getFileHandle('guide.md')
+    fs.permission = 'denied'
+    await expect(moveEntry(docs, guide, fs.rootHandle)).rejects.toThrow()
+    fs.permission = 'granted'
+    expect(fs.list('docs')).toEqual(['api', 'guide.md', 'logo.png'])
+    expect(fs.has('guide.md')).toBe(false)
   })
 })
 

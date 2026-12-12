@@ -223,6 +223,11 @@ export interface Workspace {
   createFolder: (folderPath: string, name: string) => Promise<ItemResult>
   /** KIMP-033 HLR-MF-02. The caller has confirmed a Markdown file losing its extension (FR-MF-001). */
   renameItem: (path: string, name: string) => Promise<ItemResult>
+  /**
+   * KIMP-042: moves a file or folder into another folder (`''` for the workspace's top). The caller
+   * has asked for confirmation. Problems are shown as notices.
+   */
+  moveItem: (path: string, targetFolder: string) => Promise<ItemResult>
   /** KIMP-033 HLR-MF-03. The caller has asked for confirmation. */
   deleteItem: (path: string) => Promise<void>
   /** The number of files in a folder at any depth, for the delete confirmation (DR-MF-03.2). */

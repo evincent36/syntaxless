@@ -54,6 +54,7 @@ import {
   deleteEntry,
   isNameTaken,
   nameProblem,
+  moveEntry,
   PartialCopyError,
   renameEntry,
   withMarkdownExtension,
@@ -1629,6 +1630,72 @@ export function WorkspaceProvider({ editors, children }: WorkspaceProviderProps)
     [run, folderFor, refreshTree],
   )
 
+  /**
+   * KIMP-033 DR-MF-02.2, KIMP-042 DR-MV-02.1: before a file or folder is renamed or moved, the tabs
+   * of the files it holds autosave. Returns those tabs, or null (with a notice) if one can't save.
+   */
+  const saveTabsWithin = useCallback(
+    async (path: string): Promise<Tab[] | null> => {
+      const within = tabsRef.current.filter((tab) => isWithin(tab.path, path))
+      for (const tab of within) {
+        if (await saveTab(tab.id, false)) continue
+        setNotice({
+          kind: 'error',
+          message: tabOf(tab.id)?.conflict
+            ? `${tab.path} has unsaved edits and changed on disk. Choose what to do in the banner first.`
+            : `${tab.path} couldn't be saved, so it's still open. Resolve the save problem first.`,
+        })
+        return null
+      }
+      return within
+    },
+    [saveTab, tabOf],
+  )
+
+  /**
+   * After `path` was renamed or moved to `newPath`: the kept folders, recent files, history
+   * (KIMP-035 FR-NV-003) and the tabs of the files in it follow, the tabs without reloading their
+   * editors (KIMP-040 DR-TS-04.4, KIMP-042 DR-MV-02.1, DR-MV-02.2).
+   */
+  const followMove = useCallback(
+    async (path: string, newPath: string, moved: Tab[], verb: 'Renamed' | 'Moved') => {
+      const root = folderRef.current
+      if (!root) return
+      const follow = (other: string) =>
+        isWithin(other, path) ? newPath + other.slice(path.length) : other
+      keptFoldersRef.current = new Set([...keptFoldersRef.current].map(follow))
+      setRecentPaths((recent) => recent.map(follow))
+      nav.rename(path, newPath)
+      for (const { id } of moved) {
+        const tab = tabOf(id)
+        if (!tab) continue
+        const filePath = follow(tab.path)
+        const fileName = nameOf(filePath)
+        try {
+          const handle = await (await parentFolder(root, filePath)).getFileHandle(fileName)
+          // A copy (when move isn't available) has a new modified time, but the same text.
+          const lastModified = tab.saved ? (await readDiskFile(handle)).lastModified : 0
+          updateTab(id, (current) => ({
+            path: filePath,
+            name: fileName,
+            handle,
+            file: current.file && { ...current.file, path: filePath, name: fileName, handle },
+            saved: current.saved && { ...current.saved, lastModified },
+          }))
+        } catch (error) {
+          setNotice({
+            kind: 'error',
+            message: `${verb}, but couldn't reopen ${filePath}: ${errorMessage(error)}.`,
+          })
+          removeTab(id)
+        }
+      }
+      await ensureActiveLoaded()
+      await refreshTree()
+    },
+    [tabOf, updateTab, removeTab, ensureActiveLoaded, refreshTree, nav],
+  )
+
   // KIMP-033 HLR-MF-02.
   const renameItem = useCallback(
     (path: string, rawName: string) =>
@@ -1648,17 +1715,8 @@ export function WorkspaceProvider({ editors, children }: WorkspaceProviderProps)
           return { error: `${name} already exists here.` }
         const newPath = joinPath(parent, name)
         // DR-MF-02.2: the files being moved (the file, or those in the folder) autosave first.
-        const moved = tabsRef.current.filter((tab) => isWithin(tab.path, path))
-        for (const tab of moved) {
-          if (await saveTab(tab.id, false)) continue
-          setNotice({
-            kind: 'error',
-            message: tabOf(tab.id)?.conflict
-              ? `${tab.path} has unsaved edits and changed on disk. Choose what to do in the banner first.`
-              : `${tab.path} couldn't be saved, so it's still open. Resolve the save problem first.`,
-          })
-          return {}
-        }
+        const moved = await saveTabsWithin(path)
+        if (!moved) return {}
         try {
           await renameEntry(dir, node.handle, name)
         } catch (error) {
@@ -1672,48 +1730,53 @@ export function WorkspaceProvider({ editors, children }: WorkspaceProviderProps)
           await refreshTree()
           return {}
         }
-        keptFoldersRef.current = new Set(
-          [...keptFoldersRef.current].map((kept) =>
-            isWithin(kept, path) ? newPath + kept.slice(path.length) : kept,
-          ),
-        )
-        setRecentPaths((recent) =>
-          recent.map((other) =>
-            isWithin(other, path) ? newPath + other.slice(path.length) : other,
-          ),
-        )
-        // KIMP-035 FR-NV-003: history entries follow the rename.
-        nav.rename(path, newPath)
-        // DR-TS-04.4: the tabs stay open under their new paths, without reloading their editors.
-        for (const { id } of moved) {
-          const tab = tabOf(id)
-          if (!tab) continue
-          const filePath = newPath + tab.path.slice(path.length)
-          const fileName = nameOf(filePath)
-          try {
-            const handle = await (await parentFolder(root, filePath)).getFileHandle(fileName)
-            // A copy (when move isn't available) has a new modified time, but the same text.
-            const lastModified = tab.saved ? (await readDiskFile(handle)).lastModified : 0
-            updateTab(id, (current) => ({
-              path: filePath,
-              name: fileName,
-              handle,
-              file: current.file && { ...current.file, path: filePath, name: fileName, handle },
-              saved: current.saved && { ...current.saved, lastModified },
-            }))
-          } catch (error) {
-            setNotice({
-              kind: 'error',
-              message: `Renamed, but couldn't reopen ${filePath}: ${errorMessage(error)}.`,
-            })
-            removeTab(id)
-          }
-        }
-        await ensureActiveLoaded()
-        await refreshTree()
+        await followMove(path, newPath, moved, 'Renamed')
         return { path: newPath }
       }),
-    [run, folderFor, saveTab, tabOf, updateTab, removeTab, ensureActiveLoaded, refreshTree, nav],
+    [run, folderFor, saveTabsWithin, followMove, refreshTree],
+  )
+
+  // KIMP-042: moves a file or folder into another folder (`''` for the workspace's top). The caller
+  // has asked for confirmation (DR-MV-01.2). Problems are shown as notices; `path` is where the item
+  // now is, if it moved.
+  const moveItem = useCallback(
+    (path: string, targetFolder: string) =>
+      run(async (): Promise<ItemResult> => {
+        const node = findNode(treeRef.current, path)
+        if (!folderRef.current || !node) return {}
+        const from = parentPath(path)
+        // FR-MV-001: its own folder, itself, or a folder inside it.
+        if (targetFolder === from || isWithin(targetFolder, path)) return {}
+        const newPath = joinPath(targetFolder, node.name)
+        const fromDir = await folderFor(from, `move ${path}`)
+        const toDir = fromDir && (await folderFor(targetFolder, `move ${path}`))
+        if (!fromDir || !toDir) return {}
+        const into = targetFolder || folderRef.current.name
+        // DR-MV-01.3: never over an item with the same name.
+        if (await isNameTaken(toDir, node.name)) {
+          const error = `${into} already has an item named ${node.name}, so ${path} wasn't moved.`
+          setNotice({ kind: 'error', message: error })
+          return { error }
+        }
+        const moved = await saveTabsWithin(path)
+        if (!moved) return {}
+        try {
+          await moveEntry(fromDir, node.handle, toDir)
+        } catch (error) {
+          setNotice({
+            kind: 'error',
+            message:
+              error instanceof PartialCopyError
+                ? `Couldn't move ${path}: ${error.message}. ${path} is unchanged, but a partial copy was left at ${joinPath(targetFolder, error.copyName)}: delete it before trying again.`
+                : `Couldn't move ${path}: ${errorMessage(error)}.`,
+          })
+          await refreshTree()
+          return {}
+        }
+        await followMove(path, newPath, moved, 'Moved')
+        return { path: newPath }
+      }),
+    [run, folderFor, saveTabsWithin, followMove, refreshTree],
   )
 
   // KIMP-033 HLR-MF-03.
@@ -1888,6 +1951,7 @@ export function WorkspaceProvider({ editors, children }: WorkspaceProviderProps)
       createFile,
       createFolder,
       renameItem,
+      moveItem,
       deleteItem,
       countFiles,
       images,
@@ -1943,6 +2007,7 @@ export function WorkspaceProvider({ editors, children }: WorkspaceProviderProps)
       createFile,
       createFolder,
       renameItem,
+      moveItem,
       deleteItem,
       countFiles,
       images,

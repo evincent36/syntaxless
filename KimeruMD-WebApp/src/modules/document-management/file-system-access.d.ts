@@ -10,8 +10,12 @@ interface FileSystemHandlePermissionDescriptor {
 interface FileSystemHandle {
   queryPermission?(descriptor?: FileSystemHandlePermissionDescriptor): Promise<PermissionState>
   requestPermission?(descriptor?: FileSystemHandlePermissionDescriptor): Promise<PermissionState>
-  /** Renames the entry in place. Not in every browser, and not for every kind of entry. */
+  /**
+   * Renames the entry in place, or moves it into another folder (optionally renaming it). Not in
+   * every browser, and not for every kind of entry.
+   */
   move?(newName: string): Promise<void>
+  move?(destination: FileSystemDirectoryHandle, newName?: string): Promise<void>
 }
 
 interface SaveFilePickerOptions {

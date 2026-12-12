@@ -86,6 +86,7 @@ Status is blank until work starts, 🔄 once development starts, and ✅ once th
 | [KIMP-039](../02-requirements/KIMP-039-session-restore.md) | Restore the workspace (folder, current file, explorer layout) after a browser refresh or reopening the app | Document Management | ✅ |
 | [KIMP-040](../02-requirements/KIMP-040-tabs.md) | Open several files at once, each in a tab above the editor (ADR-0007) | Document Management | ✅ |
 | [KIMP-041](../02-requirements/KIMP-041-delete-blocks.md) | Delete any block (table, image, Mermaid diagram, code block, rule, raw HTML and so on) from the menu, a shortcut, the block handle or a code block's toolbar | Document Editing | ✅ |
+| [KIMP-042](../02-requirements/KIMP-042-move-files.md) | Move files and folders by dragging them onto a folder in the explorer | Document Management | ✅ |
 
 ## Delivery order
 
@@ -129,5 +130,4 @@ The explorer should look like the file panel in the Claude Code desktop app: see
 
 - **File templates:** "New file" could offer templates, such as a rules file with a `paths:` frontmatter block or a starter `CLAUDE.md` (KIMP-001 OQ-03).
 - **Workspace search:** searching the contents of every file in the workspace, like VS Code's `Ctrl+Shift+F` (KIMP-032 OQ-01).
-- **Move by drag and drop:** moving files and folders between folders in the explorer, as a feature of its own (KIMP-033 OQ-01).
 - **Orphaned images:** finding image files in the workspace that no document links to any more, such as a pasted image that was later removed, and offering to delete them (KIMP-041 OQ-03).

@@ -1,7 +1,8 @@
 // The explorer panel: the workspace's Markdown files as a tree (KIMP-025), where files and
-// folders are created, renamed and deleted (KIMP-001, KIMP-033).
+// folders are created, renamed and deleted (KIMP-001, KIMP-033), and moved by dragging (KIMP-042).
 
 import {
+  type DragEvent,
   Fragment,
   type KeyboardEvent,
   type MouseEvent,
@@ -44,6 +45,7 @@ import { workspaceShortcuts } from './shortcuts'
 import { type OpenMode, useWorkspace } from './workspace'
 import {
   ancestorPaths,
+  canMoveInto,
   filterTree,
   findNode,
   isMarkdownName,
@@ -85,6 +87,16 @@ function movePaths(paths: ReadonlySet<string>, from: string, to: string): Set<st
   )
 }
 
+/**
+ * The drag data type for an explorer row, holding its path. Only drags carrying it can be dropped
+ * in the tree, so files from outside the browser and text from the editor are ignored (FR-MV-003).
+ * There is no `text/plain`, so a row dropped in the editor inserts nothing.
+ */
+export const EXPLORER_DRAG_TYPE = 'application/x-kimeru-explorer-path'
+
+/** How long a drag must stay over a collapsed folder to expand it (KIMP-042 FR-MV-002). */
+export const DRAG_EXPAND_DELAY_MS = 700
+
 /** The tree's element id, so Quick open can give it the keyboard (KIMP-034 FR-QO-003). */
 export const EXPLORER_TREE_ID = 'explorer-tree'
 
@@ -112,6 +124,11 @@ export function Explorer({ onCollapse, request = null }: ExplorerProps) {
   const holdName = useRef(false)
   // What a context menu item does once the menu has closed and given focus back.
   const afterMenu = useRef<(() => void) | null>(null)
+  // KIMP-042: the row being dragged, the folder a drop would move it into (`''` for the top), and
+  // the collapsed folder waiting to expand under the drag.
+  const dragging = useRef<string | null>(null)
+  const [dropTarget, setDropTarget] = useState<string | null>(null)
+  const expandTimer = useRef<{ path: string; timer: number } | null>(null)
 
   // A new workspace starts collapsed; a restored one as it was left (KIMP-039).
   const [shownFolder, setShownFolder] = useState(folder)
@@ -149,6 +166,7 @@ export function Explorer({ onCollapse, request = null }: ExplorerProps) {
   const cursorIndex = rows.findIndex((row) => row.node.path === cursor)
 
   useEffect(() => () => window.clearTimeout(settleTimer.current), [])
+  useEffect(() => () => window.clearTimeout(expandTimer.current?.timer), [])
 
   useEffect(() => {
     if (cursorIndex < 0) return
@@ -336,6 +354,21 @@ export function Explorer({ onCollapse, request = null }: ExplorerProps) {
       await rename(confirmed.path, confirmed.name)
       return
     }
+    if (confirmed.kind === 'move') {
+      // DR-MV-02.4: the moved item is selected, in its expanded new folder.
+      const { node, target } = confirmed
+      const { path } = await workspace.moveItem(node.path, target)
+      if (path) {
+        setExpanded((previous) => {
+          const next = movePaths(previous, node.path, path)
+          for (const ancestor of ancestorPaths(path)) next.add(ancestor)
+          return next
+        })
+        setCursor(path)
+      }
+      treeRef.current?.focus()
+      return
+    }
     // DR-MF-03.3: the cursor moves to the next item (or the previous one, at the end).
     const index = rows.findIndex((row) => row.node.path === confirmed.node.path)
     const depth = rows[index]?.depth ?? 0
@@ -354,6 +387,86 @@ export function Explorer({ onCollapse, request = null }: ExplorerProps) {
       holdName.current = false
       window.setTimeout(() => nameRef.current?.focus())
     }
+  }
+
+  // --- Moving by drag and drop (KIMP-042) ---------------------------------------------------
+
+  const stopExpanding = () => {
+    window.clearTimeout(expandTimer.current?.timer)
+    expandTimer.current = null
+  }
+
+  const endDrag = () => {
+    dragging.current = null
+    setDropTarget(null)
+    stopExpanding()
+  }
+
+  const onRowDragStart = (event: DragEvent<HTMLDivElement>, path: string) => {
+    dragging.current = path
+    event.dataTransfer.setData(EXPLORER_DRAG_TYPE, path)
+    event.dataTransfer.effectAllowed = 'move'
+  }
+
+  /**
+   * DR-MV-01.1: the folder a drop at this event moves into: a folder row's folder, a file row's
+   * folder, or the top for the empty part of the tree. Null when the drop isn't allowed.
+   */
+  const dropFolderAt = (event: DragEvent<HTMLDivElement>): string | null => {
+    const source = dragging.current
+    if (!source || !event.dataTransfer.types.includes(EXPLORER_DRAG_TYPE)) return null
+    const row = (event.target as HTMLElement).closest<HTMLElement>('[data-path]')
+    const node = row ? findNode(tree, row.dataset.path!) : null
+    const target = !node ? '' : node.kind === 'folder' ? node.path : parentPath(node.path)
+    return canMoveInto(source, target) ? target : null
+  }
+
+  const onTreeDragOver = (event: DragEvent<HTMLDivElement>) => {
+    const target = dropFolderAt(event)
+    // FR-MV-002: a collapsed folder under the drag expands after a pause.
+    const row = (event.target as HTMLElement).closest<HTMLElement>('[data-path]')
+    const node = row ? findNode(tree, row.dataset.path!) : null
+    const collapsed =
+      node?.kind === 'folder' &&
+      filter.trim() === '' &&
+      !expanded.has(node.path) &&
+      dragging.current
+    if (!collapsed) stopExpanding()
+    else if (expandTimer.current?.path !== node.path) {
+      stopExpanding()
+      const path = node.path
+      expandTimer.current = {
+        path,
+        timer: window.setTimeout(() => setFolderOpen(path, true), DRAG_EXPAND_DELAY_MS),
+      }
+    }
+    setDropTarget(target)
+    if (target === null) return
+    // Allows the drop.
+    event.preventDefault()
+    event.dataTransfer.dropEffect = 'move'
+  }
+
+  const onTreeDragLeave = (event: DragEvent<HTMLDivElement>) => {
+    const into = event.relatedTarget as Node | null
+    if (into && event.currentTarget.contains(into)) return
+    setDropTarget(null)
+    stopExpanding()
+  }
+
+  /** DR-MV-01.2: a drop asks first, naming the folder and counting a folder's files. */
+  const onTreeDrop = async (event: DragEvent<HTMLDivElement>) => {
+    const target = dropFolderAt(event)
+    const source = dragging.current
+    endDrag()
+    if (target === null || !source) return
+    event.preventDefault()
+    const node = findNode(tree, source)
+    if (!node) return
+    const targetName = target ? (findNode(tree, target)?.name ?? target) : (folder?.name ?? '')
+    const files = node.kind === 'folder' ? await workspace.countFiles(node.path) : 1
+    setCursor(node.path)
+    setConfirmation({ kind: 'move', node, target, targetName, files })
   }
 
   const onTreeContextMenu = (event: MouseEvent<HTMLDivElement>) => {
@@ -579,7 +692,15 @@ export function Explorer({ onCollapse, request = null }: ExplorerProps) {
                 aria-activedescendant={cursorIndex >= 0 ? rowId(cursorIndex) : undefined}
                 onKeyDown={onTreeKeyDown}
                 onContextMenu={onTreeContextMenu}
-                className="group min-h-0 flex-1 overflow-auto px-2 pb-2 outline-none"
+                onDragOver={onTreeDragOver}
+                onDragLeave={onTreeDragLeave}
+                onDrop={(event) => void onTreeDrop(event)}
+                data-drop-target={dropTarget === '' ? '' : undefined}
+                className={cn(
+                  'group min-h-0 flex-1 overflow-auto rounded-lg px-2 pb-2 outline-none',
+                  // FR-MV-001: the top of the workspace is the target.
+                  dropTarget === '' && 'ring-1 ring-sidebar-ring ring-inset',
+                )}
               >
                 {editing?.mode !== 'rename' && editing?.parent === '' && newItemRow(0)}
                 {rows.length === 0 && !scanning && !editing && (
@@ -593,6 +714,7 @@ export function Explorer({ onCollapse, request = null }: ExplorerProps) {
                   const open = isOpen(row)
                   const current = node.kind === 'file' && node.path === file?.path
                   const renaming = editing?.mode === 'rename' && editing.path === node.path
+                  const target = isFolder && dropTarget === node.path
                   return (
                     <Fragment key={node.path}>
                       <div
@@ -604,6 +726,10 @@ export function Explorer({ onCollapse, request = null }: ExplorerProps) {
                         aria-current={current ? 'page' : undefined}
                         title={node.path}
                         data-path={node.path}
+                        data-drop-target={target ? '' : undefined}
+                        draggable={!editing}
+                        onDragStart={(event) => onRowDragStart(event, node.path)}
+                        onDragEnd={endDrag}
                         onClick={() => {
                           if (renaming) return
                           setCursor(node.path)
@@ -618,6 +744,8 @@ export function Explorer({ onCollapse, request = null }: ExplorerProps) {
                         className={cn(
                           'relative flex min-h-[30px] cursor-pointer items-center gap-2 rounded-lg pr-2 text-sm select-none hover:bg-sidebar-accent/60',
                           current && 'bg-sidebar-accent text-sidebar-accent-foreground',
+                          // FR-MV-001: the folder a drop moves into.
+                          target && 'bg-sidebar-accent/80 ring-1 ring-sidebar-ring ring-inset',
                           index === cursorIndex &&
                             'group-focus-visible:ring-1 group-focus-visible:ring-sidebar-ring group-focus-visible:ring-inset',
                         )}

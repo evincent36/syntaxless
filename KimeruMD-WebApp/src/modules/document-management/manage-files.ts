@@ -1,4 +1,5 @@
-// Creating, renaming and deleting files and folders on disk (KIMP-001, KIMP-033).
+// Creating, renaming, moving and deleting files and folders on disk (KIMP-001, KIMP-033,
+// KIMP-042).
 
 import { errorMessage, isNotFound, writeDiskFile } from './file-access'
 
@@ -121,33 +122,43 @@ async function copyFolderContents(
   }
 }
 
-/** Renames by copying, then deleting the original once the copy is complete (DR-MF-02.3). */
+/**
+ * Moves by copying into `toDir` as `newName`, then deleting the original once the copy is complete
+ * (KIMP-033 DR-MF-02.3, KIMP-042 DR-MV-02.3).
+ */
 async function copyAndDelete(
-  dir: FileSystemDirectoryHandle,
+  fromDir: FileSystemDirectoryHandle,
   handle: FileSystemFileHandle | FileSystemDirectoryHandle,
+  toDir: FileSystemDirectoryHandle,
   newName: string,
 ) {
   if (handle.kind === 'file') {
-    await copyFile(handle, dir, newName)
+    await copyFile(handle, toDir, newName)
   } else {
     try {
-      await copyFolderContents(handle, await createFolder(dir, newName))
+      await copyFolderContents(handle, await createFolder(toDir, newName))
     } catch (error) {
       throw new PartialCopyError(newName, error)
     }
   }
-  await deleteEntry(dir, handle.name, handle.kind)
+  await deleteEntry(fromDir, handle.name, handle.kind)
 }
 
-/** Renames one step, with the browser's move() where it works (the names differ ignoring case). */
-async function renameStep(
-  dir: FileSystemDirectoryHandle,
+/**
+ * Moves an entry from `fromDir` to `toDir` as `newName` (the same folder for a rename), with the
+ * browser's move() where it works, otherwise by copying and deleting.
+ */
+async function moveStep(
+  fromDir: FileSystemDirectoryHandle,
   handle: FileSystemFileHandle | FileSystemDirectoryHandle,
+  toDir: FileSystemDirectoryHandle,
   newName: string,
 ) {
   if (typeof handle.move === 'function') {
     try {
-      await handle.move(newName)
+      const sameDir = await fromDir.isSameEntry(toDir)
+      if (sameDir) await handle.move(newName)
+      else await handle.move(toDir, newName)
       return
     } catch (error) {
       // A lost permission or a missing file fails the copy too: report the real reason.
@@ -157,13 +168,13 @@ async function renameStep(
       )
         throw error
       // If the move happened after all, there's nothing to copy. If it left something at the new
-      // name, never copy over it.
-      const moved = !(await exists(dir, handle.name, handle.kind))
+      // place, never copy over it.
+      const moved = !(await exists(fromDir, handle.name, handle.kind))
       if (moved) return
-      if (await exists(dir, newName, handle.kind)) throw error
+      if (await exists(toDir, newName, handle.kind)) throw error
     }
   }
-  await copyAndDelete(dir, handle, newName)
+  await copyAndDelete(fromDir, handle, toDir, newName)
 }
 
 /**
@@ -179,10 +190,25 @@ export async function renameEntry(
     // A change of case only. On Windows both names are the same entry, so copying `a.md` to `A.md`
     // and deleting `a.md` would delete the file. Go through a temporary name instead.
     const temporary = `${handle.name}.kimeru-rename`
-    await renameStep(dir, handle, temporary)
-    await renameStep(dir, (await getEntry(dir, temporary, handle.kind)) as typeof handle, newName)
+    await moveStep(dir, handle, dir, temporary)
+    const renamed = (await getEntry(dir, temporary, handle.kind)) as typeof handle
+    await moveStep(dir, renamed, dir, newName)
   } else {
-    await renameStep(dir, handle, newName)
+    await moveStep(dir, handle, dir, newName)
   }
   return getEntry(dir, newName, handle.kind)
+}
+
+/**
+ * Moves a file or folder from `fromDir` into `toDir`, keeping its name, and returns its handle there
+ * (KIMP-042 DR-MV-02.3, FR-MV-004). The caller has checked the name isn't taken in `toDir` and
+ * that `toDir` isn't inside the folder being moved.
+ */
+export async function moveEntry(
+  fromDir: FileSystemDirectoryHandle,
+  handle: FileSystemFileHandle | FileSystemDirectoryHandle,
+  toDir: FileSystemDirectoryHandle,
+): Promise<FileSystemHandle> {
+  await moveStep(fromDir, handle, toDir, handle.name)
+  return getEntry(toDir, handle.name, handle.kind)
 }

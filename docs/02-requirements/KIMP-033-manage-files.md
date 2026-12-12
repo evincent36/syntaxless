@@ -36,7 +36,7 @@ Reorganising docs means creating folders, renaming files and deleting old ones w
 
 ## Out of scope
 
-- Moving files by drag and drop. See OQ-01; it may become its own feature later.
+- Moving files by drag and drop: KIMP-042 (OQ-01).
 - Updating links in other files when a file is renamed.
 
 ## Verification
@@ -59,4 +59,4 @@ Tests are in `KimeruMD-WebApp/`: `src/app/manage-files.test.tsx` (the whole app,
 
 ## Open questions
 
-- **OQ-01 Decided (2026-12-09):** not in KIMP-033. Drag-and-drop moving is listed under future considerations in the project scope, as a possible feature of its own.
+- **OQ-01 Decided (2026-12-09):** not in KIMP-033. Drag-and-drop moving is listed under future considerations in the project scope, as a possible feature of its own. It became KIMP-042 (2026-12-12).

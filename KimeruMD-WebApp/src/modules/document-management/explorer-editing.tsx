@@ -1,4 +1,4 @@
-// The explorer's inline name field and its confirmations (KIMP-001, KIMP-033).
+// The explorer's inline name field and its confirmations (KIMP-001, KIMP-033, KIMP-042).
 
 import { type FocusEvent, type KeyboardEvent, type RefObject } from 'react'
 import {
@@ -84,6 +84,8 @@ export function NameInput({
 export type Confirmation =
   | { kind: 'delete'; node: TreeNode; files: number }
   | { kind: 'rename-extension'; path: string; name: string }
+  /** KIMP-042 DR-MV-01.2: `target` is the folder's path (`''` for the top), `targetName` its name. */
+  | { kind: 'move'; node: TreeNode; target: string; targetName: string; files: number }
 
 interface ConfirmDialogProps {
   confirmation: Confirmation | null
@@ -121,6 +123,21 @@ function confirmationText(confirmation: Confirmation) {
       title: `Rename to ${confirmation.name}?`,
       description: `${confirmation.name} isn't a Markdown name (.md or .markdown), so the file will disappear from the explorer.`,
       action: 'Rename',
+    }
+  }
+  if (confirmation.kind === 'move') {
+    // KIMP-042 DR-MV-01.2, OQ-01.
+    const { node, targetName, files } = confirmation
+    const contents =
+      node.kind === 'file'
+        ? ''
+        : files === 0
+          ? 'The folder is empty. '
+          : `The folder and the ${files} ${files === 1 ? 'file' : 'files'} in it will move. `
+    return {
+      title: `Move ${node.name} into ${targetName}?`,
+      description: `${contents}Links in the moved ${node.kind === 'file' ? 'file' : 'files'}, and links to ${node.kind === 'file' ? 'it' : 'them'} from other files, aren’t updated.`,
+      action: 'Move',
     }
   }
   // KIMP-033 DR-MF-03.1 and DR-MF-03.2.
