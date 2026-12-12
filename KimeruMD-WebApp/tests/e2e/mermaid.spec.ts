@@ -3,7 +3,7 @@
 // the library loaded only for files that need it. Saves are compared with the file in full.
 
 import { expect, type Page, test } from '@playwright/test'
-import { activeEditor, openWorkspace, readFile, treeItem } from './helpers.ts'
+import { activeEditor, openWorkspace, readFile, toolbarButton, treeItem } from './helpers.ts'
 
 const FLOW = ['```mermaid', 'graph TD', '  Start --> Finish', '```']
 const BROKEN = ['```mermaid', 'graph TD', '  A -- B -->', '```']
@@ -21,6 +21,7 @@ const DOC = [
   '',
 ].join('\n')
 const PLAIN = 'Just text.\n'
+const STARTS_WITH_DIAGRAM = [...FLOW, '', 'After.', ''].join('\n')
 
 const block = (page: Page, index: number) =>
   page.locator('[data-active] .milkdown-code-block').nth(index)
@@ -53,7 +54,11 @@ function mermaidRequests(page: Page) {
 }
 
 test.beforeEach(async ({ page }) => {
-  await openWorkspace(page, { 'diagrams.md': DOC, 'plain.md': PLAIN })
+  await openWorkspace(page, {
+    'diagrams.md': DOC,
+    'plain.md': PLAIN,
+    'starts-with-diagram.md': STARTS_WITH_DIAGRAM,
+  })
   await chooseTheme(page, 'Light')
 })
 
@@ -133,4 +138,67 @@ test('Mermaid is downloaded only when a file has a mermaid block (DR-MM-01.3)', 
   await openFile(page, 'diagrams.md', 'Last paragraph.')
   await expect(diagram(page, 0)).toBeVisible()
   expect(requests.length).toBeGreaterThan(0)
+})
+
+/** Puts the cursor at the end of the last paragraph. */
+async function endOfLastParagraph(page: Page) {
+  await page.locator('[data-active] .ProseMirror p', { hasText: 'Last paragraph.' }).click()
+  await page.keyboard.press('End')
+}
+
+/** Saves and returns the file's text. */
+async function saved(page: Page) {
+  await page.keyboard.press('Control+s')
+  await expect(page.getByTestId('save-status')).toHaveText('Saved')
+  return (await readFile(page, 'diagrams.md')).text
+}
+
+test('a file that starts with a diagram opens showing only the diagram (OQ-01)', async ({
+  page,
+}) => {
+  await openFile(page, 'starts-with-diagram.md', 'After.')
+  await expect(diagram(page, 0)).toBeVisible()
+  await expect(source(page, 0)).toBeHidden()
+})
+
+test('a diagram written with ```mermaid and Enter keeps its source showing while drawn (OQ-01, DR-MM-02.1)', async ({
+  page,
+}) => {
+  await openFile(page, 'diagrams.md', 'Last paragraph.')
+  await endOfLastParagraph(page)
+  await page.keyboard.press('Enter')
+  await page.keyboard.type('```mermaid')
+  await page.keyboard.press('Enter')
+  await page.keyboard.type('graph TD')
+  // After the first pause the (empty) diagram is drawn below, and the source stays.
+  await expect(diagram(page, 3)).toBeVisible()
+  await expect(block(page, 3).locator('.preview-toggle-button')).toHaveText('Hide')
+  await expect(source(page, 3)).toBeVisible()
+  await page.keyboard.press('Enter')
+  await page.keyboard.type('  New --> Block')
+  await expect(diagram(page, 3)).toContainText('Block')
+  await expect(source(page, 3)).toBeVisible()
+  await expect(source(page, 3).locator('.cm-content')).toBeFocused()
+  expect(await saved(page)).toBe(DOC + '\n```mermaid\ngraph TD\n  New --> Block\n```\n')
+
+  // Blocks that were in the file still show only their diagram.
+  await expect(source(page, 0)).toBeHidden()
+})
+
+test('a code block made a mermaid block with the toolbar and picker shows its source (OQ-01)', async ({
+  page,
+}) => {
+  await openFile(page, 'diagrams.md', 'Last paragraph.')
+  await endOfLastParagraph(page)
+  await page.keyboard.press('Enter')
+  await toolbarButton(page, 'Code block').click()
+  await block(page, 3).locator('.language-button').click()
+  await block(page, 3).locator('.search-input').fill('mermaid')
+  await page.keyboard.press('Enter')
+  await expect(block(page, 3).locator('.language-button')).toHaveText('mermaid')
+  await source(page, 3).locator('.cm-content').click()
+  await page.keyboard.type('graph LR\n  Left --> Right')
+  await expect(diagram(page, 3)).toContainText('Right')
+  await expect(source(page, 3)).toBeVisible()
+  expect(await saved(page)).toBe(DOC + '\n```mermaid\ngraph LR\n  Left --> Right\n```\n')
 })

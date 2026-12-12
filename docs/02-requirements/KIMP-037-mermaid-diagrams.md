@@ -15,7 +15,7 @@ Repository docs often contain Mermaid diagrams in ` ```mermaid ` code blocks, wh
 
 ### HLR-MM-01: Show Mermaid code blocks as diagrams
 
-- **DR-MM-01.1** A code block with the language `mermaid` shows the rendered diagram. It opens showing only the diagram, as GitHub does (OQ-01). Other code blocks are unchanged.
+- **DR-MM-01.1** A code block with the language `mermaid` shows the rendered diagram. It opens showing only the diagram, as GitHub does (OQ-01). A Mermaid block you create shows its source while you write it, with the diagram below it after each pause. Other code blocks are unchanged.
   - **FR-MM-001** A diagram with a syntax error shows the error message and the source, never a blank block.
 - **DR-MM-01.2** Diagrams match the app's colour scheme, light or dark as the theme picks (KIMP-038), and switch with it without a redraw.
 - **DR-MM-01.3** The Mermaid library is loaded only when a file contains a Mermaid block, so other files open as fast as before.
@@ -32,4 +32,4 @@ Repository docs often contain Mermaid diagrams in ` ```mermaid ` code blocks, wh
 
 ## Open questions
 
-- **OQ-01 Decided (2026-12-11):** Mermaid blocks open showing only the diagram (Crepe's `previewOnlyByDefault`). The toggle shows the source with the diagram below it.
+- **OQ-01 Decided (2026-12-11):** Mermaid blocks open showing only the diagram (Crepe's `previewOnlyByDefault`). The toggle shows the source with the diagram below it. Amended the same day: a block created in the editor starts showing its source, because otherwise the source disappeared at the first pause while typing a new diagram. Crepe has no per-block option, so KimeruMD decides when each block is first set up: a block that appears with the cursor in it is one being written.

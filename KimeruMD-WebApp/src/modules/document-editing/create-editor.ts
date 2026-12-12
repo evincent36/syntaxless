@@ -25,7 +25,11 @@ import { historyNeedsFocus } from './history-commands'
 import { addLinkCommands } from './link-commands'
 import { followLinksPlugin, type LinkFollowing } from './follow-links'
 import { addListCommands } from './list-commands'
-import { renderMermaidPreview } from './mermaid-diagrams'
+import {
+  decideDiagramOnlyPerBlock,
+  renderMermaidPreview,
+  trackNewestBlock,
+} from './mermaid-diagrams'
 import { cursorSectionWatcher } from './outline'
 import { replaceRuleInputRule } from './rule-input-rule'
 import { configureShortcuts, editingShortcuts } from './shortcuts'
@@ -103,11 +107,11 @@ export function createEditor({
         // (KIMP-036 DR-SH-01.3).
         theme: codeHighlighting,
         // Find's highlights inside code blocks (KIMP-032 FR-FR-008).
-        extensions: [blockIndentUnit, codeBlockFindHighlights],
-        // Mermaid blocks show their diagram, and open showing only the diagram (KIMP-037 OQ-01).
-        // Only Mermaid blocks have a preview, so other blocks are unchanged.
+        extensions: [blockIndentUnit, codeBlockFindHighlights, trackNewestBlock],
+        // Mermaid blocks show their diagram (KIMP-037). Only Mermaid blocks have a preview, so
+        // other blocks are unchanged. Whether a block opens showing only the diagram is decided
+        // per block (`decideDiagramOnlyPerBlock`, below).
         renderPreview: renderMermaidPreview,
-        previewOnlyByDefault: true,
       },
       [Crepe.Feature.ImageBlock]: {
         // Without a workspace (tests), paths are given to the browser as they are.
@@ -152,6 +156,8 @@ export function createEditor({
   addLinkCommands(crepe.editor, links?.follow)
   if (links) crepe.editor.use(followLinksPlugin(links))
   addImageCommands(crepe.editor, imageOptions)
+  // Mermaid blocks open showing only the diagram, except one being written (KIMP-037 OQ-01).
+  crepe.editor.config(decideDiagramOnlyPerBlock)
   addCodeBlockCommands(crepe.editor)
   showUnsupportedContent(crepe.editor)
   crepe.editor.use(atPathDecorations)

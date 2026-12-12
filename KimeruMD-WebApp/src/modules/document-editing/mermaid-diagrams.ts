@@ -1,8 +1,12 @@
 // Mermaid diagrams (KIMP-037), drawn in the preview of Crepe's code blocks through its
 // `renderPreview` hook. Crepe shows the toggle between the diagram and the source, and opens
-// blocks showing only the diagram (`previewOnlyByDefault`, OQ-01). Drawing only reads the block's
-// text, so the Markdown is saved unchanged (DR-MM-02.2).
-import { EditorView } from '@codemirror/view'
+// blocks showing only the diagram (OQ-01), except a block being written (`startDiagramOnly`).
+// Drawing only reads the block's text, so the Markdown is saved unchanged (DR-MM-02.2).
+import { EditorView, ViewPlugin } from '@codemirror/view'
+import type { Ctx } from '@milkdown/kit/ctx'
+import { codeBlockConfig } from '@milkdown/kit/component/code-block'
+import { editorViewCtx } from '@milkdown/kit/core'
+import type { EditorView as ProseView } from '@milkdown/kit/prose/view'
 import type { Mermaid } from 'mermaid'
 
 /** How long the source must be left alone before the diagram is redrawn (DR-MM-02.1). */
@@ -107,4 +111,43 @@ export function renderMermaidPreview(
   if (view) setTimeout(start, redrawDelay)
   else start()
   return undefined
+}
+
+// --- Diagram only, or the source -----------------------------------------------------------------
+
+/** The CodeMirror most recently created for a code block: the block Crepe is setting up. */
+let newestBlock: EditorView | null = null
+
+/** A CodeMirror extension for Crepe's code blocks that records each one as it's created. */
+export const trackNewestBlock = ViewPlugin.define((view) => {
+  newestBlock = view
+  return {}
+})
+
+/**
+ * Whether the block Crepe is setting up opens showing only its diagram (OQ-01). A block that
+ * first appears with the cursor in it is one just created, and is being written: it shows its
+ * source, with the diagram below once there's something to draw. Blocks already in the file show
+ * only the diagram.
+ */
+export function startDiagramOnly(view: ProseView): boolean {
+  const { parent } = view.state.selection.$from
+  const writingIt =
+    view.hasFocus() &&
+    parent.type.name === 'code_block' &&
+    newestBlock?.state.doc.toString() === parent.textContent
+  return !writingIt
+}
+
+/**
+ * Crepe reads `previewOnlyByDefault` once per block, when it first sets the block up, just after
+ * creating its CodeMirror. Answering then lets each block decide (`startDiagramOnly`).
+ */
+export function decideDiagramOnlyPerBlock(ctx: Ctx) {
+  ctx.update(codeBlockConfig.key, (config) =>
+    Object.defineProperty({ ...config }, 'previewOnlyByDefault', {
+      enumerable: true,
+      get: () => startDiagramOnly(ctx.get(editorViewCtx)),
+    }),
+  )
 }
