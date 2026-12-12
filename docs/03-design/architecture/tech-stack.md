@@ -62,7 +62,7 @@ Documents are created, opened, edited, and saved directly through supported brow
 - Fallback: file upload and download for single files in other browsers. The folder features aren't available there.
 - Saving: autosave after a pause in editing and before switching files. A file is written only when its content changed.
 - External changes: browsers have no reliable file-watching API, so KimeruMD checks a file's modified time (and content when needed) against the copy it last loaded or saved.
-- Session state: nothing is kept between sessions (no IndexedDB or localStorage), except the theme choice in localStorage ([ADR-0005](../decisions/ADR-0005-remember-theme-choice.md)). KIMP-039 (session restore, Draft) will change this for the workspace once its ADR is agreed.
+- Session state: the theme choice is kept in localStorage ([ADR-0005](../decisions/ADR-0005-remember-theme-choice.md)), and the last workspace (folder or file handle, current file path, explorer layout) in IndexedDB ([ADR-0006](../decisions/ADR-0006-remember-workspace.md), KIMP-039). Nothing else is kept between sessions: no document text or unsaved edits.
 
 No relational or document database is required, so there is no ORM.
 
