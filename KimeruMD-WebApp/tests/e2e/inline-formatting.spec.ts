@@ -2,7 +2,7 @@
 // shortcuts and typing the markers. Each change is saved and checked against the file's lines.
 
 import { expect, type Page, test } from '@playwright/test'
-import { openWorkspace, readFile, treeItem } from './helpers.ts'
+import { activeEditor, openWorkspace, readFile, treeItem } from './helpers.ts'
 
 const DOC = [
   'Has **bold**, *italic*, ~~struck~~ and `code` text.',
@@ -13,8 +13,9 @@ const DOC = [
   '',
 ].join('\n')
 
-const editor = (page: Page) => page.locator('.ProseMirror')
-const paragraph = (page: Page, text: string) => page.locator('.ProseMirror p', { hasText: text })
+const editor = (page: Page) => activeEditor(page)
+const paragraph = (page: Page, text: string) =>
+  page.locator('[data-active] .ProseMirror p', { hasText: text })
 
 test.beforeEach(async ({ page }) => {
   await openWorkspace(page, { 'notes.md': DOC })

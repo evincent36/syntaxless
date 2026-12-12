@@ -69,7 +69,7 @@ Status is blank until work starts, 🔄 once development starts, and ✅ once th
 | [KIMP-022](../02-requirements/KIMP-022-commonmark-compatibility.md) | Maintain compatibility with CommonMark and supported Markdown extensions | Markdown Processing | ✅ |
 | [KIMP-023](../02-requirements/KIMP-023-unsupported-content.md) | Preserve unsupported Markdown content whenever possible to prevent unintended data loss | Markdown Processing | ✅ |
 | [KIMP-024](../02-requirements/KIMP-024-no-preview-pane.md) | Provide a seamless editing experience without requiring a separate Markdown preview pane | Document Editing | ✅ |
-| [KIMP-025](../02-requirements/KIMP-025-explorer.md) | Browse an opened folder in an explorer side panel (collapsible tree including dot-folders such as `.claude/`, file filter, current file highlighted, `.git` and `node_modules` hidden). The editor shows the file that has focus in the tree, one file at a time | Document Management | ✅ |
+| [KIMP-025](../02-requirements/KIMP-025-explorer.md) | Browse an opened folder in an explorer side panel (collapsible tree including dot-folders such as `.claude/`, file filter, current file highlighted, `.git` and `node_modules` hidden). Clicking a file opens it in the preview tab (KIMP-040) | Document Management | ✅ |
 | [KIMP-026](../02-requirements/KIMP-026-external-changes.md) | Detect files changed on disk by other tools (such as Claude Code), reload unedited files, and warn before overwriting external changes | Document Management | ✅ |
 | [KIMP-027](../02-requirements/KIMP-027-frontmatter-imports.md) | Preserve YAML frontmatter and Claude Code syntax such as `@path` imports | Markdown Processing | ✅ |
 | [KIMP-028](../02-requirements/KIMP-028-minimal-diff-save.md) | Save with minimal changes so Git diffs show only what was edited (line endings, final newline, list and table formatting) | Markdown Processing | ✅ |
@@ -84,7 +84,7 @@ Status is blank until work starts, 🔄 once development starts, and ✅ once th
 | [KIMP-037](../02-requirements/KIMP-037-mermaid-diagrams.md) | Render Mermaid diagrams in code blocks | Document Editing | |
 | [KIMP-038](../02-requirements/KIMP-038-theme.md) | Choose a light, dark or system theme | Document Editing | ✅ |
 | [KIMP-039](../02-requirements/KIMP-039-session-restore.md) | Restore the workspace (folder, current file, explorer layout) after a browser refresh or reopening the app | Document Management | ✅ |
-| [KIMP-040](../02-requirements/KIMP-040-tabs.md) | Open several files at once, each in a tab above the editor (ADR-0007) | Document Management | |
+| [KIMP-040](../02-requirements/KIMP-040-tabs.md) | Open several files at once, each in a tab above the editor (ADR-0007) | Document Management | ✅ |
 
 ## Delivery order
 
@@ -120,7 +120,7 @@ The Crepe round-trip spike isn't part of setup: it belongs to the Foundation fea
 
 ## Layout
 
-The explorer panel is on the left, the editor in the middle and the outline panel on the right. Both panels can be collapsed. Only one file is open at a time: the one that has focus in the explorer. KIMP-040 changes this to tabs above the editor ([ADR-0007](../03-design/decisions/ADR-0007-open-files-in-tabs.md)); until it's built, the rest of the docs describe one file at a time.
+The explorer panel is on the left, the editor in the middle and the outline panel on the right. Both panels can be collapsed. Open files are in tabs above the editor ([ADR-0007](../03-design/decisions/ADR-0007-open-files-in-tabs.md), KIMP-040): clicking a file in the explorer opens it in a reusable preview tab, and editing it or double-clicking keeps it open in a tab of its own.
 
 The explorer should look like the file panel in the Claude Code desktop app: see [`tree_view.png`](../02-requirements/tree_view.png). Its Git status badges (such as `M`) are out of scope, because a browser app can't read Git status.
 

@@ -34,4 +34,4 @@ Following links between docs (KIMP-029) is only half useful without a way back.
 
 ## Open questions
 
-None yet.
+- **OQ-01** How do Back and Forward work with tabs (KIMP-040)? One history for the whole window, moving between tabs and reopening closed files, or one history per tab, like a browser tab?

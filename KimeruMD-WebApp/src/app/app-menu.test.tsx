@@ -13,7 +13,7 @@ afterEach(() => {
   delete document.documentElement.dataset.theme
 })
 
-const editorText = () => document.querySelector('.ProseMirror')?.textContent ?? ''
+const editorText = () => document.querySelector('[data-active] .ProseMirror')?.textContent ?? ''
 const menuBar = () => screen.getByRole('menubar', { name: 'Menu bar' })
 const trigger = (name: string) => within(menuBar()).getByRole('menuitem', { name })
 const tree = () => screen.getByRole('tree')
@@ -87,6 +87,7 @@ describe('the menus (HLR-MN-01)', () => {
         'Open folder…Ctrl+O',
         'Open file…',
         'Quick open…Ctrl+P',
+        'Close tabAlt+W',
         'Close folder',
         'SaveCtrl+S',
         'Save a copy…Ctrl+Shift+S',
@@ -123,7 +124,7 @@ describe('the menus (HLR-MN-01)', () => {
         'Numbered listCtrl+Shift+7',
         'Task listCtrl+Shift+9',
       ],
-      View: ['ExplorerCtrl+Shift+E', 'Theme'],
+      View: ['ExplorerCtrl+Shift+E', 'Next tabAlt+PgDn', 'Previous tabAlt+PgUp', 'Theme'],
       Help: ['Keyboard shortcutsCtrl+/', 'About KimeruMD'],
     }
     for (const [menuName, items] of Object.entries(contents)) {
@@ -140,6 +141,8 @@ describe('the menus (HLR-MN-01)', () => {
     const view = openMenu('View')
     expect(menuItems(view).map((item) => item.textContent)).toEqual([
       'ExplorerCtrl+Shift+E',
+      'Next tabAlt+PgDn',
+      'Previous tabAlt+PgUp',
       'Theme',
     ])
   })
@@ -176,9 +179,11 @@ describe('menu items run the shared commands (DR-MN-01.3)', () => {
   it('Format > Heading 2 changes the block, and Ctrl+S saves it', async () => {
     const fs = await openNotes()
     await choose('Format', /^Heading 2/)
-    await waitFor(() => expect(document.querySelector('.ProseMirror h2')).not.toBeNull())
+    await waitFor(() =>
+      expect(document.querySelector('[data-active] .ProseMirror h2')).not.toBeNull(),
+    )
     // The focus is back in the editor.
-    expect(document.activeElement).toBe(document.querySelector('.ProseMirror'))
+    expect(document.activeElement).toBe(document.querySelector('[data-active] .ProseMirror'))
     fireEvent.keyDown(window, { key: 's', ctrlKey: true })
     await waitFor(() => expect(fs.read('notes.md')).toBe('## First line.\n'))
     expect(menuItem(openMenu('Format'), /^Heading 2/)).toHaveAttribute('aria-checked', 'true')
@@ -190,9 +195,11 @@ describe('menu items run the shared commands (DR-MN-01.3)', () => {
   it('Edit > Undo takes the change back', async () => {
     const fs = await openNotes()
     await choose('Insert', /^Bulleted list/)
-    await waitFor(() => expect(document.querySelector('.ProseMirror ul')).not.toBeNull())
+    await waitFor(() =>
+      expect(document.querySelector('[data-active] .ProseMirror ul')).not.toBeNull(),
+    )
     await choose('Edit', /^Undo/)
-    await waitFor(() => expect(document.querySelector('.ProseMirror ul')).toBeNull())
+    await waitFor(() => expect(document.querySelector('[data-active] .ProseMirror ul')).toBeNull())
     fireEvent.keyDown(window, { key: 's', ctrlKey: true })
     await waitFor(() => expect(fs.read('notes.md')).toBe('First line.\n'))
   })
@@ -258,7 +265,7 @@ describe('menu items run the shared commands (DR-MN-01.3)', () => {
     await waitFor(() => expect(screen.queryByRole('menu')).toBeNull())
     expect(document.documentElement.dataset.theme).toBe('dark')
     expect(localStorage.getItem('kimerumd.theme')).toBe('dark')
-    expect(document.activeElement).toBe(document.querySelector('.ProseMirror'))
+    expect(document.activeElement).toBe(document.querySelector('[data-active] .ProseMirror'))
     expect(within(openThemeMenu()).getByRole('menuitemradio', { name: 'Dark' })).toHaveAttribute(
       'aria-checked',
       'true',
@@ -278,7 +285,7 @@ describe('the menus from the keyboard (HLR-MN-02)', () => {
     fireEvent.keyDown(window, { key: 'F10' })
     expect(trigger('File')).toHaveFocus()
     fireEvent.keyDown(trigger('File'), { key: 'Escape' })
-    expect(document.activeElement).toBe(document.querySelector('.ProseMirror'))
+    expect(document.activeElement).toBe(document.querySelector('[data-active] .ProseMirror'))
   })
 
   it('Alt pressed and released on its own focuses the menu bar (OQ-02)', async () => {
@@ -291,7 +298,7 @@ describe('the menus from the keyboard (HLR-MN-02)', () => {
     // Alt again gives the focus back.
     fireEvent.keyDown(window, { key: 'Alt', altKey: true })
     fireEvent.keyUp(window, { key: 'Alt' })
-    expect(document.activeElement).toBe(document.querySelector('.ProseMirror'))
+    expect(document.activeElement).toBe(document.querySelector('[data-active] .ProseMirror'))
   })
 
   it('Alt with another key doesn’t focus the menu bar', async () => {
@@ -307,7 +314,7 @@ describe('the menus from the keyboard (HLR-MN-02)', () => {
     const menu = openMenu('Format')
     fireEvent.keyDown(menu, { key: 'Escape' })
     await waitFor(() => expect(screen.queryByRole('menu')).toBeNull())
-    expect(document.activeElement).toBe(document.querySelector('.ProseMirror'))
+    expect(document.activeElement).toBe(document.querySelector('[data-active] .ProseMirror'))
   })
 })
 

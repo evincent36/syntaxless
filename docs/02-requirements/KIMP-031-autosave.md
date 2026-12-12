@@ -9,7 +9,7 @@ Files save themselves, so switching files never asks "Save changes?". Every auto
 | HLR | Capability |
 |---|---|
 | HLR-AS-01 | Save automatically after editing pauses |
-| HLR-AS-02 | Save before leaving the current file |
+| HLR-AS-02 | Save before leaving a tab |
 | HLR-AS-03 | Never write when it isn't safe or needed |
 
 ## Detailed and functional requirements
@@ -20,11 +20,11 @@ Files save themselves, so switching files never asks "Save changes?". Every auto
 - **DR-AS-01.2** Autosaving doesn't move the cursor, interrupt typing or change the undo history.
 - **DR-AS-01.3** The status bar shows the save status (KIMP-003): "Unsaved changes" while waiting, "Saving…", then "Saved".
 
-### HLR-AS-02: Save before leaving the current file
+### HLR-AS-02: Save before leaving a tab
 
-- **DR-AS-02.1** Pending edits are saved before switching files (explorer focus or a followed link), opening another folder, or creating a new file. The switch waits for the save to finish.
-- **DR-AS-02.2** Pending edits are saved when the window loses focus or is hidden (for example when switching to the terminal running Claude Code).
-- **DR-AS-02.3** If edits are still unsaved when the tab is closed, the browser's "Leave site?" prompt is shown.
+- **DR-AS-02.1** Each tab autosaves after a pause in its own editing (KIMP-040 DR-TS-04.1). Pending edits are saved before switching tabs or opening another file (explorer focus, Quick open, a followed link or a new file), closing a tab, or opening another folder. The switch waits for the save to finish; a failed save leaves the tab open with its edits and doesn't stop the switch.
+- **DR-AS-02.2** Pending edits in every tab are saved when the window loses focus or is hidden (for example when switching to the terminal running Claude Code).
+- **DR-AS-02.3** If edits are still unsaved in any tab when the browser tab is closed, the browser's "Leave site?" prompt is shown.
 
 ### HLR-AS-03: Never write when it isn't safe or needed
 

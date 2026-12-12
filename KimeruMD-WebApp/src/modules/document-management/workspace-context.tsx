@@ -1,6 +1,6 @@
-// The workspace: the open folder, its Markdown tree, the current file and its save status
-// (KIMP-002, KIMP-003, KIMP-025), with autosave (KIMP-031) and external-change detection
-// (KIMP-026). The one React context for workspace state.
+// The workspace: the open folder, its Markdown tree, the open tabs and their save status
+// (KIMP-002, KIMP-003, KIMP-025, KIMP-040), with autosave (KIMP-031) and external-change detection
+// (KIMP-026) for every tab. The one React context for workspace state.
 
 import {
   type ReactNode,
@@ -69,10 +69,13 @@ import {
   type MarkdownSource,
   type Notice,
   type OpenFile,
+  type OpenMode,
   type PendingLargeFile,
   type Restorable,
   type SaveStatus,
   STATUS_NOTE_MS,
+  type TabCloseProblem,
+  type TabInfo,
   type Workspace,
   WorkspaceContext,
 } from './workspace'
@@ -82,6 +85,7 @@ import {
   type ExplorerLayout,
   forgetWorkspace,
   loadWorkspace,
+  type RememberedTab,
   type RememberedWorkspace,
   rememberWorkspace,
 } from './session-store'
@@ -92,9 +96,34 @@ interface LoadTarget {
   handle: FileSystemFileHandle
 }
 
+/** Where a load puts the file: a new or the preview tab (`mode`), or a tab already open (`tabId`). */
+interface LoadPlace {
+  mode?: OpenMode
+  tabId?: number
+  viewState?: EditorViewState | null
+}
+
+/** An open tab and everything kept for it while it's open (KIMP-040, ADR-0007). */
+interface Tab {
+  id: number
+  path: string
+  name: string
+  /** Null for an uploaded file, which can't be saved in place. */
+  handle: FileSystemFileHandle | null
+  preview: boolean
+  /** Null until the file is first shown (DR-TS-05.3). */
+  file: OpenFile | null
+  /** The text and modified time as last loaded or saved. */
+  saved: SavedCopy | null
+  status: SaveStatus
+  statusDetail: string | null
+  accessNeeded: boolean
+  conflict: Conflict | null
+}
+
 interface WorkspaceProviderProps {
-  /** The editor showing the current file. */
-  editor: RefObject<MarkdownSource | null>
+  /** Each open tab's editor, by tab id. */
+  editors: RefObject<Map<number, MarkdownSource>>
   children: ReactNode
 }
 
@@ -115,17 +144,84 @@ function treeSignature(nodes: TreeNode[]): string {
     .join('|')
 }
 
-export function WorkspaceProvider({ editor, children }: WorkspaceProviderProps) {
+function nameOf(path: string): string {
+  return path.slice(path.lastIndexOf('/') + 1)
+}
+
+/** A file's handle from its workspace path, or null if it no longer exists. */
+async function fileHandleAt(
+  root: FileSystemDirectoryHandle,
+  path: string,
+): Promise<FileSystemFileHandle | null> {
+  try {
+    return await (await parentFolder(root, path)).getFileHandle(nameOf(path))
+  } catch (error) {
+    if (isNotFound(error) || (error instanceof DOMException && error.name === 'TypeMismatchError'))
+      return null
+    throw error
+  }
+}
+
+/** The open tabs of a remembered folder, reading a record from before tabs as one tab. */
+function rememberedTabs(
+  workspace: Extract<RememberedWorkspace, { kind: 'folder' }>,
+): RememberedTab[] {
+  if (workspace.tabs) return workspace.tabs
+  return workspace.currentPath ? [{ path: workspace.currentPath, preview: false }] : []
+}
+
+/** KIMP-013: reading, listing and saving the images of the file at `filePath`. */
+function imagesService(
+  folder: FileSystemDirectoryHandle | null,
+  filePath: string | null,
+  urls: Map<string, { lastModified: number; url: string }>,
+  setNotice: (notice: Notice) => void,
+): EditorImages {
+  return {
+    resolve: async (src) => {
+      if (isUrl(src)) return src
+      const path = folder && filePath !== null ? resolveImagePath(filePath, src) : null
+      const image = path ? await readImageFile(folder!, path).catch(() => null) : null
+      if (!path || !image) return MISSING_IMAGE_URL
+      const cached = urls.get(path)
+      if (cached?.lastModified === image.lastModified) return cached.url
+      if (cached) URL.revokeObjectURL(cached.url)
+      const url = URL.createObjectURL(withImageType(image, path))
+      urls.set(path, { lastModified: image.lastModified, url })
+      return url
+    },
+    list: async () => {
+      if (!folder || filePath === null) return []
+      const paths = await listImageFiles(folder)
+      return paths.map((path) => relativePath(filePath, path))
+    },
+    save: async (image, fromClipboard) => {
+      if (!folder || filePath === null) {
+        // FR-IM-007: a single file has no folder to save the image in.
+        setNotice({
+          kind: 'warning',
+          message: 'Images can be pasted or dropped only when a folder is open.',
+        })
+        return null
+      }
+      try {
+        return await saveImageFile(folder, filePath, image, fromClipboard)
+      } catch (error) {
+        setNotice({ kind: 'error', message: `Couldn't save the image: ${errorMessage(error)}.` })
+        return null
+      }
+    },
+  }
+}
+
+export function WorkspaceProvider({ editors, children }: WorkspaceProviderProps) {
   const [folder, setFolder] = useState<FileSystemDirectoryHandle | null>(null)
   const [tree, setTree] = useState<TreeNode[]>([])
   const [scanning, setScanning] = useState(false)
-  const [file, setFile] = useState<OpenFile | null>(null)
-  const [status, setStatus] = useState<SaveStatus>('saved')
-  const [statusDetail, setStatusDetail] = useState<string | null>(null)
+  const [tabs, setTabsState] = useState<Tab[]>([])
+  const [activeId, setActiveIdState] = useState<number | null>(null)
   const [statusNote, setStatusNote] = useState<string | null>(null)
-  const [accessNeeded, setAccessNeeded] = useState(false)
   const [notice, setNotice] = useState<Notice | null>(null)
-  const [conflict, setConflictState] = useState<Conflict | null>(null)
   const [pendingLargeFile, setPendingLargeFile] = useState<PendingLargeFile | null>(null)
   // KIMP-034 FR-QO-002: the workspace files opened this session, most recent first.
   const [recentPaths, setRecentPaths] = useState<string[]>([])
@@ -138,12 +234,13 @@ export function WorkspaceProvider({ editor, children }: WorkspaceProviderProps) 
   // Async actions read the latest values through refs.
   const folderRef = useRef<FileSystemDirectoryHandle | null>(null)
   const treeRef = useRef<TreeNode[]>([])
-  const fileRef = useRef<OpenFile | null>(null)
-  const savedRef = useRef<SavedCopy | null>(null)
-  const conflictRef = useRef<Conflict | null>(null)
+  const tabsRef = useRef<Tab[]>([])
+  const activeIdRef = useRef<number | null>(null)
+  const nextTabIdRef = useRef(0)
   const loadIdRef = useRef(0)
-  const pendingTargetRef = useRef<LoadTarget | null>(null)
-  const autosaveTimer = useRef<number | undefined>(undefined)
+  const pendingRef = useRef<{ target: LoadTarget; place: LoadPlace } | null>(null)
+  // Each tab's autosave timer (KIMP-031 DR-AS-01.1, DR-TS-04.1).
+  const timersRef = useRef(new Map<number, number>())
   const noteTimer = useRef<number | undefined>(undefined)
   const checking = useRef(false)
   const rescanning = useRef(false)
@@ -169,22 +266,51 @@ export function WorkspaceProvider({ editor, children }: WorkspaceProviderProps) 
     return next
   }, [])
 
-  const setCurrentFile = useCallback((next: OpenFile | null) => {
-    fileRef.current = next
-    setFile(next)
-    if (next && folderRef.current) {
-      const path = next.path
+  const setTabs = useCallback((next: Tab[]) => {
+    tabsRef.current = next
+    setTabsState(next)
+  }, [])
+
+  const tabOf = useCallback(
+    (id: number | null) =>
+      id === null ? null : (tabsRef.current.find((tab) => tab.id === id) ?? null),
+    [],
+  )
+
+  const updateTab = useCallback(
+    (id: number, patch: Partial<Tab> | ((tab: Tab) => Partial<Tab>)) => {
+      setTabs(
+        tabsRef.current.map((tab) =>
+          tab.id === id ? { ...tab, ...(typeof patch === 'function' ? patch(tab) : patch) } : tab,
+        ),
+      )
+    },
+    [setTabs],
+  )
+
+  const setActive = useCallback((id: number | null) => {
+    activeIdRef.current = id
+    setActiveIdState(id)
+    const path = id === null ? null : tabsRef.current.find((tab) => tab.id === id)?.path
+    if (path && folderRef.current) {
       setRecentPaths((recent) =>
         recent[0] === path ? recent : [path, ...recent.filter((other) => other !== path)],
       )
     }
   }, [])
 
-  const setConflict = useCallback((next: Conflict | null) => {
-    conflictRef.current = next
-    setConflictState(next)
-    if (next) window.clearTimeout(autosaveTimer.current)
+  const clearTimer = useCallback((id: number) => {
+    window.clearTimeout(timersRef.current.get(id))
+    timersRef.current.delete(id)
   }, [])
+
+  const setConflict = useCallback(
+    (id: number, next: Conflict | null) => {
+      if (next) clearTimer(id)
+      updateTab(id, { conflict: next })
+    },
+    [clearTimer, updateTab],
+  )
 
   const showNote = useCallback((note: string) => {
     window.clearTimeout(noteTimer.current)
@@ -203,179 +329,337 @@ export function WorkspaceProvider({ editor, children }: WorkspaceProviderProps) 
     document.title = folder ? `${folder.name} - KimeruMD` : 'KimeruMD'
   }, [folder])
 
-  /** Whether the editor's text differs from the copy last loaded or saved. */
-  const hasEdits = useCallback(() => {
-    const saved = savedRef.current
-    return !!saved && (editor.current?.getMarkdown() ?? saved.text) !== saved.text
-  }, [editor])
+  /** Whether a tab's editor text differs from the copy last loaded or saved. */
+  const hasEdits = useCallback(
+    (id: number) => {
+      const saved = tabOf(id)?.saved
+      return !!saved && (editors.current?.get(id)?.getMarkdown() ?? saved.text) !== saved.text
+    },
+    [editors, tabOf],
+  )
 
-  /** Saves the current file if it has edits. True when it's safe to leave the file. */
-  const saveNow = useCallback(
-    async (ask: boolean): Promise<boolean> => {
-      window.clearTimeout(autosaveTimer.current)
-      const current = fileRef.current
-      const saved = savedRef.current
+  /** Saves a tab if it has edits. True when it's safe to leave or close it. */
+  const saveTab = useCallback(
+    async (id: number, ask: boolean): Promise<boolean> => {
+      clearTimer(id)
+      const tab = tabOf(id)
       // Files that can't be saved (read-only, or no file handle) never block leaving them.
-      if (!current || !saved || !current.handle || current.notUtf8) return true
+      if (!tab?.file || !tab.saved || !tab.handle || tab.file.notUtf8) return true
       // KIMP-026 DR-EC-03.3: nothing is written while the user hasn't chosen.
-      if (conflictRef.current) return !hasEdits()
+      if (tab.conflict) return !hasEdits(id)
       // The text is always compared, because the editor reports edits after a short delay.
-      const text = editor.current?.getMarkdown() ?? saved.text
-      if (text === saved.text) {
+      const text = editors.current?.get(id)?.getMarkdown() ?? tab.saved.text
+      if (text === tab.saved.text) {
         // Nothing to write: the edits were undone, or a failed save no longer matters.
-        setStatus((previous) =>
-          previous === 'unsaved' || previous === 'failed' ? 'saved' : previous,
-        )
-        setStatusDetail(null)
-        setAccessNeeded(false)
+        updateTab(id, (previous) => ({
+          status:
+            previous.status === 'unsaved' || previous.status === 'failed'
+              ? 'saved'
+              : previous.status,
+          statusDetail: null,
+          accessNeeded: false,
+        }))
         return true
       }
-      setStatus('saving')
-      const result = await saveFile(current.handle, text, saved, {
-        accessHandle: folderRef.current ?? current.handle,
+      updateTab(id, { status: 'saving' })
+      const loadId = tab.file.loadId
+      const result = await saveFile(tab.handle, text, tab.saved, {
+        accessHandle: folderRef.current ?? tab.handle,
         ask,
       })
-      if (fileRef.current !== current) return true
+      if (tabOf(id)?.file?.loadId !== loadId) return true
       switch (result.kind) {
         case 'unchanged':
         case 'written':
-          if (result.kind === 'written') savedRef.current = result.saved
-          setAccessNeeded(false)
-          setStatusDetail(null)
-          setStatus(hasEdits() ? 'unsaved' : 'saved')
+          if (result.kind === 'written') updateTab(id, { saved: result.saved })
+          updateTab(id, {
+            accessNeeded: false,
+            statusDetail: null,
+            status: hasEdits(id) ? 'unsaved' : 'saved',
+          })
           return true
         case 'changed-on-disk':
-          setConflict({ kind: 'changed' })
-          setStatus('changed-on-disk')
-          setStatusDetail(null)
-          return false
         case 'missing':
-          setConflict({ kind: 'deleted' })
-          setStatus('changed-on-disk')
-          setStatusDetail(null)
+          setConflict(id, { kind: result.kind === 'missing' ? 'deleted' : 'changed' })
+          updateTab(id, { status: 'changed-on-disk', statusDetail: null })
           return false
         case 'access-needed':
-          setAccessNeeded(true)
-          setStatus('failed')
-          setStatusDetail('access needed')
+          updateTab(id, { accessNeeded: true, status: 'failed', statusDetail: 'access needed' })
           return false
         case 'failed':
-          setStatus('failed')
-          setStatusDetail(result.reason)
+          updateTab(id, { status: 'failed', statusDetail: result.reason })
           return false
       }
     },
-    [editor, hasEdits, setConflict],
+    [editors, clearTimer, tabOf, hasEdits, updateTab, setConflict],
   )
 
   const save = useCallback(
-    (options?: { ask?: boolean }) => run(() => saveNow(options?.ask ?? false)),
-    [run, saveNow],
+    (options?: { ask?: boolean }) =>
+      run(async () => {
+        const id = activeIdRef.current
+        return id === null ? true : saveTab(id, options?.ask ?? false)
+      }),
+    [run, saveTab],
   )
 
+  /** DR-TS-04.1: the tab being left is saved. A failed save doesn't stop the switch. */
+  const saveActive = useCallback(async () => {
+    const id = activeIdRef.current
+    if (id !== null) await saveTab(id, false)
+  }, [saveTab])
+
+  /**
+   * Shows loaded bytes in a tab: reloading an open tab (`place.tabId`), filling the preview tab, or
+   * in a new tab to the right of the active one. Returns the tab's id.
+   */
   const showLoaded = useCallback(
     (
       target: { path: string; name: string; handle: FileSystemFileHandle | null },
       bytes: Uint8Array<ArrayBuffer>,
       lastModified: number,
-      viewState: EditorViewState | null = null,
-    ) => {
+      place: LoadPlace = {},
+    ): number => {
       const { text, isUtf8 } = decodeMarkdownFile(bytes)
-      window.clearTimeout(autosaveTimer.current)
       loadIdRef.current += 1
-      savedRef.current = { text, lastModified }
-      setConflict(null)
-      setCurrentFile({
+      const fields: Omit<Tab, 'id' | 'preview'> = {
         ...target,
-        loadedText: text,
-        loadId: loadIdRef.current,
-        notUtf8: !isUtf8,
-        viewState,
-      })
-      setStatus(isUtf8 && target.handle ? 'saved' : 'read-only')
-      setStatusDetail(target.handle ? null : 'this browser can’t save in place')
-      setAccessNeeded(false)
-      setNotice(
-        isUtf8
-          ? null
-          : {
-              kind: 'warning',
-              message: `${target.name} isn't valid UTF-8. It's open read-only and won't be saved.`,
-            },
-      )
+        file: {
+          ...target,
+          loadedText: text,
+          loadId: loadIdRef.current,
+          notUtf8: !isUtf8,
+          viewState: place.viewState ?? null,
+        },
+        saved: { text, lastModified },
+        status: isUtf8 && target.handle ? 'saved' : 'read-only',
+        statusDetail: target.handle ? null : 'this browser can’t save in place',
+        accessNeeded: false,
+        conflict: null,
+      }
+      let id: number
+      const reused =
+        place.tabId !== undefined
+          ? tabOf(place.tabId)
+          : place.mode === 'preview'
+            ? (tabsRef.current.find((tab) => tab.preview) ?? null)
+            : null
+      if (reused) {
+        id = reused.id
+        clearTimer(id)
+        updateTab(id, fields)
+      } else {
+        id = ++nextTabIdRef.current
+        const next = [...tabsRef.current]
+        const activeIndex = next.findIndex((tab) => tab.id === activeIdRef.current)
+        next.splice(activeIndex + 1, 0, { ...fields, id, preview: place.mode === 'preview' })
+        setTabs(next)
+      }
+      if (place.tabId === undefined) setActive(id)
+      if (id === activeIdRef.current) {
+        setNotice(
+          isUtf8
+            ? null
+            : {
+                kind: 'warning',
+                message: `${target.name} isn't valid UTF-8. It's open read-only and won't be saved.`,
+              },
+        )
+      }
+      return id
     },
-    [setCurrentFile, setConflict],
+    [tabOf, clearTimer, updateTab, setTabs, setActive],
   )
 
-  /** Loads a file into the editor. If it can't be read, the previous file stays open (FR-OP-008). */
+  /**
+   * Loads a file into a tab. If it can't be read, the tabs stay as they were (FR-OP-008). A tab
+   * being filled that no longer exists is reported as missing.
+   */
   const load = useCallback(
-    async (target: LoadTarget, force = false) => {
+    async (
+      target: LoadTarget,
+      place: LoadPlace,
+      force = false,
+    ): Promise<'loaded' | 'pending' | 'missing' | 'failed'> => {
       try {
         const disk = await readDiskFile(target.handle)
         if (disk.size > LARGE_FILE_BYTES && !force) {
-          pendingTargetRef.current = target
+          pendingRef.current = { target, place }
           setPendingLargeFile({ path: target.path, size: disk.size })
-          return
+          return 'pending'
         }
-        pendingTargetRef.current = null
+        pendingRef.current = null
         setPendingLargeFile(null)
-        showLoaded(target, disk.bytes, disk.lastModified)
+        // DR-TS-02.2: a preview tab with edits the editor hasn't reported yet is kept, not reused.
+        const preview = tabsRef.current.find((tab) => tab.preview)
+        if (place.mode === 'preview' && preview && hasEdits(preview.id))
+          updateTab(preview.id, { preview: false })
+        if (place.tabId === undefined) await saveActive()
+        showLoaded(target, disk.bytes, disk.lastModified, place)
+        return 'loaded'
       } catch (error) {
+        if (place.tabId !== undefined && isNotFound(error)) return 'missing'
         setNotice({
           kind: 'error',
           message: `Couldn't open ${target.path}: ${errorMessage(error)}.`,
         })
+        return 'failed'
       }
     },
-    [showLoaded],
+    [hasEdits, updateTab, saveActive, showLoaded],
   )
 
-  /** Shows the file as it is on disk, keeping the cursor's block and the scroll position. */
-  const reloadCurrent = useCallback(
-    (current: OpenFile, disk: DiskFile) => {
-      const viewState = editor.current?.getViewState?.() ?? null
-      showLoaded(current, disk.bytes, disk.lastModified, viewState)
-    },
-    [editor, showLoaded],
-  )
-
-  /** KIMP-026 HLR-EC-01: compares the current file on disk with the saved copy. */
-  const checkCurrentFile = useCallback(async () => {
-    const current = fileRef.current
-    const saved = savedRef.current
-    if (!current?.handle || !saved || conflictRef.current?.kind === 'deleted') return
-    let disk: DiskFile
-    try {
-      disk = await readDiskFile(current.handle)
-    } catch (error) {
-      // DR-EC-04.1: deleted or renamed by another tool. Other errors (such as lost access)
-      // show up when saving.
-      if (isNotFound(error) && fileRef.current === current) {
-        setConflict({ kind: 'deleted' })
-        setStatus('changed-on-disk')
-        setStatusDetail(null)
+  /** Closes a tab without saving it; the tab to its right (or left) becomes active (DR-TS-03.3). */
+  const removeTab = useCallback(
+    (id: number) => {
+      clearTimer(id)
+      const index = tabsRef.current.findIndex((tab) => tab.id === id)
+      if (index < 0) return
+      const next = tabsRef.current.filter((tab) => tab.id !== id)
+      setTabs(next)
+      if (pendingRef.current?.place.tabId === id) {
+        pendingRef.current = null
+        setPendingLargeFile(null)
       }
-      return
+      if (activeIdRef.current === id) setActive((next[index] ?? next[index - 1])?.id ?? null)
+    },
+    [clearTimer, setTabs, setActive],
+  )
+
+  /** Reads the active tab's file if it isn't loaded yet: a restored tab (DR-TS-05.3). */
+  const ensureActiveLoaded = useCallback(async () => {
+    for (;;) {
+      const tab = tabOf(activeIdRef.current)
+      if (!tab || tab.file) return
+      const result = tab.handle
+        ? await load({ path: tab.path, name: tab.name, handle: tab.handle }, { tabId: tab.id })
+        : 'missing'
+      // DR-TS-05.1: a file that no longer exists is skipped.
+      if (result !== 'missing') return
+      removeTab(tab.id)
     }
-    if (fileRef.current !== current || disk.lastModified === saved.lastModified) return
-    const onDisk = decodeMarkdownFile(disk.bytes)
-    // FR-EC-002: touched, not changed.
-    if (onDisk.text === saved.text && onDisk.isUtf8 === !current.notUtf8) {
-      savedRef.current = { ...saved, lastModified: disk.lastModified }
-      return
-    }
-    if (conflictRef.current) return
-    if (!hasEdits()) {
-      // DR-EC-02.1: no unsaved edits, so show the new content.
-      reloadCurrent(current, disk)
-      showNote('Reloaded: changed on disk')
-      return
-    }
-    // DR-EC-03.1: both changed. Autosave stops until the user chooses.
-    setConflict({ kind: 'changed' })
-    setStatus('changed-on-disk')
-    setStatusDetail(null)
-  }, [hasEdits, reloadCurrent, setConflict, showNote])
+  }, [tabOf, load, removeTab])
+
+  const activateNow = useCallback(
+    async (id: number) => {
+      if (!tabOf(id)) return
+      if (activeIdRef.current !== id) await saveActive()
+      if (!tabOf(id)) return
+      if (pendingRef.current) {
+        pendingRef.current = null
+        setPendingLargeFile(null)
+      }
+      setActive(id)
+      await ensureActiveLoaded()
+    },
+    [tabOf, saveActive, setActive, ensureActiveLoaded],
+  )
+
+  const activateTab = useCallback((id: number) => run(() => activateNow(id)), [run, activateNow])
+
+  const activateNextTab = useCallback(
+    (step: 1 | -1) =>
+      run(async () => {
+        const list = tabsRef.current
+        if (list.length < 2) return
+        const index = list.findIndex((tab) => tab.id === activeIdRef.current)
+        await activateNow(list[(index + step + list.length) % list.length].id)
+      }),
+    [run, activateNow],
+  )
+
+  const keepTab = useCallback((id: number) => updateTab(id, { preview: false }), [updateTab])
+
+  const moveTab = useCallback(
+    (id: number, index: number) => {
+      const moving = tabOf(id)
+      if (!moving) return
+      const next = tabsRef.current.filter((tab) => tab.id !== id)
+      next.splice(Math.max(0, Math.min(index, next.length)), 0, moving)
+      setTabs(next)
+    },
+    [tabOf, setTabs],
+  )
+
+  const closeTabs = useCallback(
+    (ids: number[], discard = false) =>
+      run(async () => {
+        const problems: TabCloseProblem[] = []
+        for (const id of ids) {
+          const tab = tabOf(id)
+          if (!tab) continue
+          // DR-TS-03.2: saved first; nothing is written without the user's choice.
+          if (!discard && !(await saveTab(id, false))) {
+            problems.push({
+              id,
+              path: tab.path,
+              reason: tabOf(id)?.conflict ? 'conflict' : 'failed',
+            })
+            continue
+          }
+          removeTab(id)
+        }
+        await ensureActiveLoaded()
+        return problems
+      }),
+    [run, tabOf, saveTab, removeTab, ensureActiveLoaded],
+  )
+
+  /** Shows a tab's file as it is on disk, keeping the cursor's block and the scroll position. */
+  const reloadTab = useCallback(
+    (id: number, disk: DiskFile) => {
+      const tab = tabOf(id)
+      if (!tab) return
+      const viewState = editors.current?.get(id)?.getViewState?.() ?? null
+      showLoaded(tab, disk.bytes, disk.lastModified, { tabId: id, viewState })
+    },
+    [editors, tabOf, showLoaded],
+  )
+
+  /** KIMP-026 HLR-EC-01: compares a tab's file on disk with its saved copy. */
+  const checkTab = useCallback(
+    async (id: number) => {
+      const tab = tabOf(id)
+      if (!tab?.file || !tab.handle || !tab.saved || tab.conflict?.kind === 'deleted') return
+      const loadId = tab.file.loadId
+      const stillShown = () => tabOf(id)?.file?.loadId === loadId
+      let disk: DiskFile
+      try {
+        disk = await readDiskFile(tab.handle)
+      } catch (error) {
+        // DR-EC-04.1: deleted or renamed by another tool. Other errors (such as lost access)
+        // show up when saving.
+        if (isNotFound(error) && stillShown()) {
+          setConflict(id, { kind: 'deleted' })
+          updateTab(id, { status: 'changed-on-disk', statusDetail: null })
+        }
+        return
+      }
+      const saved = tabOf(id)?.saved
+      if (!stillShown() || !saved || disk.lastModified === saved.lastModified) return
+      const onDisk = decodeMarkdownFile(disk.bytes)
+      // FR-EC-002: touched, not changed.
+      if (onDisk.text === saved.text && onDisk.isUtf8 === !tab.file.notUtf8) {
+        updateTab(id, { saved: { ...saved, lastModified: disk.lastModified } })
+        return
+      }
+      if (tabOf(id)?.conflict) return
+      if (!hasEdits(id)) {
+        // DR-EC-02.1, DR-TS-04.2: no unsaved edits, so show the new content.
+        reloadTab(id, disk)
+        showNote(
+          id === activeIdRef.current
+            ? 'Reloaded: changed on disk'
+            : `Reloaded ${tab.name}: changed on disk`,
+        )
+        return
+      }
+      // DR-EC-03.1: both changed. Autosave stops until the user chooses.
+      setConflict(id, { kind: 'changed' })
+      updateTab(id, { status: 'changed-on-disk', statusDetail: null })
+    },
+    [tabOf, hasEdits, reloadTab, setConflict, updateTab, showNote],
+  )
 
   /** KIMP-025 HLR-XP-04: picks up files and folders created, deleted or renamed by other tools. */
   const rescanTree = useCallback(async () => {
@@ -406,81 +690,72 @@ export function WorkspaceProvider({ editor, children }: WorkspaceProviderProps) 
     }
   }, [isKept, setTreeIfChanged])
 
-  /** FR-EC-001: one round of checks. Skipped while the previous one is still running. */
+  /** FR-EC-001, DR-TS-04.2: one round of checks of every open tab. Skipped while one is running. */
   const checkNow = useCallback(async () => {
     if (checking.current) return
     checking.current = true
     try {
-      await run(checkCurrentFile)
+      await run(async () => {
+        for (const tab of tabsRef.current) await checkTab(tab.id)
+      })
     } finally {
       checking.current = false
     }
     void rescanTree()
-  }, [run, checkCurrentFile, rescanTree])
+  }, [run, checkTab, rescanTree])
 
-  const leaveCurrentFile = useCallback(async (): Promise<boolean> => {
-    if (await saveNow(false)) return true
-    const current = fileRef.current
-    setNotice({
-      kind: 'error',
-      message: conflictRef.current
-        ? `${current?.path ?? 'The current file'} has unsaved edits and changed on disk. Choose what to do in the banner first.`
-        : `${current?.path ?? 'The current file'} couldn't be saved, so it's still open. Resolve the save problem first.`,
-    })
-    return false
-  }, [saveNow])
+  /** Saves every tab before they all close. False, with a notice, if one can't be saved. */
+  const leaveAllTabs = useCallback(async (): Promise<boolean> => {
+    for (const tab of tabsRef.current) {
+      if (await saveTab(tab.id, false)) continue
+      // The tab that's blocking is shown, with its banner or status.
+      setActive(tab.id)
+      setNotice({
+        kind: 'error',
+        message: tabOf(tab.id)?.conflict
+          ? `${tab.path} has unsaved edits and changed on disk. Choose what to do in the banner first.`
+          : `${tab.path} couldn't be saved, so it's still open. Resolve the save problem first.`,
+      })
+      return false
+    }
+    return true
+  }, [saveTab, setActive, tabOf])
+
+  const clearTabs = useCallback(() => {
+    for (const id of timersRef.current.keys()) clearTimer(id)
+    setTabs([])
+    setActive(null)
+    pendingRef.current = null
+    setPendingLargeFile(null)
+  }, [clearTimer, setTabs, setActive])
 
   const selectFile = useCallback(
-    (path: string) =>
+    (path: string, mode: OpenMode = 'permanent') =>
       run(async () => {
-        if (fileRef.current?.path === path && !pendingTargetRef.current) return
+        // FR-TS-001: a file with a tab already is shown in that tab.
+        const open = tabsRef.current.find((tab) => tab.path === path)
+        if (open) {
+          if (mode === 'permanent' && open.preview) updateTab(open.id, { preview: false })
+          await activateNow(open.id)
+          return
+        }
         const node = findNode(treeRef.current, path)
         if (!node || node.kind !== 'file') return
-        if (!(await leaveCurrentFile())) return
-        await load({ path: node.path, name: node.name, handle: node.handle })
+        await load({ path: node.path, name: node.name, handle: node.handle }, { mode })
       }),
-    [run, leaveCurrentFile, load],
-  )
-
-  const clearCurrentFile = useCallback(() => {
-    window.clearTimeout(autosaveTimer.current)
-    setCurrentFile(null)
-    savedRef.current = null
-    setConflict(null)
-    setStatus('saved')
-    setStatusDetail(null)
-    setAccessNeeded(false)
-  }, [setCurrentFile, setConflict])
-
-  /** Opens a file of the folder by its path, for a restore. A missing file opens nothing (DR-SR-02.4). */
-  const loadPath = useCallback(
-    async (root: FileSystemDirectoryHandle, path: string) => {
-      const name = path.slice(path.lastIndexOf('/') + 1)
-      let handle: FileSystemFileHandle
-      try {
-        handle = await (await parentFolder(root, path)).getFileHandle(name)
-      } catch (error) {
-        const gone =
-          isNotFound(error) || (error instanceof DOMException && error.name === 'TypeMismatchError')
-        if (!gone)
-          setNotice({ kind: 'error', message: `Couldn't open ${path}: ${errorMessage(error)}.` })
-        return
-      }
-      await load({ path, name, handle })
-    },
-    [load],
+    [run, updateTab, activateNow, load],
   )
 
   /**
-   * Makes a folder the workspace, once the current file is saved. With `restore`, also brings back
-   * the explorer layout and the current file (KIMP-039). False if the folder couldn't be opened.
+   * Makes a folder the workspace, once every tab is saved. With `restore`, also brings back the
+   * explorer layout and the open tabs (KIMP-039, DR-TS-05.1). False if the folder couldn't be opened.
    */
   const openFolderHandle = useCallback(
     async (
       picked: FileSystemDirectoryHandle,
-      restore?: { currentPath: string | null; layout: ExplorerLayout },
+      restore?: { tabs: RememberedTab[]; activePath: string | null; layout: ExplorerLayout },
     ): Promise<boolean> => {
-      if (!(await leaveCurrentFile())) return false
+      if (!(await leaveAllTabs())) return false
       let shallow: TreeNode[]
       try {
         shallow = await listFolder(picked)
@@ -500,9 +775,7 @@ export function WorkspaceProvider({ editor, children }: WorkspaceProviderProps) 
       if (restore) setRestoredLayout(restore.layout)
       setRecentPaths([])
       setFolder(picked)
-      clearCurrentFile()
-      pendingTargetRef.current = null
-      setPendingLargeFile(null)
+      clearTabs()
       setNotice(null)
       treeRef.current = shallow
       setTree(shallow)
@@ -522,10 +795,46 @@ export function WorkspaceProvider({ editor, children }: WorkspaceProviderProps) 
           rescanning.current = false
           if (folderRef.current === picked) setScanning(false)
         })
-      if (restore?.currentPath) await loadPath(picked, restore.currentPath)
+      if (restore && restore.tabs.length > 0) {
+        // DR-TS-05.1 and DR-TS-05.3: every tab comes back in its order; only the active one is
+        // read now. A file that no longer exists is skipped.
+        const restored: Tab[] = []
+        for (const remembered of restore.tabs) {
+          let handle: FileSystemFileHandle | null
+          try {
+            handle = await fileHandleAt(picked, remembered.path)
+          } catch (error) {
+            setNotice({
+              kind: 'error',
+              message: `Couldn't open ${remembered.path}: ${errorMessage(error)}.`,
+            })
+            continue
+          }
+          if (!handle || restored.some((tab) => tab.path === remembered.path)) continue
+          restored.push({
+            id: ++nextTabIdRef.current,
+            path: remembered.path,
+            name: nameOf(remembered.path),
+            handle,
+            preview: remembered.preview,
+            file: null,
+            saved: null,
+            status: 'saved',
+            statusDetail: null,
+            accessNeeded: false,
+            conflict: null,
+          })
+        }
+        setTabs(restored)
+        const active = restored.find((tab) => tab.path === restore.activePath) ?? restored[0]
+        if (active) {
+          setActive(active.id)
+          await ensureActiveLoaded()
+        }
+      }
       return true
     },
-    [leaveCurrentFile, clearCurrentFile, loadPath],
+    [leaveAllTabs, clearTabs, setTabs, setActive, ensureActiveLoaded],
   )
 
   const openFolder = useCallback(async () => {
@@ -554,10 +863,16 @@ export function WorkspaceProvider({ editor, children }: WorkspaceProviderProps) 
     })
   }, [run, openFolderHandle])
 
-  /** Leaves any workspace and opens one file on its own (HLR-OP-03). */
+  /**
+   * Opens files on their own (HLR-OP-03). A folder workspace is left first, closing its tabs;
+   * single files already open stay in their tabs (KIMP-040 DR-TS-05.2).
+   */
   const openSingle = useCallback(
     async (show: () => Promise<void>) => {
-      if (!(await leaveCurrentFile())) return
+      if (folderRef.current) {
+        if (!(await leaveAllTabs())) return
+        clearTabs()
+      }
       folderRef.current = null
       treeRef.current = []
       keptFoldersRef.current = new Set()
@@ -569,7 +884,21 @@ export function WorkspaceProvider({ editor, children }: WorkspaceProviderProps) 
       setScanning(false)
       await show()
     },
-    [leaveCurrentFile],
+    [leaveAllTabs, clearTabs],
+  )
+
+  /** Opens a picked single file in a tab of its own, or shows its tab if it has one (FR-TS-001). */
+  const openSingleHandle = useCallback(
+    async (handle: FileSystemFileHandle) => {
+      for (const tab of tabsRef.current) {
+        if (tab.handle && (await tab.handle.isSameEntry(handle))) {
+          await activateNow(tab.id)
+          return
+        }
+      }
+      await load({ path: handle.name, name: handle.name, handle }, { mode: 'permanent' })
+    },
+    [activateNow, load],
   )
 
   const openFile = useCallback(async () => {
@@ -582,24 +911,24 @@ export function WorkspaceProvider({ editor, children }: WorkspaceProviderProps) 
     }
     if (!handle) return
     const picked = handle
-    await run(() =>
-      openSingle(() => load({ path: picked.name, name: picked.name, handle: picked })),
-    )
-  }, [run, openSingle, load])
+    await run(() => openSingle(() => openSingleHandle(picked)))
+  }, [run, openSingle, openSingleHandle])
 
   const openUploadedFile = useCallback(
     (upload: File) =>
       run(() =>
         openSingle(async () => {
           const bytes = new Uint8Array(await upload.arrayBuffer())
+          await saveActive()
           showLoaded(
             { path: upload.name, name: upload.name, handle: null },
             bytes,
             upload.lastModified,
+            { mode: 'permanent' },
           )
         }),
       ),
-    [run, openSingle, showLoaded],
+    [run, openSingle, saveActive, showLoaded],
   )
 
   /** KIMP-039: opens a remembered workspace the browser has granted access to. */
@@ -607,7 +936,8 @@ export function WorkspaceProvider({ editor, children }: WorkspaceProviderProps) 
     async (remembered: RememberedWorkspace) => {
       if (remembered.kind === 'folder') {
         const opened = await openFolderHandle(remembered.handle, {
-          currentPath: remembered.currentPath,
+          tabs: rememberedTabs(remembered),
+          activePath: remembered.currentPath,
           layout: remembered.explorer,
         })
         // DR-SR-02.3: a folder that's gone or can't be read is forgotten.
@@ -617,8 +947,12 @@ export function WorkspaceProvider({ editor, children }: WorkspaceProviderProps) 
       const handle = remembered.handle
       layoutRef.current = remembered.explorer
       setRestoredLayout(remembered.explorer)
-      await openSingle(() => load({ path: handle.name, name: handle.name, handle }))
-      if (!fileRef.current && !pendingTargetRef.current) void forgetWorkspace()
+      await openSingle(() =>
+        load({ path: handle.name, name: handle.name, handle }, { mode: 'permanent' }).then(
+          () => undefined,
+        ),
+      )
+      if (tabsRef.current.length === 0 && !pendingRef.current) void forgetWorkspace()
     },
     [openFolderHandle, openSingle, load],
   )
@@ -674,11 +1008,11 @@ export function WorkspaceProvider({ editor, children }: WorkspaceProviderProps) 
     await run(() => restore(remembered))
   }, [run, restore])
 
-  /** KIMP-039 HLR-SR-04: saves, returns to the start screen and forgets the workspace. */
+  /** KIMP-039 HLR-SR-04, DR-TS-03.4: saves, closes every tab, and forgets the workspace. */
   const closeWorkspace = useCallback(
     () =>
       run(async () => {
-        if (!(await leaveCurrentFile())) return
+        if (!(await leaveAllTabs())) return
         folderRef.current = null
         treeRef.current = []
         keptFoldersRef.current = new Set()
@@ -688,40 +1022,41 @@ export function WorkspaceProvider({ editor, children }: WorkspaceProviderProps) 
         setFolder(null)
         setTree([])
         setScanning(false)
-        clearCurrentFile()
-        pendingTargetRef.current = null
-        setPendingLargeFile(null)
+        clearTabs()
         setNotice(null)
         await forgetWorkspace()
       }),
-    [run, leaveCurrentFile, clearCurrentFile],
+    [run, leaveAllTabs, clearTabs],
   )
 
-  /** DR-SR-01.1: remembers the open workspace, its current file and the explorer layout. */
+  /** DR-SR-01.1, DR-TS-05.1: remembers the workspace, its tabs and the explorer layout. */
   const persist = useCallback(() => {
     const root = folderRef.current
-    const current = fileRef.current
+    const active = tabOf(activeIdRef.current)
     const explorer = layoutRef.current
     if (root) {
       void rememberWorkspace({
         kind: 'folder',
         handle: root,
-        currentPath: current?.path ?? null,
+        currentPath: active?.path ?? null,
+        tabs: tabsRef.current.map((tab) => ({ path: tab.path, preview: tab.preview })),
         explorer,
       })
-    } else if (current?.handle) {
-      void rememberWorkspace({ kind: 'file', handle: current.handle, currentPath: null, explorer })
-    } else if (current) {
+    } else if (active?.handle) {
+      // DR-TS-05.2: of single files, only the active one is remembered.
+      void rememberWorkspace({ kind: 'file', handle: active.handle, currentPath: null, explorer })
+    } else if (active) {
       // DR-SR-02.5: an uploaded file has no handle to remember.
       void forgetWorkspace()
     }
-  }, [])
+  }, [tabOf])
 
-  const fileHandle = file?.handle ?? null
-  const currentPath = file?.path ?? null
+  const activeTab = tabs.find((tab) => tab.id === activeId) ?? null
+  const tabsSignature = tabs.map((tab) => `${tab.path}${tab.preview ? '*' : ''}`).join('|')
+  const activeHandle = activeTab?.handle ?? null
   useEffect(() => {
     persist()
-  }, [folder, currentPath, fileHandle, persist])
+  }, [folder, tabsSignature, activeId, activeHandle, persist])
 
   const explorerLayout = useCallback(() => layoutRef.current, [])
   const rememberLayout = useCallback(
@@ -735,102 +1070,119 @@ export function WorkspaceProvider({ editor, children }: WorkspaceProviderProps) 
   const grantAccess = useCallback(
     () =>
       run(async () => {
-        const handle = folderRef.current ?? fileRef.current?.handle
-        if (!handle || !(await hasAccess(handle, true))) return
-        setAccessNeeded(false)
-        await saveNow(false)
+        const tab = tabOf(activeIdRef.current)
+        const handle = folderRef.current ?? tab?.handle
+        if (!tab || !handle || !(await hasAccess(handle, true))) return
+        updateTab(tab.id, { accessNeeded: false })
+        await saveTab(tab.id, false)
       }),
-    [run, saveNow],
+    [run, tabOf, updateTab, saveTab],
   )
 
-  /** KIMP-031 DR-AS-01.1: called when the editor reports a change; autosaves after a pause. */
-  const markEdited = useCallback(() => {
-    const current = fileRef.current
-    if (!current?.handle || current.notUtf8) return
-    window.clearTimeout(autosaveTimer.current)
-    const edited = hasEdits()
-    // Only between saves: a save in progress, a failed save or a conflict sets the status itself.
-    setStatus((previous) =>
-      previous === 'saved' || previous === 'unsaved' ? (edited ? 'unsaved' : 'saved') : previous,
-    )
-    // DR-AS-03.3: a failed save is retried on the next pause. DR-EC-03.1: not during a conflict.
-    if (edited && !conflictRef.current) {
-      autosaveTimer.current = window.setTimeout(() => void save(), AUTOSAVE_DELAY_MS)
-    }
-  }, [hasEdits, save])
+  /** KIMP-031 DR-AS-01.1, DR-TS-04.1: a tab's editor reports a change; autosave after a pause. */
+  const markEdited = useCallback(
+    (id: number) => {
+      const tab = tabOf(id)
+      if (!tab?.file || !tab.handle || tab.file.notUtf8) return
+      clearTimer(id)
+      const edited = hasEdits(id)
+      // Only between saves: a save in progress, a failed save or a conflict sets the status
+      // itself. DR-TS-02.2: an edit makes the preview tab permanent.
+      updateTab(id, (previous) => ({
+        status:
+          previous.status === 'saved' || previous.status === 'unsaved'
+            ? edited
+              ? 'unsaved'
+              : 'saved'
+            : previous.status,
+        preview: previous.preview && !edited,
+      }))
+      // DR-AS-03.3: a failed save is retried on the next pause. DR-EC-03.1: not during a conflict.
+      if (edited && !tab.conflict) {
+        timersRef.current.set(
+          id,
+          window.setTimeout(() => void run(() => saveTab(id, false)), AUTOSAVE_DELAY_MS),
+        )
+      }
+    },
+    [tabOf, clearTimer, hasEdits, updateTab, run, saveTab],
+  )
 
   // FR-EC-006: discard my edits and load the file as it is on disk.
   const reloadFromDisk = useCallback(
     () =>
       run(async () => {
-        const current = fileRef.current
-        if (!current?.handle) return
+        const tab = tabOf(activeIdRef.current)
+        if (!tab?.handle) return
         try {
-          reloadCurrent(current, await readDiskFile(current.handle))
+          reloadTab(tab.id, await readDiskFile(tab.handle))
         } catch (error) {
-          if (isNotFound(error)) setConflict({ kind: 'deleted' })
+          if (isNotFound(error)) setConflict(tab.id, { kind: 'deleted' })
           else setNotice({ kind: 'error', message: `Couldn't reload: ${errorMessage(error)}.` })
         }
       }),
-    [run, reloadCurrent, setConflict],
+    [run, tabOf, reloadTab, setConflict],
   )
 
   /** Writes my version, ignoring what's on disk (Keep mine, Save again). */
   const writeMine = useCallback(
-    async (handle: FileSystemFileHandle) => {
-      const current = fileRef.current
-      const saved = savedRef.current
-      if (!current || !saved) return false
-      const text = editor.current?.getMarkdown() ?? saved.text
-      setStatus('saving')
-      const result = await saveFile(handle, text, saved, {
+    async (id: number, handle: FileSystemFileHandle) => {
+      const tab = tabOf(id)
+      if (!tab?.file || !tab.saved) return false
+      const text = editors.current?.get(id)?.getMarkdown() ?? tab.saved.text
+      updateTab(id, { status: 'saving' })
+      const result = await saveFile(handle, text, tab.saved, {
         accessHandle: folderRef.current ?? handle,
         ask: true,
         force: true,
       })
       if (result.kind !== 'written') {
-        setStatus('failed')
-        setStatusDetail(result.kind === 'failed' ? result.reason : 'access needed')
-        setAccessNeeded(result.kind === 'access-needed')
+        updateTab(id, {
+          status: 'failed',
+          statusDetail: result.kind === 'failed' ? result.reason : 'access needed',
+          accessNeeded: result.kind === 'access-needed',
+        })
         return false
       }
-      savedRef.current = result.saved
-      setConflict(null)
-      setStatusDetail(null)
-      setAccessNeeded(false)
-      setStatus(hasEdits() ? 'unsaved' : 'saved')
+      updateTab(id, {
+        saved: result.saved,
+        conflict: null,
+        statusDetail: null,
+        accessNeeded: false,
+      })
+      updateTab(id, { status: hasEdits(id) ? 'unsaved' : 'saved' })
       return true
     },
-    [editor, hasEdits, setConflict],
+    [editors, tabOf, updateTab, hasEdits],
   )
 
   // FR-EC-007: overwrite the file with my version.
   const keepMine = useCallback(
     () =>
       run(async () => {
-        const current = fileRef.current
-        if (current?.handle) await writeMine(current.handle)
+        const tab = tabOf(activeIdRef.current)
+        if (tab?.handle) await writeMine(tab.id, tab.handle)
       }),
-    [run, writeMine],
+    [run, tabOf, writeMine],
   )
 
   // FR-EC-008: write my version next to the original, then reload the original.
   const saveMineAsCopy = useCallback(
     () =>
       run(async () => {
-        const current = fileRef.current
+        const tab = tabOf(activeIdRef.current)
         const root = folderRef.current
-        if (!current?.handle || !root) return
-        const text = editor.current?.getMarkdown() ?? current.loadedText
+        if (!tab?.handle || !tab.file || !root) return
+        const text = editors.current?.get(tab.id)?.getMarkdown() ?? tab.file.loadedText
         let copyPath: string
         try {
-          const dir = await parentFolder(root, current.path)
-          const name = await conflictCopyName(dir, current.name)
+          const dir = await parentFolder(root, tab.path)
+          const name = await conflictCopyName(dir, tab.name)
           await writeDiskFile(
             await dir.getFileHandle(name, { create: true }),
             encodeMarkdownFile(text),
           )
-          copyPath = current.path.slice(0, current.path.length - current.name.length) + name
+          copyPath = tab.path.slice(0, tab.path.length - tab.name.length) + name
         } catch (error) {
           setNotice({
             kind: 'error',
@@ -839,30 +1191,33 @@ export function WorkspaceProvider({ editor, children }: WorkspaceProviderProps) 
           return
         }
         try {
-          reloadCurrent(current, await readDiskFile(current.handle))
+          reloadTab(tab.id, await readDiskFile(tab.handle))
         } catch {
-          setConflict({ kind: 'deleted' })
+          setConflict(tab.id, { kind: 'deleted' })
         }
         setNotice({ kind: 'info', message: `Your version was saved as ${copyPath}.` })
         void rescanTree()
       }),
-    [editor, run, reloadCurrent, rescanTree, setConflict],
+    [editors, run, tabOf, reloadTab, rescanTree, setConflict],
   )
 
   // KIMP-004 HLR-EX-01. Not queued: it doesn't touch the open file, and the browser shows the
   // save dialog only straight after the click or key press.
   const saveACopy = useCallback(async () => {
-    const current = fileRef.current
-    if (!current || current.notUtf8) return
+    const tab = tabOf(activeIdRef.current)
+    const current = tab?.file
+    if (!tab || !current || current.notUtf8) return
     // FR-EX-002: exactly what a save would write.
-    const bytes = encodeMarkdownFile(editor.current?.getMarkdown() ?? current.loadedText)
+    const bytes = encodeMarkdownFile(
+      editors.current?.get(tab.id)?.getMarkdown() ?? current.loadedText,
+    )
     if (!supportsSaveFilePicker()) {
-      downloadFile(current.name, bytes)
+      downloadFile(tab.name, bytes)
       return
     }
     let target: FileSystemFileHandle | null
     try {
-      target = await pickCopyLocation(current.name, current.handle)
+      target = await pickCopyLocation(tab.name, tab.handle)
     } catch (error) {
       setNotice({ kind: 'error', message: `Couldn't save a copy: ${errorMessage(error)}.` })
       return
@@ -870,8 +1225,8 @@ export function WorkspaceProvider({ editor, children }: WorkspaceProviderProps) 
     // FR-EX-004: cancelled.
     if (!target) return
     // The open file itself was chosen: that's a save, with its external-change check.
-    if (current.handle && (await target.isSameEntry(current.handle))) {
-      await save({ ask: true })
+    if (tab.handle && (await target.isSameEntry(tab.handle))) {
+      await run(() => saveTab(tab.id, true))
       return
     }
     try {
@@ -882,56 +1237,66 @@ export function WorkspaceProvider({ editor, children }: WorkspaceProviderProps) 
     }
     setNotice({ kind: 'info', message: `Saved a copy as ${target.name}.` })
     if (folderRef.current) void rescanTree()
-  }, [editor, save, rescanTree])
+  }, [editors, tabOf, run, saveTab, rescanTree])
 
   // DR-EC-04.1 Save again: recreate the file at the same path with my version.
   const saveAgain = useCallback(
     () =>
       run(async () => {
-        const current = fileRef.current
+        const tab = tabOf(activeIdRef.current)
         const root = folderRef.current
-        if (!current?.handle) return
-        let handle = current.handle
+        if (!tab?.handle || !tab.file) return
+        let handle = tab.handle
         if (root) {
           try {
-            const dir = await parentFolder(root, current.path)
-            handle = await dir.getFileHandle(current.name, { create: true })
+            const dir = await parentFolder(root, tab.path)
+            handle = await dir.getFileHandle(tab.name, { create: true })
           } catch (error) {
             setNotice({ kind: 'error', message: `Couldn't save again: ${errorMessage(error)}.` })
             return
           }
         }
-        if (!(await writeMine(handle))) return
-        setCurrentFile({ ...current, handle })
+        if (!(await writeMine(tab.id, handle))) return
+        updateTab(tab.id, (current) => ({
+          handle,
+          file: current.file && { ...current.file, handle },
+        }))
         void rescanTree()
       }),
-    [run, writeMine, setCurrentFile, rescanTree],
+    [run, tabOf, writeMine, updateTab, rescanTree],
   )
 
-  // DR-EC-04.1 Close: drop the deleted file from the editor.
+  // DR-EC-04.1 Close: drop the deleted file's tab.
   const closeFile = useCallback(
     () =>
       run(async () => {
-        clearCurrentFile()
+        const id = activeIdRef.current
+        if (id === null) return
+        removeTab(id)
+        await ensureActiveLoaded()
       }),
-    [run, clearCurrentFile],
+    [run, removeTab, ensureActiveLoaded],
   )
 
   // KIMP-026 FR-EC-001 and DR-EC-01.2: check every 2 seconds while visible, and on focus.
-  // KIMP-031 DR-AS-02.2 and DR-AS-02.3: save when the window loses focus or is hidden, and warn
-  // before closing the tab with unsaved edits.
+  // KIMP-031 DR-AS-02.2 and DR-AS-02.3, DR-TS-04.3: save every edited tab when the window loses
+  // focus or is hidden, and warn before closing the page with unsaved edits in any tab.
   useEffect(() => {
     const flush = () => {
-      if (!fileRef.current?.handle || conflictRef.current || !hasEdits()) return
-      void save()
+      for (const tab of tabsRef.current) {
+        if (!tab.handle || tab.conflict || !hasEdits(tab.id)) continue
+        void run(() => saveTab(tab.id, false))
+      }
     }
     const tick = () => {
       if (document.visibilityState === 'visible') void checkNow()
     }
     const onVisibility = () => (document.visibilityState === 'hidden' ? flush() : tick())
     const onBeforeUnload = (event: BeforeUnloadEvent) => {
-      const current = fileRef.current
-      if (!current || current.notUtf8 || !hasEdits()) return
+      const edited = tabsRef.current.some(
+        (tab) => tab.file && !tab.file.notUtf8 && hasEdits(tab.id),
+      )
+      if (!edited) return
       event.preventDefault()
       event.returnValue = ''
     }
@@ -947,15 +1312,15 @@ export function WorkspaceProvider({ editor, children }: WorkspaceProviderProps) 
       document.removeEventListener('visibilitychange', onVisibility)
       window.removeEventListener('beforeunload', onBeforeUnload)
     }
-  }, [checkNow, hasEdits, save])
+  }, [checkNow, hasEdits, run, saveTab])
 
-  useEffect(
-    () => () => {
-      window.clearTimeout(autosaveTimer.current)
+  useEffect(() => {
+    const timers = timersRef.current
+    return () => {
+      for (const timer of timers.values()) window.clearTimeout(timer)
       window.clearTimeout(noteTimer.current)
-    },
-    [],
-  )
+    }
+  }, [])
 
   /** The folder at a workspace path, or null with a notice if it can't be reached. */
   const folderFor = useCallback(async (path: string, action: string) => {
@@ -983,8 +1348,6 @@ export function WorkspaceProvider({ editor, children }: WorkspaceProviderProps) 
         const dir = await folderFor(folderPath, `create ${name}`)
         if (!dir) return {}
         if (await isNameTaken(dir, name)) return { error: `${name} already exists here.` }
-        // FR-CD-005: the previous file autosaves first (KIMP-031).
-        if (!(await leaveCurrentFile())) return {}
         const path = joinPath(folderPath, name)
         let disk: DiskFile
         let handle: FileSystemFileHandle
@@ -996,10 +1359,15 @@ export function WorkspaceProvider({ editor, children }: WorkspaceProviderProps) 
           return {}
         }
         await refreshTree()
-        showLoaded({ path, name, handle }, disk.bytes, disk.lastModified, NEW_FILE_VIEW)
+        // FR-CD-005: the previous file autosaves first (KIMP-031). FR-TS-002: a permanent tab.
+        await saveActive()
+        showLoaded({ path, name, handle }, disk.bytes, disk.lastModified, {
+          mode: 'permanent',
+          viewState: NEW_FILE_VIEW,
+        })
         return { path }
       }),
-    [run, folderFor, leaveCurrentFile, refreshTree, showLoaded],
+    [run, folderFor, refreshTree, saveActive, showLoaded],
   )
 
   // KIMP-001 HLR-CD-02.
@@ -1027,15 +1395,22 @@ export function WorkspaceProvider({ editor, children }: WorkspaceProviderProps) 
           })
           return
         }
+        // A file replaced on disk that was open in a tab is shown in that tab.
+        let open: Tab | undefined
+        for (const tab of tabsRef.current) {
+          if (tab.handle && (await tab.handle.isSameEntry(picked))) open = tab
+        }
+        if (!open) await saveActive()
         showLoaded(
           { path: picked.name, name: picked.name, handle: picked },
           disk.bytes,
           disk.lastModified,
-          NEW_FILE_VIEW,
+          { mode: 'permanent', tabId: open?.id, viewState: NEW_FILE_VIEW },
         )
+        if (open) setActive(open.id)
       }),
     )
-  }, [run, openSingle, showLoaded])
+  }, [run, openSingle, saveActive, showLoaded, setActive])
 
   // KIMP-033 HLR-MF-01.
   const createFolder = useCallback(
@@ -1079,10 +1454,18 @@ export function WorkspaceProvider({ editor, children }: WorkspaceProviderProps) 
         if (await isNameTaken(dir, name, node.name))
           return { error: `${name} already exists here.` }
         const newPath = joinPath(parent, name)
-        // DR-MF-02.2: the current file (or the folder holding it) autosaves first.
-        const current = fileRef.current
-        const movesCurrent = !!current && isWithin(current.path, path)
-        if (movesCurrent && !(await leaveCurrentFile())) return {}
+        // DR-MF-02.2: the files being moved (the file, or those in the folder) autosave first.
+        const moved = tabsRef.current.filter((tab) => isWithin(tab.path, path))
+        for (const tab of moved) {
+          if (await saveTab(tab.id, false)) continue
+          setNotice({
+            kind: 'error',
+            message: tabOf(tab.id)?.conflict
+              ? `${tab.path} has unsaved edits and changed on disk. Choose what to do in the banner first.`
+              : `${tab.path} couldn't be saved, so it's still open. Resolve the save problem first.`,
+          })
+          return {}
+        }
         try {
           await renameEntry(dir, node.handle, name)
         } catch (error) {
@@ -1106,29 +1489,36 @@ export function WorkspaceProvider({ editor, children }: WorkspaceProviderProps) 
             isWithin(other, path) ? newPath + other.slice(path.length) : other,
           ),
         )
-        if (current && movesCurrent && fileRef.current === current) {
-          // It stays open under its new path, without reloading the editor.
-          const filePath = newPath + current.path.slice(path.length)
-          const fileName = filePath.slice(filePath.lastIndexOf('/') + 1)
+        // DR-TS-04.4: the tabs stay open under their new paths, without reloading their editors.
+        for (const { id } of moved) {
+          const tab = tabOf(id)
+          if (!tab) continue
+          const filePath = newPath + tab.path.slice(path.length)
+          const fileName = nameOf(filePath)
           try {
             const handle = await (await parentFolder(root, filePath)).getFileHandle(fileName)
-            const disk = await readDiskFile(handle)
             // A copy (when move isn't available) has a new modified time, but the same text.
-            if (savedRef.current)
-              savedRef.current = { ...savedRef.current, lastModified: disk.lastModified }
-            setCurrentFile({ ...current, path: filePath, name: fileName, handle })
+            const lastModified = tab.saved ? (await readDiskFile(handle)).lastModified : 0
+            updateTab(id, (current) => ({
+              path: filePath,
+              name: fileName,
+              handle,
+              file: current.file && { ...current.file, path: filePath, name: fileName, handle },
+              saved: current.saved && { ...current.saved, lastModified },
+            }))
           } catch (error) {
             setNotice({
               kind: 'error',
               message: `Renamed, but couldn't reopen ${filePath}: ${errorMessage(error)}.`,
             })
-            clearCurrentFile()
+            removeTab(id)
           }
         }
+        await ensureActiveLoaded()
         await refreshTree()
         return { path: newPath }
       }),
-    [run, folderFor, leaveCurrentFile, setCurrentFile, clearCurrentFile, refreshTree],
+    [run, folderFor, saveTab, tabOf, updateTab, removeTab, ensureActiveLoaded, refreshTree],
   )
 
   // KIMP-033 HLR-MF-03.
@@ -1146,15 +1536,15 @@ export function WorkspaceProvider({ editor, children }: WorkspaceProviderProps) 
           await refreshTree()
           return
         }
-        // DR-MF-03.3: deleting the current file clears the editor. Its edits went with it.
-        const current = fileRef.current
-        if (current && isWithin(current.path, path)) clearCurrentFile()
+        // DR-MF-03.3, DR-TS-04.4: the deleted files' tabs close. Their edits went with them.
+        for (const tab of tabsRef.current) if (isWithin(tab.path, path)) removeTab(tab.id)
         keptFoldersRef.current = new Set(
           [...keptFoldersRef.current].filter((kept) => !isWithin(kept, path)),
         )
+        await ensureActiveLoaded()
         await refreshTree()
       }),
-    [run, folderFor, clearCurrentFile, refreshTree],
+    [run, folderFor, removeTab, ensureActiveLoaded, refreshTree],
   )
 
   const countFiles = useCallback(async (path: string) => {
@@ -1166,83 +1556,98 @@ export function WorkspaceProvider({ editor, children }: WorkspaceProviderProps) 
   const confirmLargeFile = useCallback(
     () =>
       run(async () => {
-        const target = pendingTargetRef.current
-        if (!target) return
-        if (!(await leaveCurrentFile())) return
-        await load(target, true)
+        const pending = pendingRef.current
+        if (!pending) return
+        const result = await load(pending.target, pending.place, true)
+        if (result === 'missing' && pending.place.tabId !== undefined) {
+          removeTab(pending.place.tabId)
+          await ensureActiveLoaded()
+        }
       }),
-    [run, leaveCurrentFile, load],
+    [run, load, removeTab, ensureActiveLoaded],
   )
 
   const cancelLargeFile = useCallback(() => {
-    pendingTargetRef.current = null
+    const tabId = pendingRef.current?.place.tabId
+    pendingRef.current = null
     setPendingLargeFile(null)
-  }, [])
+    // A restored tab that was never loaded has nothing to show, so it closes.
+    if (tabId !== undefined && !tabOf(tabId)?.file) {
+      void run(async () => {
+        removeTab(tabId)
+        await ensureActiveLoaded()
+      })
+    }
+  }, [run, tabOf, removeTab, ensureActiveLoaded])
 
   const dismissNotice = useCallback(() => setNotice(null), [])
 
-  // KIMP-013: images for the current file. Workspace images are read into blob URLs, kept per
-  // path while the file is unchanged, and released when the folder closes.
-  const imageUrlsRef = useRef(new Map<string, { lastModified: number; url: string }>())
-  useEffect(() => {
-    const urls = imageUrlsRef.current
-    return () => {
-      for (const { url } of urls.values()) URL.revokeObjectURL(url)
-      urls.clear()
-    }
-  }, [folder])
-  const filePath = file?.path ?? null
-  const images = useMemo<EditorImages>(
-    () => ({
-      resolve: async (src) => {
-        if (isUrl(src)) return src
-        const path = folder && filePath !== null ? resolveImagePath(filePath, src) : null
-        const image = path ? await readImageFile(folder!, path).catch(() => null) : null
-        if (!path || !image) return MISSING_IMAGE_URL
-        const cached = imageUrlsRef.current.get(path)
-        if (cached?.lastModified === image.lastModified) return cached.url
-        if (cached) URL.revokeObjectURL(cached.url)
-        const url = URL.createObjectURL(withImageType(image, path))
-        imageUrlsRef.current.set(path, { lastModified: image.lastModified, url })
-        return url
-      },
-      list: async () => {
-        if (!folder || filePath === null) return []
-        const paths = await listImageFiles(folder)
-        return paths.map((path) => relativePath(filePath, path))
-      },
-      save: async (image, fromClipboard) => {
-        if (!folder || filePath === null) {
-          // FR-IM-007: a single file has no folder to save the image in.
-          setNotice({
-            kind: 'warning',
-            message: 'Images can be pasted or dropped only when a folder is open.',
-          })
-          return null
-        }
-        try {
-          return await saveImageFile(folder, filePath, image, fromClipboard)
-        } catch (error) {
-          setNotice({ kind: 'error', message: `Couldn't save the image: ${errorMessage(error)}.` })
-          return null
-        }
-      },
-    }),
-    [folder, filePath],
+  // KIMP-013: each file's images. Workspace images are read into blob URLs, kept per path while
+  // the image is unchanged, and released when the folder closes.
+  const imageUrls = useMemo(() => new Map<string, { lastModified: number; url: string }>(), [])
+  useEffect(
+    () => () => {
+      for (const { url } of imageUrls.values()) URL.revokeObjectURL(url)
+      imageUrls.clear()
+    },
+    [folder, imageUrls],
   )
+  // One service per file path, so each tab's editor keeps the same one while its path stays.
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- a new folder starts a new cache
+  const imageServices = useMemo(() => new Map<string, EditorImages>(), [folder])
+  const imagesFor = useCallback(
+    (path: string) => {
+      let service = imageServices.get(path)
+      if (!service) {
+        service = imagesService(folder, path, imageUrls, setNotice)
+        imageServices.set(path, service)
+      }
+      return service
+    },
+    [folder, imageServices, imageUrls],
+  )
+  const file = activeTab?.file ?? null
+  const filePath = file?.path ?? null
+  const images = useMemo(
+    () =>
+      filePath === null ? imagesService(folder, null, imageUrls, setNotice) : imagesFor(filePath),
+    [folder, filePath, imageUrls, imagesFor],
+  )
+
+  const tabInfos = useMemo<TabInfo[]>(
+    () =>
+      tabs.map((tab) => ({
+        id: tab.id,
+        path: tab.path,
+        name: tab.name,
+        preview: tab.preview,
+        edited:
+          tab.status === 'unsaved' ||
+          tab.status === 'saving' ||
+          tab.status === 'failed' ||
+          tab.conflict?.kind === 'changed',
+        warning: tab.conflict ? 'conflict' : tab.status === 'read-only' ? 'read-only' : null,
+        file: tab.file,
+      })),
+    [tabs],
+  )
+  const getActiveTab = useCallback(() => activeIdRef.current, [])
 
   const value = useMemo<Workspace>(
     () => ({
       folder,
       tree,
       scanning,
+      tabs: tabInfos,
+      activeTabId: activeId,
+      activeTab: getActiveTab,
       file,
-      status,
-      statusDetail,
+      status: activeTab?.status ?? 'saved',
+      statusDetail: activeTab?.statusDetail ?? null,
       statusNote,
-      accessNeeded,
+      accessNeeded: activeTab?.accessNeeded ?? false,
       notice,
-      conflict,
+      conflict: activeTab?.conflict ?? null,
       canSaveMineAsCopy: folder !== null,
       canSaveACopy: !!file && !file.notUtf8,
       saveACopy,
@@ -1261,6 +1666,11 @@ export function WorkspaceProvider({ editor, children }: WorkspaceProviderProps) 
       openFile,
       openUploadedFile,
       selectFile,
+      activateTab,
+      activateNextTab,
+      keepTab,
+      moveTab,
+      closeTabs,
       save,
       grantAccess,
       markEdited,
@@ -1280,18 +1690,19 @@ export function WorkspaceProvider({ editor, children }: WorkspaceProviderProps) 
       deleteItem,
       countFiles,
       images,
+      imagesFor,
     }),
     [
       folder,
       tree,
       scanning,
+      tabInfos,
+      activeId,
+      getActiveTab,
       file,
-      status,
-      statusDetail,
+      activeTab,
       statusNote,
-      accessNeeded,
       notice,
-      conflict,
       pendingLargeFile,
       recentPaths,
       restoring,
@@ -1305,6 +1716,11 @@ export function WorkspaceProvider({ editor, children }: WorkspaceProviderProps) 
       openFile,
       openUploadedFile,
       selectFile,
+      activateTab,
+      activateNextTab,
+      keepTab,
+      moveTab,
+      closeTabs,
       save,
       grantAccess,
       markEdited,
@@ -1324,6 +1740,7 @@ export function WorkspaceProvider({ editor, children }: WorkspaceProviderProps) 
       deleteItem,
       countFiles,
       images,
+      imagesFor,
     ],
   )
 

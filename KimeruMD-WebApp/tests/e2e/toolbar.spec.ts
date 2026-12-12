@@ -4,15 +4,16 @@
 // commands are in document-editing/formatting-toolbar.test.tsx.
 
 import { expect, type Page, test } from '@playwright/test'
-import { openWorkspace, readFile, toolbarButton, treeItem } from './helpers.ts'
+import { activeEditor, openWorkspace, readFile, toolbarButton, treeItem } from './helpers.ts'
 
 const DOC = ['# Notes', '', 'Some **bold** words here.', '', 'Last paragraph.', ''].join('\n')
 const RULES = '---\npaths: []\n---\n\n# Rules\n'
 
 const toolbar = (page: Page) => page.getByRole('toolbar', { name: 'Formatting' })
 const blockType = (page: Page) => toolbar(page).getByRole('combobox', { name: 'Block type' })
-const editor = (page: Page) => page.locator('.ProseMirror')
-const paragraph = (page: Page, text: string) => page.locator('.ProseMirror p', { hasText: text })
+const editor = (page: Page) => activeEditor(page)
+const paragraph = (page: Page, text: string) =>
+  page.locator('[data-active] .ProseMirror p', { hasText: text })
 
 async function saved(page: Page, path = 'notes.md') {
   await page.keyboard.press('Control+s')
@@ -24,7 +25,7 @@ async function saved(page: Page, path = 'notes.md') {
 async function selectWord(page: Page, word: string) {
   const { x, y } = await page.evaluate((word) => {
     const walker = document.createTreeWalker(
-      document.querySelector('.ProseMirror')!,
+      document.querySelector('[data-active] .ProseMirror')!,
       NodeFilter.SHOW_TEXT,
     )
     while (walker.nextNode()) {
@@ -93,10 +94,10 @@ test.describe('with a file open', () => {
   })
 
   test('shows the formats and block type at the cursor (DR-TB-03.1)', async ({ page }) => {
-    await page.locator('.ProseMirror strong').click()
+    await page.locator('[data-active] .ProseMirror strong').click()
     await expect(toolbarButton(page, 'Bold')).toHaveAttribute('aria-pressed', 'true')
     await expect(blockType(page)).toHaveText('Paragraph')
-    await page.locator('.ProseMirror h1').click()
+    await page.locator('[data-active] .ProseMirror h1').click()
     await expect(blockType(page)).toHaveText('Heading 1')
     await expect(toolbarButton(page, 'Bold')).toHaveAttribute('aria-pressed', 'false')
   })

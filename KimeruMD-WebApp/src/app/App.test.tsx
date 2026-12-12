@@ -4,6 +4,7 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { LARGE_FILE_BYTES, SETTLE_DELAY_MS } from '@/modules/document-management'
+import { activePanel } from '@/test/active-tab'
 import { FakeFileSystem, type FakeTree } from '@/test/fake-file-system'
 import { App } from './App'
 
@@ -46,7 +47,7 @@ const itemNames = () =>
   within(tree())
     .getAllByRole('treeitem')
     .map((row) => row.textContent)
-const editorText = () => document.querySelector('.ProseMirror')?.textContent ?? ''
+const editorText = () => document.querySelector('[data-active] .ProseMirror')?.textContent ?? ''
 const status = () => screen.getByTestId('save-status').textContent
 
 async function openFile(name: string, expected: string) {
@@ -55,7 +56,7 @@ async function openFile(name: string, expected: string) {
 }
 
 function editFrontmatter(value: string) {
-  fireEvent.change(screen.getByLabelText('Frontmatter YAML'), { target: { value } })
+  fireEvent.change(activePanel().getByLabelText('Frontmatter YAML'), { target: { value } })
 }
 
 describe('start screen (KIMP-002 DR-OP-01.2)', () => {
@@ -66,7 +67,7 @@ describe('start screen (KIMP-002 DR-OP-01.2)', () => {
     expect(main.getByRole('button', { name: 'Open folder' })).toBeEnabled()
     expect(main.getByRole('button', { name: 'Open file' })).toBeInTheDocument()
     expect(main.getByText(/Folder access needs Edge or Chrome/)).toBeInTheDocument()
-    expect(document.querySelector('.ProseMirror')).toBeNull()
+    expect(document.querySelector('[data-active] .ProseMirror')).toBeNull()
   })
 
   it('also offers Open folder in the empty explorer (DR-OP-01.1)', () => {
@@ -128,7 +129,7 @@ describe('opening a folder (KIMP-002 HLR-OP-01, KIMP-025 HLR-XP-01)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Open another folder' }))
     await waitFor(() => expect(itemNames()).toEqual(['other.md']))
     expect(fs.read('.claude/rules/frontend.md')).toContain('paths: []')
-    expect(document.querySelector('.ProseMirror')).toBeNull()
+    expect(document.querySelector('[data-active] .ProseMirror')).toBeNull()
     expect(document.title).toBe('other - KimeruMD')
   })
 })
@@ -273,7 +274,7 @@ describe('loading files (KIMP-002 HLR-OP-02)', () => {
     fireEvent.click(item('.claude'))
     fireEvent.click(item('rules'))
     await openFile('frontend.md', 'Frontend rules')
-    expect(screen.getByLabelText('Frontmatter YAML')).toHaveValue('paths:\n  - "src/**"')
+    expect(activePanel().getByLabelText('Frontmatter YAML')).toHaveValue('paths:\n  - "src/**"')
   })
 
   it('keeps the previous file open when a file can no longer be read (FR-OP-008)', async () => {
@@ -314,7 +315,10 @@ describe('loading files (KIMP-002 HLR-OP-02)', () => {
       "latin1.md isn't valid UTF-8. It's open read-only",
     )
     await waitFor(() =>
-      expect(document.querySelector('.ProseMirror')).toHaveAttribute('contenteditable', 'false'),
+      expect(document.querySelector('[data-active] .ProseMirror')).toHaveAttribute(
+        'contenteditable',
+        'false',
+      ),
     )
     expect(status()).toBe('Read-only')
     fireEvent.keyDown(window, { key: 's', ctrlKey: true })
@@ -405,18 +409,21 @@ describe('saving (KIMP-003)', () => {
     )
   })
 
-  it('does not overwrite a file another tool changed, and keeps it open (FR-SV-002)', async () => {
+  it('does not overwrite a file another tool changed, and keeps it open (FR-SV-002, KIMP-040 DR-TS-04.2)', async () => {
     const fs = await openRules()
     editFrontmatter('paths: []')
     fs.writeExternally('.claude/rules/frontend.md', '# Rewritten by Claude Code\n')
     save()
     await waitFor(() => expect(status()).toBe('Changed on disk'))
     expect(fs.read('.claude/rules/frontend.md')).toBe('# Rewritten by Claude Code\n')
-    fireEvent.click(item('CLAUDE.md'))
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Choose what to do in the banner first',
-    )
-    expect(screen.getByTestId('file-path')).toHaveTextContent('.claude/rules/frontend.md')
+    // Opening another file leaves the conflict open in its tab, marked, with nothing written.
+    await openFile('CLAUDE.md', 'Claude')
+    const rulesTab = screen.getByRole('tab', { name: 'frontend.md' })
+    expect(within(rulesTab).getByRole('img', { name: 'Conflict' })).toBeInTheDocument()
+    expect(fs.read('.claude/rules/frontend.md')).toBe('# Rewritten by Claude Code\n')
+    fireEvent.click(rulesTab)
+    await waitFor(() => expect(status()).toBe('Changed on disk'))
+    expect(screen.getByRole('alertdialog', { name: 'Changed on disk' })).toBeInTheDocument()
   })
 
   it('keeps the edits when a write fails, and the next save retries (FR-SV-005)', async () => {
@@ -425,7 +432,7 @@ describe('saving (KIMP-003)', () => {
     fs.failWrites = 'QuotaExceededError'
     save()
     await waitFor(() => expect(status()).toBe('Save failed: the disk is full'))
-    expect(screen.getByLabelText('Frontmatter YAML')).toHaveValue('paths: []')
+    expect(activePanel().getByLabelText('Frontmatter YAML')).toHaveValue('paths: []')
     fs.failWrites = null
     save()
     await waitFor(() => expect(status()).toBe('Saved'))

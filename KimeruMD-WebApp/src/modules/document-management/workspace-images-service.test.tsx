@@ -24,7 +24,7 @@ function renderWorkspace() {
     return null
   }
   render(
-    <WorkspaceProvider editor={{ current: null }}>
+    <WorkspaceProvider editors={{ current: new Map() }}>
       <Probe />
     </WorkspaceProvider>,
   )

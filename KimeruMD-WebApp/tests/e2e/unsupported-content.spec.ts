@@ -2,7 +2,7 @@
 // typing into the raw text and the saved file, line by line.
 
 import { expect, test } from '@playwright/test'
-import { openWorkspace, readFile, treeItem } from './helpers.ts'
+import { activeEditor, openWorkspace, readFile, treeItem } from './helpers.ts'
 
 const DOC = [
   '# Raw content',
@@ -36,7 +36,7 @@ const DOC = [
 test.beforeEach(async ({ page }) => {
   await openWorkspace(page, { 'raw.md': DOC })
   await treeItem(page, 'raw.md').click()
-  await expect(page.locator('.ProseMirror')).toContainText('Last paragraph.')
+  await expect(activeEditor(page)).toContainText('Last paragraph.')
 })
 
 test('shows unsupported content raw and labelled (DR-UC-02.1, DR-UC-02.3)', async ({ page }) => {

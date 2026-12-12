@@ -3,7 +3,7 @@
 // checked.
 
 import { expect, type Page, test } from '@playwright/test'
-import { openWorkspace, readFile, treeItem } from './helpers.ts'
+import { activeEditor, openWorkspace, readFile, treeItem } from './helpers.ts'
 
 const DOC = [
   'Intro paragraph.',
@@ -21,10 +21,11 @@ const DOC = [
   '',
 ].join('\n')
 
-const editor = (page: Page) => page.locator('.ProseMirror')
-const paragraph = (page: Page, text: string) => page.locator('.ProseMirror p', { hasText: text })
+const editor = (page: Page) => activeEditor(page)
+const paragraph = (page: Page, text: string) =>
+  page.locator('[data-active] .ProseMirror p', { hasText: text })
 const item = (page: Page, text: string) =>
-  page.locator('.ProseMirror li.list-item', { hasText: text }).last()
+  page.locator('[data-active] .ProseMirror li.list-item', { hasText: text }).last()
 
 test.beforeEach(async ({ page }) => {
   await openWorkspace(page, { 'notes.md': DOC })

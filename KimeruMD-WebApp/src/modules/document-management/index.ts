@@ -4,6 +4,7 @@ export { FileNotices } from './file-notices'
 export { QuickOpen } from './quick-open'
 export { StartScreen } from './start-screen'
 export { StatusBar } from './status-bar'
+export { type TabCloseRequest, TabStrip } from './tab-strip'
 export { WorkspaceProvider } from './workspace-context'
 export {
   AUTOSAVE_DELAY_MS,
@@ -12,13 +13,18 @@ export {
   LARGE_FILE_BYTES,
   STATUS_NOTE_MS,
   saveStatusLabels,
+  tabElementId,
+  tabPanelId,
   useWorkspace,
   type Conflict,
   type ItemResult,
   type MarkdownSource,
   type OpenFile,
+  type OpenMode,
   type Restorable,
   type SaveStatus,
+  type TabCloseProblem,
+  type TabInfo,
   type Workspace,
 } from './workspace'
 export { isMarkdownName, SKIPPED_FOLDERS, type TreeNode } from './workspace-tree'

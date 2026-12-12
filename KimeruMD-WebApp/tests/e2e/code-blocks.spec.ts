@@ -3,7 +3,7 @@
 // button and highlighting. Each change is saved and the file compared in full.
 
 import { expect, type Page, test } from '@playwright/test'
-import { openWorkspace, readFile, toolbarButton, treeItem } from './helpers.ts'
+import { activeEditor, openWorkspace, readFile, toolbarButton, treeItem } from './helpers.ts'
 
 const META = ['```ts title="a.ts"', 'const a: number = 1', '```']
 const MAKE = ['```make', 'all:', '\techo a', 'echo b', '```']
@@ -23,7 +23,7 @@ const DOC = [
 const withBlock = (block: string[], lines: string[]) =>
   DOC.replace(block.join('\n'), lines.join('\n'))
 
-const editor = (page: Page) => page.locator('.ProseMirror')
+const editor = (page: Page) => activeEditor(page)
 const block = (page: Page, index: number) => page.locator('.milkdown-code-block').nth(index)
 const line = (page: Page, index: number, text: string) =>
   block(page, index).locator('.cm-line', { hasText: text })
@@ -43,7 +43,7 @@ async function saved(page: Page) {
 
 /** Puts the cursor at the end of the last paragraph. */
 async function endOfLastParagraph(page: Page) {
-  await page.locator('.ProseMirror p', { hasText: 'Last paragraph.' }).click()
+  await page.locator('[data-active] .ProseMirror p', { hasText: 'Last paragraph.' }).click()
   await page.keyboard.press('End')
 }
 
@@ -74,7 +74,7 @@ test('three backticks and Enter, and Ctrl+Alt+C, insert code blocks (DR-CB-01.1)
   await expect(page.locator('.milkdown-code-block')).toHaveCount(4)
   expect(await saved(page)).toBe(DOC + '\n```\nls -la\n```\n')
 
-  await page.locator('.ProseMirror p', { hasText: 'Intro paragraph.' }).click()
+  await page.locator('[data-active] .ProseMirror p', { hasText: 'Intro paragraph.' }).click()
   await page.keyboard.press('Control+Alt+c')
   await expect(page.locator('.milkdown-code-block')).toHaveCount(5)
   expect(await saved(page)).toBe(

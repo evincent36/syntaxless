@@ -41,7 +41,7 @@ import { ConfirmDialog, type Confirmation, NameInput } from './explorer-editing'
 import { parentPath } from './file-access'
 import { nameProblem } from './manage-files'
 import { workspaceShortcuts } from './shortcuts'
-import { useWorkspace } from './workspace'
+import { type OpenMode, useWorkspace } from './workspace'
 import {
   ancestorPaths,
   filterTree,
@@ -121,7 +121,8 @@ export function Explorer({ onCollapse, request = null }: ExplorerProps) {
     setConfirmation(null)
   }
 
-  // DR-XP-02.2: when the current file changes, expand its folders and put the cursor on it.
+  // DR-XP-02.2, DR-TS-01.2: when the active tab changes, expand its file's folders and put the
+  // cursor on it.
   const currentPath = file?.path ?? null
   const [shownPath, setShownPath] = useState<string | null>(null)
   if (currentPath !== shownPath) {
@@ -151,14 +152,15 @@ export function Explorer({ onCollapse, request = null }: ExplorerProps) {
     treeRef.current?.querySelector(`#${rowId(cursorIndex)}`)?.scrollIntoView?.({ block: 'nearest' })
   }, [cursorIndex])
 
-  const openNow = (path: string) => {
+  /** KIMP-040 DR-TS-02.1: a click or Enter opens the preview tab; a double-click keeps it. */
+  const openNow = (path: string, mode: OpenMode = 'preview') => {
     window.clearTimeout(settleTimer.current)
-    void selectFile(path)
+    void selectFile(path, mode)
   }
 
   const openWhenSettled = (path: string) => {
     window.clearTimeout(settleTimer.current)
-    settleTimer.current = window.setTimeout(() => void selectFile(path), SETTLE_DELAY_MS)
+    settleTimer.current = window.setTimeout(() => void selectFile(path, 'preview'), SETTLE_DELAY_MS)
   }
 
   const moveTo = (index: number) => {
@@ -594,6 +596,9 @@ export function Explorer({ onCollapse, request = null }: ExplorerProps) {
                           treeRef.current?.focus()
                           if (isFolder) setFolderOpen(node.path, !open)
                           else openNow(node.path)
+                        }}
+                        onDoubleClick={() => {
+                          if (!renaming && !isFolder) openNow(node.path, 'permanent')
                         }}
                         style={{ paddingLeft: `${row.depth * INDENT + 8}px` }}
                         className={cn(

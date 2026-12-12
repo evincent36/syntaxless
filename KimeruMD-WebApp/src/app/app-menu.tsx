@@ -34,6 +34,10 @@ interface AppMenuProps {
   /** New file or folder, Rename or Delete: done in the explorer, which opens if collapsed. */
   onExplorerRequest: (request: ExplorerRequest) => void
   onQuickOpen: () => void
+  /** File > Close tab: closes the active tab, asking if it can't be saved (KIMP-040). */
+  onCloseTab: () => void
+  /** View > Next tab (1) and Previous tab (-1). */
+  onSwitchTab: (step: 1 | -1) => void
   onShowShortcuts: () => void
   onShowAbout: () => void
   /** The theme choice, shown and changed in View > Theme (KIMP-038). */
@@ -52,6 +56,9 @@ type MenuAction =
         | 'openFile'
         | 'quickOpen'
         | 'close'
+        | 'closeTab'
+        | 'nextTab'
+        | 'previousTab'
         | 'save'
         | 'saveACopy'
         | 'rename'
@@ -109,13 +116,15 @@ export function AppMenu({
   onToggleExplorer,
   onExplorerRequest,
   onQuickOpen,
+  onCloseTab,
+  onSwitchTab,
   onShowShortcuts,
   onShowAbout,
   theme,
   onThemeChange,
 }: AppMenuProps) {
   const workspace = useWorkspace()
-  const { file, folder } = workspace
+  const { file, folder, tabs } = workspace
   const [editor, setEditor] = useState<EditorCommandState | null>(null)
   const uploadRef = useRef<HTMLInputElement>(null)
   const chosen = useRef<MenuAction | null>(null)
@@ -148,6 +157,12 @@ export function AppMenu({
         return onQuickOpen()
       case 'close':
         return void workspace.closeWorkspace()
+      case 'closeTab':
+        return onCloseTab()
+      case 'nextTab':
+        return onSwitchTab(1)
+      case 'previousTab':
+        return onSwitchTab(-1)
       case 'save':
         focusEditor()
         return void workspace.save({ ask: true })
@@ -250,6 +265,7 @@ export function AppMenu({
               })}
               {app('Open file…', 'openFile')}
               {app('Quick open…', 'quickOpen', { shortcut: 'quickOpen', enabled: !!folder })}
+              {app('Close tab', 'closeTab', { shortcut: 'closeTab', enabled: tabs.length > 0 })}
               {app(folder || !file ? 'Close folder' : 'Close file', 'close', {
                 enabled: !!folder || !!file,
               })}
@@ -335,6 +351,12 @@ export function AppMenu({
               {app('Explorer', 'toggleExplorer', {
                 shortcut: 'toggleExplorer',
                 checked: explorerOpen,
+              })}
+              <MenubarSeparator />
+              {app('Next tab', 'nextTab', { shortcut: 'nextTab', enabled: tabs.length > 1 })}
+              {app('Previous tab', 'previousTab', {
+                shortcut: 'previousTab',
+                enabled: tabs.length > 1,
               })}
               <MenubarSeparator />
               <MenubarSub>

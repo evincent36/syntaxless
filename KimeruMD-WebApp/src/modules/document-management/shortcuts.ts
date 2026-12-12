@@ -19,6 +19,12 @@ export const workspaceShortcuts = {
   rename: { keys: ['F2'] },
   /** Delete the explorer's selected item (KIMP-033 DR-MF-03.1). */
   delete: { keys: ['Delete'] },
+  /** Close the active tab: the browser keeps Ctrl+W (KIMP-040 DR-TS-03.1, OQ-01). */
+  closeTab: { keys: ['Alt-w'] },
+  /** The next tab: the browser keeps Ctrl+Tab and Ctrl+PgDn (KIMP-040 DR-TS-01.3, OQ-01). */
+  nextTab: { keys: ['Alt-PageDown'] },
+  /** The previous tab (KIMP-040 DR-TS-01.3, OQ-01). */
+  previousTab: { keys: ['Alt-PageUp'] },
   /** Collapse or show the explorer (KIMP-025 DR-XP-01.5). */
   toggleExplorer: { keys: ['Mod-Shift-e'] },
 } satisfies Record<string, Shortcut>

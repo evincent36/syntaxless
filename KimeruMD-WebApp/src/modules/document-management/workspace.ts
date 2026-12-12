@@ -1,5 +1,5 @@
-// Workspace state shared by the explorer, editor area and status bar (KIMP-002, KIMP-003, KIMP-025,
-// KIMP-026, KIMP-031).
+// Workspace state shared by the explorer, tab strip, editor area and status bar (KIMP-002, KIMP-003,
+// KIMP-025, KIMP-026, KIMP-031, KIMP-040). The file, status and conflict are the active tab's.
 // The provider is in workspace-context.tsx.
 
 import { createContext, use } from 'react'
@@ -33,7 +33,7 @@ export const saveStatusLabels: Record<SaveStatus, string> = {
   'read-only': 'Read-only',
 }
 
-/** Where the editor's current Markdown comes from. */
+/** Where an editor's current Markdown comes from. */
 export interface MarkdownSource {
   getMarkdown: () => string
   /** Where the user is, kept across a reload from disk. */
@@ -60,6 +60,36 @@ export interface OpenFile {
  * unsaved edits, or it no longer exists. Nothing is written until the user chooses.
  */
 export type Conflict = { kind: 'changed' } | { kind: 'deleted' }
+
+/** An open tab (KIMP-040), as the tab strip and the editor area show it. */
+export interface TabInfo {
+  id: number
+  path: string
+  name: string
+  /** The reusable preview tab, shown in italics (DR-TS-02.1). */
+  preview: boolean
+  /** Unsaved edits, shown as a dot (FR-TS-003). */
+  edited: boolean
+  /** A conflict or a read-only file, shown as a warning icon (FR-TS-003). */
+  warning: 'conflict' | 'read-only' | null
+  /** The loaded file, or null for a restored tab not shown yet (DR-TS-05.3). */
+  file: OpenFile | null
+}
+
+/** The id of a tab's element, for its panel's `aria-labelledby`. */
+export const tabElementId = (id: number) => `tab-${id}`
+/** The id of a tab's panel, for the tab's `aria-controls`. */
+export const tabPanelId = (id: number) => `tab-panel-${id}`
+
+/** A tab that couldn't close without losing edits: its save failed or it has a conflict (DR-TS-03.2). */
+export interface TabCloseProblem {
+  id: number
+  path: string
+  reason: 'conflict' | 'failed'
+}
+
+/** How a file opens: in the reusable preview tab, or in a tab of its own (KIMP-040). */
+export type OpenMode = 'preview' | 'permanent'
 
 export interface Notice {
   kind: 'error' | 'warning' | 'info'
@@ -91,6 +121,12 @@ export interface Workspace {
   folder: FileSystemDirectoryHandle | null
   tree: TreeNode[]
   scanning: boolean
+  /** The open tabs, in order (KIMP-040). */
+  tabs: TabInfo[]
+  activeTabId: number | null
+  /** The active tab's id now, for event handlers that run between renders. */
+  activeTab: () => number | null
+  /** The active tab's file. */
   file: OpenFile | null
   status: SaveStatus
   /** Why the last save failed. */
@@ -129,10 +165,25 @@ export interface Workspace {
   openFolder: () => Promise<void>
   openFile: () => Promise<void>
   openUploadedFile: (file: File) => Promise<void>
-  selectFile: (path: string) => Promise<void>
+  /** Opens a workspace file, or activates its tab. Permanent unless asked for the preview tab. */
+  selectFile: (path: string, mode?: OpenMode) => Promise<void>
+  /** Shows a tab, saving the edits of the tab being left (DR-TS-04.1). */
+  activateTab: (id: number) => Promise<void>
+  /** The next (1) or previous (-1) tab, wrapping round (DR-TS-01.3). */
+  activateNextTab: (step: 1 | -1) => Promise<void>
+  /** Makes the preview tab permanent (DR-TS-02.2). */
+  keepTab: (id: number) => void
+  /** Moves a tab to a new place in the strip (FR-TS-004). */
+  moveTab: (id: number, index: number) => void
+  /**
+   * Saves and closes tabs (DR-TS-03.1, DR-TS-03.2). A tab whose save fails or that has a conflict
+   * stays open and is returned, unless `discard` says to close it and drop its edits.
+   */
+  closeTabs: (ids: number[], discard?: boolean) => Promise<TabCloseProblem[]>
   save: (options?: { ask?: boolean }) => Promise<boolean>
   grantAccess: () => Promise<void>
-  markEdited: () => void
+  /** Called when a tab's editor reports a change. */
+  markEdited: (tabId: number) => void
   confirmLargeFile: () => Promise<void>
   cancelLargeFile: () => void
   dismissNotice: () => void
@@ -142,6 +193,7 @@ export interface Workspace {
   /** KIMP-004 HLR-EX-01: writes the current Markdown to a new file; the open file is unaffected. */
   saveACopy: () => Promise<void>
   saveAgain: () => Promise<void>
+  /** Closes the active tab without saving: Close in the banner of a deleted file (DR-EC-04.1). */
   closeFile: () => Promise<void>
   /** KIMP-001 HLR-CD-02: asks where to save a new file, then opens it on its own. */
   newSingleFile: () => Promise<void>
@@ -155,8 +207,10 @@ export interface Workspace {
   deleteItem: (path: string) => Promise<void>
   /** The number of files in a folder at any depth, for the delete confirmation (DR-MF-03.2). */
   countFiles: (path: string) => Promise<number>
-  /** The current file's images: reading, listing and saving them (KIMP-013). */
+  /** The active file's images: reading, listing and saving them (KIMP-013). */
   images: EditorImages
+  /** The images service for the file at a path: each tab's editor has its own. */
+  imagesFor: (path: string) => EditorImages
 }
 
 export const WorkspaceContext = createContext<Workspace | null>(null)

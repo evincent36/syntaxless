@@ -2,7 +2,7 @@
 // can't be driven by Playwright, so it's replaced with a file in the test folder (see helpers.ts).
 
 import { expect, test } from '@playwright/test'
-import { openWorkspace, readFile, treeItem } from './helpers.ts'
+import { activeEditor, openWorkspace, readFile, treeItem } from './helpers.ts'
 
 const RULES = '---\r\npaths:\r\n  - "src/**"\r\n---\r\n\r\n# Frontend rules\r\n\r\nUse React.\r\n'
 const EDITED = RULES.replace('paths:\r\n  - "src/**"', 'paths: []')
@@ -12,7 +12,7 @@ async function openRules(page: import('@playwright/test').Page) {
   await treeItem(page, '.claude').click()
   await treeItem(page, 'rules').click()
   await treeItem(page, 'frontend.md').click()
-  await expect(page.locator('.ProseMirror')).toContainText('Frontend rules')
+  await expect(activeEditor(page)).toContainText('Frontend rules')
 }
 
 test('Ctrl+Shift+S writes the edited Markdown to a new file and leaves the open file alone', async ({

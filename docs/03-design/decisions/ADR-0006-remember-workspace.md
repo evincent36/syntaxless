@@ -15,7 +15,7 @@ Browsers let a page store File System Access handles in IndexedDB (not `localSto
 Remember the last workspace in IndexedDB (database `kimerumd`, store `session`, key `workspace`), through the raw IndexedDB API with no added library:
 
 - the folder's directory handle, or the single file's file handle;
-- the current file's path in the folder;
+- the current file's path in the folder (the open tabs since [ADR-0007](ADR-0007-open-files-in-tabs.md));
 - the explorer layout: open or collapsed, width, expanded folders.
 
 | | |

@@ -1,5 +1,5 @@
-// The remembered workspace (KIMP-039, ADR-0006): the last folder or file handle, the current file
-// and the explorer layout, kept in IndexedDB so a refresh or a new visit can restore them. This
+// The remembered workspace (KIMP-039, ADR-0006): the last folder or file handle, the open tabs
+// (KIMP-040) and the explorer layout, kept in IndexedDB so a refresh or a new visit can restore them. This
 // module owns the database; nothing else in KimeruMD touches IndexedDB. Document text is never
 // stored here: a restored file is always read from disk (DR-SR-03.1).
 //
@@ -17,11 +17,23 @@ export interface ExplorerLayout {
   expanded: string[]
 }
 
+/** An open tab of a folder workspace (KIMP-040 DR-TS-05.1). */
+export interface RememberedTab {
+  path: string
+  preview: boolean
+}
+
 export type RememberedWorkspace =
   | {
       kind: 'folder'
       handle: FileSystemDirectoryHandle
+      /** The active tab's path. */
       currentPath: string | null
+      /**
+       * The open tabs in order. Missing in a record from before tabs (ADR-0007): its current file
+       * is read as the only tab.
+       */
+      tabs?: RememberedTab[]
       explorer: ExplorerLayout
     }
   | { kind: 'file'; handle: FileSystemFileHandle; currentPath: null; explorer: ExplorerLayout }
@@ -77,7 +89,12 @@ function isRemembered(value: unknown): value is RememberedWorkspace {
   if (record.kind === 'folder') {
     return (
       record.handle?.kind === 'directory' &&
-      (record.currentPath === null || typeof record.currentPath === 'string')
+      (record.currentPath === null || typeof record.currentPath === 'string') &&
+      (record.tabs === undefined ||
+        (Array.isArray(record.tabs) &&
+          record.tabs.every(
+            (tab) => typeof tab?.path === 'string' && typeof tab.preview === 'boolean',
+          )))
     )
   }
   return record.kind === 'file' && record.handle?.kind === 'file'

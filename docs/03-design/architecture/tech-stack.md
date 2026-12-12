@@ -60,9 +60,9 @@ Documents are created, opened, edited, and saved directly through supported brow
 - Document encoding: UTF-8
 - Persistence: the local filesystem through the File System Access API. Opening a folder, the explorer, autosave and change detection (KIMP-025, 026 and 031) need it, so the supported browsers are **Edge and Chrome**.
 - Fallback: file upload and download for single files in other browsers. The folder features aren't available there.
-- Saving: autosave after a pause in editing and before switching files. A file is written only when its content changed.
+- Saving: autosave after a pause in editing and before switching or closing a tab. A file is written only when its content changed.
 - External changes: browsers have no reliable file-watching API, so KimeruMD checks a file's modified time (and content when needed) against the copy it last loaded or saved.
-- Session state: the theme choice is kept in localStorage ([ADR-0005](../decisions/ADR-0005-remember-theme-choice.md)), and the last workspace (folder or file handle, current file path, explorer layout) in IndexedDB ([ADR-0006](../decisions/ADR-0006-remember-workspace.md), KIMP-039). Nothing else is kept between sessions: no document text or unsaved edits.
+- Session state: the theme choice is kept in localStorage ([ADR-0005](../decisions/ADR-0005-remember-theme-choice.md)), and the last workspace (folder or file handle, the open tabs' paths, explorer layout) in IndexedDB ([ADR-0006](../decisions/ADR-0006-remember-workspace.md), KIMP-039). Nothing else is kept between sessions: no document text or unsaved edits.
 
 No relational or document database is required, so there is no ORM.
 

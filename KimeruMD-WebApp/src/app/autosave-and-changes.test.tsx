@@ -4,6 +4,7 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AUTOSAVE_DELAY_MS, CHECK_INTERVAL_MS } from '@/modules/document-management'
+import { activePanel } from '@/test/active-tab'
 import { FakeFileSystem } from '@/test/fake-file-system'
 import { App } from './App'
 
@@ -22,10 +23,10 @@ afterEach(() => {
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 const tree = () => screen.getByRole('tree')
 const item = (name: string) => within(tree()).getByRole('treeitem', { name })
-const editorText = () => document.querySelector('.ProseMirror')?.textContent ?? ''
+const editorText = () => document.querySelector('[data-active] .ProseMirror')?.textContent ?? ''
 const status = () => screen.getByTestId('save-status').textContent
 const editFrontmatter = (value: string) =>
-  fireEvent.change(screen.getByLabelText('Frontmatter YAML'), { target: { value } })
+  fireEvent.change(activePanel().getByLabelText('Frontmatter YAML'), { target: { value } })
 
 async function openFile(name: string, expected: string) {
   fireEvent.click(item(name))
@@ -184,13 +185,17 @@ describe('external changes (KIMP-026)', () => {
     expect(fs.read(RULES_PATH)).toBe('# Theirs\n')
   })
 
-  it('keeps the file open until the user chooses (DR-EC-03.3)', async () => {
-    await conflict()
-    fireEvent.click(item('CLAUDE.md'))
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Choose what to do in the banner first',
-    )
-    expect(screen.getByTestId('file-path')).toHaveTextContent(RULES_PATH)
+  it('keeps the file open in its tab until the user chooses (DR-EC-03.3, KIMP-040 DR-TS-04.2)', async () => {
+    const { fs } = await conflict()
+    await openFile('CLAUDE.md', 'Claude')
+    const rulesTab = screen.getByRole('tab', { name: 'frontend.md' })
+    expect(within(rulesTab).getByRole('img', { name: 'Conflict' })).toBeInTheDocument()
+    fireEvent.blur(window)
+    await sleep(AUTOSAVE_DELAY_MS + 300)
+    expect(fs.read(RULES_PATH)).toBe('# Theirs\n')
+    fireEvent.click(rulesTab)
+    await waitFor(() => expect(screen.getByTestId('file-path')).toHaveTextContent(RULES_PATH))
+    expect(screen.getByRole('alertdialog', { name: 'Changed on disk' })).toBeInTheDocument()
   })
 
   it('Reload from disk discards my edits (FR-EC-006)', async () => {
@@ -241,7 +246,7 @@ describe('external changes (KIMP-026)', () => {
 
   it('keeps a deleted file in the editor and can save it again (DR-EC-04.1)', async () => {
     const { fs, banner } = await deleted()
-    expect(screen.getByLabelText('Frontmatter YAML')).toHaveValue('paths: []')
+    expect(activePanel().getByLabelText('Frontmatter YAML')).toHaveValue('paths: []')
     fireEvent.click(banner.getByRole('button', { name: 'Save again' }))
     await waitFor(() => expect(status()).toBe('Saved'))
     expect(fs.read(RULES_PATH)).toBe(RULES.replace('paths:\n  - "src/**"', 'paths: []'))
@@ -251,7 +256,7 @@ describe('external changes (KIMP-026)', () => {
   it('closes a deleted file (DR-EC-04.1)', async () => {
     const { fs, banner } = await deleted()
     fireEvent.click(banner.getByRole('button', { name: 'Close' }))
-    await waitFor(() => expect(document.querySelector('.ProseMirror')).toBeNull())
+    await waitFor(() => expect(document.querySelector('[data-active] .ProseMirror')).toBeNull())
     expect(fs.writes).toEqual([])
     await waitFor(
       () => expect(screen.queryByRole('treeitem', { name: 'frontend.md' })).toBeNull(),

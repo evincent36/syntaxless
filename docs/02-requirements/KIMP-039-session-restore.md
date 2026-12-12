@@ -21,7 +21,7 @@ This narrows the "nothing kept between sessions" rule (tech-stack.md, ADR-0005) 
 
 - **DR-SR-01.1** KimeruMD remembers, as it changes:
   - the open folder (its directory handle), or the open single file (its file handle);
-  - the current file, by its path in the folder;
+  - the open tabs, by their paths in the folder, in order, with which is the preview tab and which is active (KIMP-040 DR-TS-05.1). Of single files, only the active one (DR-TS-05.2);
   - the explorer: open or collapsed, its width and its expanded folders.
 - **DR-SR-01.2** Only one workspace is remembered: the last one opened (OQ-04).
 - **DR-SR-01.3** It isn't remembered: the cursor and scroll position, document text, unsaved edits, the explorer filter, Quick open's recent files, open dialogs, and undo history (OQ-02, OQ-03).
@@ -29,12 +29,12 @@ This narrows the "nothing kept between sessions" rule (tech-stack.md, ADR-0005) 
 
 ### HLR-SR-02: Restore it on refresh and on reopening
 
-- **DR-SR-02.1** On start, if a workspace is remembered and the browser still grants access to it, KimeruMD opens it without asking: the folder, the explorer layout and the current file.
+- **DR-SR-02.1** On start, if a workspace is remembered and the browser still grants access to it, KimeruMD opens it without asking: the folder, the explorer layout and the open tabs.
   - **FR-SR-001** A browser refresh (F5, `Ctrl+R`) restores the workspace in this way: the browser keeps access until the last KimeruMD tab is closed (OQ-07).
 - **DR-SR-02.2** If the browser needs the user's permission again (usually after the browser was closed), the start screen offers "Reopen *name*" as its first action. One click asks for permission and restores the workspace. The browser requires that click: permission can't be asked for without one. In Chrome and Edge, that prompt offers "Allow on every visit", after which restores need no click (OQ-07).
   - **FR-SR-002** If permission is refused, the start screen stays as it is, and the remembered workspace is still offered next time.
 - **DR-SR-02.3** If the remembered folder or file no longer exists or can't be read, the start screen is shown with a brief notice, and the workspace is forgotten.
-- **DR-SR-02.4** If the remembered current file no longer exists in the folder, the folder opens with no file selected.
+- **DR-SR-02.4** A remembered tab whose file no longer exists is skipped. If none is left, the folder opens with no file selected.
 - **DR-SR-02.5** Opening another folder or file replaces the remembered workspace. A file opened by upload (browsers without the File System Access API) has no handle, so nothing is remembered.
 - **DR-SR-02.6** While KimeruMD checks for a remembered workspace on start, the start screen isn't shown, so it doesn't flash before a restore.
 

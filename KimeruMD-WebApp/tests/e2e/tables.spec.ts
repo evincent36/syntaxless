@@ -3,15 +3,15 @@
 // change is saved and the file compared in full.
 
 import { expect, type Page, test } from '@playwright/test'
-import { openWorkspace, readFile, toolbarButton, treeItem } from './helpers.ts'
+import { activeEditor, openWorkspace, readFile, toolbarButton, treeItem } from './helpers.ts'
 
 const TABLE = ['| Name | Kind |', '|---|---|', '| alpha | one |', '| beta | two |']
 const DOC = ['Intro paragraph.', '', ...TABLE, '', 'Last paragraph.', ''].join('\n')
 const withTable = (lines: string[]) => DOC.replace(TABLE.join('\n'), lines.join('\n'))
 
-const editor = (page: Page) => page.locator('.ProseMirror')
+const editor = (page: Page) => activeEditor(page)
 const cell = (page: Page, text: string) =>
-  page.locator('.ProseMirror .milkdown-table-block :is(td, th)', { hasText: text })
+  page.locator('[data-active] .ProseMirror .milkdown-table-block :is(td, th)', { hasText: text })
 const columnHandle = (page: Page) => page.locator('[data-role="col-drag-handle"]')
 const rowHandle = (page: Page) => page.locator('[data-role="row-drag-handle"]')
 
@@ -43,12 +43,17 @@ async function openHandle(page: Page, text: string, which: 'column' | 'row') {
 test('the toolbar inserts a 3 × 3 table with no column alignment (DR-TA-01.1, FR-TA-003)', async ({
   page,
 }) => {
-  await page.locator('.ProseMirror p', { hasText: 'Last paragraph.' }).click()
+  await page.locator('[data-active] .ProseMirror p', { hasText: 'Last paragraph.' }).click()
   await page.keyboard.press('End')
   await toolbarButton(page, 'Table').click()
-  await expect(page.locator('.ProseMirror table.children')).toHaveCount(2)
+  await expect(page.locator('[data-active] .ProseMirror table.children')).toHaveCount(2)
   // Crepe leaves the cursor where it was, so click into the new table's first cell.
-  await page.locator('.ProseMirror .milkdown-table-block').last().locator('th').first().click()
+  await page
+    .locator('[data-active] .ProseMirror .milkdown-table-block')
+    .last()
+    .locator('th')
+    .first()
+    .click()
   await page.keyboard.type('h1')
   await page.keyboard.press('Tab')
   await page.keyboard.type('h2')
@@ -105,14 +110,14 @@ test('the handles add and delete rows and columns (DR-TA-02.2)', async ({ page }
 test('Delete table removes the whole table (DR-TA-02.4, OQ-05)', async ({ page }) => {
   const group = await openHandle(page, 'alpha', 'row')
   await group.getByRole('button', { name: 'Delete table' }).click()
-  await expect(page.locator('.ProseMirror .milkdown-table-block')).toHaveCount(0)
+  await expect(page.locator('[data-active] .ProseMirror .milkdown-table-block')).toHaveCount(0)
   expect(await saved(page)).toBe(DOC.replace(TABLE.join('\n') + '\n\n', ''))
 })
 
 test('Delete table is on the column handle too', async ({ page }) => {
   const group = await openHandle(page, 'Kind', 'column')
   await group.getByRole('button', { name: 'Delete table' }).click()
-  await expect(page.locator('.ProseMirror .milkdown-table-block')).toHaveCount(0)
+  await expect(page.locator('[data-active] .ProseMirror .milkdown-table-block')).toHaveCount(0)
 })
 
 test('a row is dragged by its handle to another place (DR-TA-02.5)', async ({ page }) => {

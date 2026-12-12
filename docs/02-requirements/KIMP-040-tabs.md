@@ -69,6 +69,34 @@ These agreed requirements assume one file at a time. They are updated in the com
 | KIMP-039 | Every tab is restored (DR-TS-05.1) |
 | KIMP-035 (Draft) | Add an open question: how back and forward work with tabs |
 
+## Verification
+
+Tests are in `KimeruMD-WebApp/`: `src/app/tabs.test.tsx` and `src/app/session-restore.test.tsx` (the whole app, against an in-memory file system), and `tests/e2e/tabs.spec.ts` and `tests/e2e/undo-redo.spec.ts` (real Chromium).
+
+| Requirement | How |
+|---|---|
+| DR-TS-01.1 | `tabs.test.tsx` "keeps each tab’s editor while it’s open, hidden when not active"; `tabs.spec.ts` "switching tabs keeps each tab’s scroll and cursor…"; `undo-redo.spec.ts` "each tab keeps its history while open…" |
+| FR-TS-001 | `tabs.test.tsx` "opening a file that has a tab activates it", "files opened without a folder open in tabs of their own, once each" |
+| FR-TS-002 | `tabs.test.tsx` "Quick open gives a permanent tab", "New file gives a permanent tab", "files opened without a folder…" (Open file) |
+| FR-TS-003 | `tabs.test.tsx` "shows a dot while edits are unsaved, and the path on hover", "shows a warning icon on a read-only tab"; the conflict icon in "reloads an unedited tab that changed on disk, and gives an edited one a conflict" |
+| FR-TS-004 | `tabs.test.tsx` "reorders tabs by dragging"; `tabs.spec.ts` "a tab drags to a new place" |
+| DR-TS-01.2 | `tabs.test.tsx` "the explorer and the status bar follow the active tab"; the menu, toolbar and find act on the active editor through one handle in `App.tsx`, covered by the existing menu, toolbar and find tests |
+| DR-TS-01.3 | `tabs.test.tsx` "Alt+PgDn and Alt+PgUp go to the next and previous tab…", "the tab strip works from the keyboard…"; `tabs.spec.ts` "Alt+PgDn, Alt+PgUp and Alt+W work the tabs, not the browser"; `app-menu.test.tsx` "lists each menu’s items…". Edge's own shortcuts are checked manually (OQ-01, KIMP-017 DR-KS-02.3): in Edge, with three tabs open and the cursor in the editor, `Alt+PgDn` and `Alt+PgUp` switch KimeruMD's tabs and `Alt+W` closes one, while the browser's tabs and menus don't react |
+| DR-TS-01.4 | `tabs.test.tsx` "a newly opened tab starts at the top; an open tab keeps its scroll"; `tabs.spec.ts` "switching tabs keeps…" |
+| DR-TS-02.1 | `tabs.test.tsx` "a click opens the file in one reusable preview tab, in italics", "settling on a file with the arrow keys previews it too" |
+| DR-TS-02.2 | `tabs.test.tsx` "becomes permanent when its file is edited", "becomes permanent on a double-click in the explorer or on the tab" |
+| DR-TS-03.1 | `tabs.test.tsx` "closes from the close button, a middle-click and Alt+W", "File > Close tab closes the active tab", "the context menu has Close, Close others and Close all" |
+| DR-TS-03.2 | `tabs.test.tsx` "saves a tab’s edits before closing it", "asks before closing a tab whose save fails…", "asks before closing a tab with a conflict"; `tabs.spec.ts` "each tab autosaves; closing a tab saves it first" |
+| DR-TS-03.3 | `tabs.test.tsx` "activates the tab to the right, or the left for the last one…"; `tabs.spec.ts` "Alt+PgDn, Alt+PgUp and Alt+W…" |
+| DR-TS-03.4 | `tabs.test.tsx` "opening another folder saves and closes every tab"; `session-restore.test.tsx` "saves, shows the start screen and forgets the workspace" (Close folder) |
+| DR-TS-04.1 | `tabs.test.tsx` "switching away from a tab saves its edits", "each tab autosaves after a pause in its own editing" |
+| DR-TS-04.2 | `tabs.test.tsx` "reloads an unedited tab that changed on disk, and gives an edited one a conflict"; `App.test.tsx` "does not overwrite a file another tool changed, and keeps it open"; `autosave-and-changes.test.tsx` "keeps the file open in its tab until the user chooses" |
+| DR-TS-04.3 | `tabs.test.tsx` "warns before the page closes if any tab has unsaved edits, and saves them on blur" |
+| DR-TS-04.4 | `tabs.test.tsx` "renaming a folder keeps its tabs open under their new paths, without reloading", "deleting a file closes its tab"; the KIMP-033 tests |
+| DR-TS-05.1 | `session-restore.test.tsx` "remembers every tab in order…", "reopens every tab in order and the active one…", "skips a tab whose file was deleted…", "reads a record from before tabs as one tab"; `tabs.spec.ts` "a reload brings back every tab, the preview tab and the active one" |
+| DR-TS-05.2 | `tabs.test.tsx` "files opened without a folder open in tabs of their own, once each"; `session-restore.test.tsx` "of single files opened without a folder, remembers only the active one" |
+| DR-TS-05.3 | `session-restore.test.tsx` "reopens every tab… reading only the active file…"; `tabs.spec.ts` "a reload brings back every tab…" (one panel until another tab is shown) |
+
 ## Out of scope
 
 - Split views: two files side by side.

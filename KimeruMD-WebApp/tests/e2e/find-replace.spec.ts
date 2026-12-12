@@ -4,7 +4,7 @@
 // behaviour in jsdom in document-editing/find-bar.test.tsx.
 
 import { expect, type Page, test } from '@playwright/test'
-import { openWorkspace, readFile, treeItem } from './helpers.ts'
+import { activeEditor, openWorkspace, readFile, treeItem } from './helpers.ts'
 
 const filler = Array.from({ length: 40 }, (_, i) => `Filler paragraph ${i + 1}.`)
 
@@ -28,7 +28,7 @@ const DOC = [
   '',
 ].join('\n')
 
-const editor = (page: Page) => page.locator('.ProseMirror')
+const editor = (page: Page) => activeEditor(page)
 const findField = (page: Page) => page.getByRole('textbox', { name: 'Find' })
 const replaceField = (page: Page) => page.getByRole('textbox', { name: 'Replace with' })
 const status = (page: Page) => page.getByRole('search').getByRole('status')
@@ -49,7 +49,7 @@ async function saved(page: Page) {
 test('Ctrl+F opens the bar with the selected text, and highlights text and code blocks (DR-FR-01.1, FR-FR-001, FR-FR-008)', async ({
   page,
 }) => {
-  await page.locator('.ProseMirror strong', { hasText: 'alpha' }).dblclick()
+  await page.locator('[data-active] .ProseMirror strong', { hasText: 'alpha' }).dblclick()
   await page.keyboard.press('Control+f')
   await expect(findField(page)).toBeFocused()
   await expect(findField(page)).toHaveValue('alpha')
@@ -57,7 +57,7 @@ test('Ctrl+F opens the bar with the selected text, and highlights text and code 
   await expect(status(page)).toHaveText('3 of 7')
   await expect(current(page)).toHaveText('alpha')
   // Every other match: the heading, the paragraph, the code block, the HTML block and the end.
-  await expect(page.locator('.ProseMirror .kimeru-find-match')).toHaveCount(5)
+  await expect(page.locator('[data-active] .ProseMirror .kimeru-find-match')).toHaveCount(5)
   await expect(page.locator('.cm-content .kimeru-find-match')).toHaveText('alpha')
   await expect(page.locator('.kimeru-raw-block.kimeru-find-match')).toHaveCount(1)
   // The browser's find isn't opened, nor CodeMirror's own search panel.
@@ -106,9 +106,9 @@ test('Escape closes the bar, clears the highlights and selects the current match
   await expect(editor(page)).toBeFocused()
   // The match is selected: typing replaces it.
   await page.keyboard.type('beta')
-  await expect(page.locator('.ProseMirror p', { hasText: 'The alpha idea' })).toHaveText(
-    'The alpha idea, and beta.',
-  )
+  await expect(
+    page.locator('[data-active] .ProseMirror p', { hasText: 'The alpha idea' }),
+  ).toHaveText('The alpha idea, and beta.')
 })
 
 test('Ctrl+F in a code block opens KimeruMD’s find bar, not CodeMirror’s (DR-FR-01.1)', async ({
@@ -135,7 +135,7 @@ test('Ctrl+H opens the replace field, not the browser’s History; Replace keeps
   await page.keyboard.press('Enter')
   await expect(status(page)).toHaveText('2 of 6')
   await page.keyboard.press('Enter')
-  await expect(page.locator('.ProseMirror strong')).toHaveText('gamma')
+  await expect(page.locator('[data-active] .ProseMirror strong')).toHaveText('gamma')
 
   await page.getByRole('button', { name: 'Replace all' }).click()
   await expect(status(page)).toHaveText('1 of 1')
@@ -145,7 +145,7 @@ test('Ctrl+H opens the replace field, not the browser’s History; Replace keeps
   // The one match left is in the frontmatter, so Escape puts the focus there (DR-FR-01.3).
   await page.keyboard.press('Escape')
   await expect(page.getByLabel('Frontmatter YAML')).toBeFocused()
-  await page.locator('.ProseMirror p', { hasText: 'Filler paragraph 1.' }).click()
+  await page.locator('[data-active] .ProseMirror p', { hasText: 'Filler paragraph 1.' }).click()
   await page.keyboard.press('Control+z')
   text = await saved(page)
   expect(text).toBe(DOC.replace('Alpha plan', 'gamma plan').replace('**alpha**', '**gamma**'))

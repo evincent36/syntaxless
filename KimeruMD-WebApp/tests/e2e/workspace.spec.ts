@@ -4,7 +4,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { expect, type Page, test } from '@playwright/test'
-import { openWorkspace, readFile, seed, treeItem } from './helpers.ts'
+import { activeEditor, openWorkspace, readFile, seed, treeItem } from './helpers.ts'
 
 const RULES = [
   '---',
@@ -40,20 +40,20 @@ async function openRules(page: Page) {
   await treeItem(page, '.claude').click()
   await treeItem(page, 'rules').click()
   await treeItem(page, 'frontend.md').click()
-  await expect(page.locator('.ProseMirror')).toContainText('Frontend rules')
+  await expect(activeEditor(page)).toContainText('Frontend rules')
 }
 
 test('shows the Markdown tree and opens a file', async ({ page }) => {
   await expect(page.getByRole('treeitem')).toHaveText(['.claude', 'docs', 'CLAUDE.md'])
   await expect(page).toHaveTitle('repo - KimeruMD')
   await treeItem(page, 'CLAUDE.md').click()
-  await expect(page.locator('.ProseMirror')).toContainText('Claude')
+  await expect(activeEditor(page)).toContainText('Claude')
   await expect(page.getByTestId('file-path')).toHaveText('CLAUDE.md')
 })
 
 test('Ctrl+S saves an edit and changes only the edited line', async ({ page }) => {
   await openRules(page)
-  await page.locator('.ProseMirror p', { hasText: 'Last paragraph.' }).click()
+  await page.locator('[data-active] .ProseMirror p', { hasText: 'Last paragraph.' }).click()
   await page.keyboard.press('End')
   await page.keyboard.type(' Edited.')
   await expect(page.getByTestId('save-status')).toHaveText('Unsaved changes')
@@ -74,7 +74,7 @@ test('saving without edits writes nothing', async ({ page }) => {
 
 test('switching files saves the edited file first', async ({ page }) => {
   await openRules(page)
-  await page.locator('.ProseMirror h1').click()
+  await page.locator('[data-active] .ProseMirror h1').click()
   await page.keyboard.press('End')
   await page.keyboard.type('!')
   await treeItem(page, 'CLAUDE.md').click()
@@ -85,7 +85,7 @@ test('switching files saves the edited file first', async ({ page }) => {
 
 test('does not overwrite a file changed on disk', async ({ page }) => {
   await openRules(page)
-  await page.locator('.ProseMirror p', { hasText: 'Last paragraph.' }).click()
+  await page.locator('[data-active] .ProseMirror p', { hasText: 'Last paragraph.' }).click()
   await page.keyboard.type('x')
   await seed(page, { '.claude/rules/frontend.md': '# Changed by Claude Code\n' })
   await page.keyboard.press('Control+s')
@@ -121,7 +121,7 @@ test.describe("this repository's Markdown files", () => {
     await page.getByLabel('Filter files').fill(filePath)
     await page.locator(`[role=treeitem][title="${filePath}"]`).click()
     await expect(page.getByTestId('file-path')).toHaveText(filePath)
-    await expect(page.locator('.ProseMirror')).toBeVisible()
+    await expect(activeEditor(page)).toBeVisible()
   }
 
   test('saving without edits leaves every file unchanged', async ({ page }) => {
@@ -146,7 +146,10 @@ test.describe("this repository's Markdown files", () => {
   ]) {
     test(`an edit to ${filePath} changes only the edited block`, async ({ page }) => {
       await open(page, filePath)
-      const paragraph = page.locator('.ProseMirror > p').filter({ hasText: /\w/ }).last()
+      const paragraph = page
+        .locator('[data-active] .ProseMirror > p')
+        .filter({ hasText: /\w/ })
+        .last()
       await paragraph.click()
       await page.keyboard.press('End')
       await page.keyboard.type(' EDITED')

@@ -2,6 +2,8 @@
 
 **Module:** Document Management · **Depends on:** KIMP-002, KIMP-003 · **Status:** Agreed
 
+With tabs (KIMP-040), every open tab is checked: an unedited tab reloads and an edited one gets a conflict, shown on its tab and in the banner when it's active (DR-TS-04.2). **Close** in the banner of a deleted file closes its tab.
+
 Claude Code edits the same files KimeruMD has open. KimeruMD must notice, show the new content when that's safe, and never silently overwrite the other tool's work. Browsers have no reliable file-watching API, so KimeruMD checks files itself.
 
 ## High-level requirements

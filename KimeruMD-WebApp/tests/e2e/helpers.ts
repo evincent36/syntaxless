@@ -55,3 +55,9 @@ export const treeItem = (page: Page, name: string) =>
 /** A button of the formatting toolbar under the menu bar (KIMP-007), by its label. */
 export const toolbarButton = (page: Page, name: string) =>
   page.getByRole('toolbar', { name: 'Formatting' }).getByRole('button', { name, exact: true })
+
+/** The active tab's panel (KIMP-040): it scrolls the editor; other tabs keep theirs hidden. */
+export const activePanel = (page: Page) => page.locator('[role="tabpanel"][data-active]')
+
+/** The active tab's editor. */
+export const activeEditor = (page: Page) => activePanel(page).locator('.ProseMirror')

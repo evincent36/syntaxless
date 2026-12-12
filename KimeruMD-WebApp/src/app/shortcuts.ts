@@ -37,6 +37,7 @@ export const shortcutGroups: ShortcutGroup[] = [
       entry('Save a copy', shortcuts.saveACopy),
       entry('Open folder', shortcuts.openFolder),
       entry('Quick open', shortcuts.quickOpen),
+      entry('Close tab', shortcuts.closeTab),
       entry('New file', shortcuts.newFile),
       entry('New folder', shortcuts.newFolder),
       entry('Rename (in the explorer)', shortcuts.rename),
@@ -91,6 +92,8 @@ export const shortcutGroups: ShortcutGroup[] = [
     title: 'View',
     entries: [
       entry('Show or hide the explorer', shortcuts.toggleExplorer),
+      entry('Next tab', shortcuts.nextTab),
+      entry('Previous tab', shortcuts.previousTab),
       entry('Focus the menu bar', shortcuts.focusMenuBar, ['Alt']),
     ],
   },

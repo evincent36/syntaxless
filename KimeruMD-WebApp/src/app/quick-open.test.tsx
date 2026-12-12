@@ -2,6 +2,7 @@
 
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { activePanel } from '@/test/active-tab'
 import { FakeFileSystem } from '@/test/fake-file-system'
 import { App } from './App'
 
@@ -13,7 +14,7 @@ const RULES = '---\npaths:\n  - "src/**"\n---\n\n# Frontend rules\n'
 
 const tree = () => screen.getByRole('tree')
 const item = (name: string) => within(tree()).getByRole('treeitem', { name })
-const editorText = () => document.querySelector('.ProseMirror')?.textContent ?? ''
+const editorText = () => document.querySelector('[data-active] .ProseMirror')?.textContent ?? ''
 const search = () => screen.getByRole('combobox', { name: 'Search files by name' })
 const options = () =>
   within(screen.getByRole('listbox', { name: 'Files' }))
@@ -128,7 +129,7 @@ describe('Quick open (KIMP-034 HLR-QO-01)', () => {
     pressCtrlP()
     fireEvent.keyDown(search(), { key: 'Escape' })
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
-    expect(document.querySelector('.ProseMirror')).toBeNull()
+    expect(document.querySelector('[data-active] .ProseMirror')).toBeNull()
   })
 
   it('a click opens the file', async () => {
@@ -154,7 +155,9 @@ describe('Quick open (KIMP-034 HLR-QO-01)', () => {
     const fs = await openWorkspace()
     await quickOpen('frontend')
     await waitFor(() => expect(editorText()).toContain('Frontend rules'))
-    fireEvent.change(screen.getByLabelText('Frontmatter YAML'), { target: { value: 'paths: []' } })
+    fireEvent.change(activePanel().getByLabelText('Frontmatter YAML'), {
+      target: { value: 'paths: []' },
+    })
     await waitFor(() =>
       expect(screen.getByTestId('save-status').textContent).toBe('Unsaved changes'),
     )

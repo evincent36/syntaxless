@@ -4,7 +4,7 @@
 // case where the browser asks again is simulated by making queryPermission answer 'prompt'.
 
 import { expect, test, type Page } from '@playwright/test'
-import { openWorkspace, seed, treeItem } from './helpers.ts'
+import { activeEditor, openWorkspace, seed, treeItem } from './helpers.ts'
 
 const FILES = {
   'README.md': '# Readme\n',
@@ -12,7 +12,7 @@ const FILES = {
   'docs/deep/notes.md': '# Notes\n',
 }
 
-const editor = (page: Page) => page.locator('.ProseMirror')
+const editor = (page: Page) => activeEditor(page)
 const separator = (page: Page) => page.getByRole('separator', { name: 'Resize explorer' })
 
 async function openNotes(page: Page) {

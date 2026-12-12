@@ -24,13 +24,13 @@ Undo and redo come from Milkdown's history plugin, which Crepe already includes.
 ### HLR-UR-02: Keep history consistent with autosave, file switching and reloads
 
 - **DR-UR-02.1** Autosaving doesn't clear or split the history. Undoing after an autosave changes the document, and the next autosave writes the result.
-- **DR-UR-02.2** Switching to another file starts that file with an empty history, and switching back doesn't bring the earlier history back (OQ-01).
+- **DR-UR-02.2** Each tab keeps its history while it's open, so switching back to a tab can undo its earlier edits. A file opened in a new tab, or in the preview tab, starts with an empty history, and closing a tab drops its history (OQ-01, KIMP-040).
 - **DR-UR-02.3** Reloading the file after an external change (KIMP-026) clears the history, because the earlier steps no longer apply.
 
 ## Out of scope
 
 - A visible history panel or version timeline.
-- Undo history kept per file while the app is open (OQ-01).
+- Undo history kept for a file after its tab is closed (OQ-01, KIMP-040).
 
 ## Verification
 
@@ -46,12 +46,12 @@ Tests are in `KimeruMD-WebApp/`: `src/modules/markdown-processing/undo-redo.test
 | DR-UR-01.4 | `undo-redo.test.ts` "reports when undo and redo are available"; `formatting-toolbar.test.tsx` "shows the groups in order…" (Undo and Redo first), "undoes and redoes from the buttons…", "disables every button and the dropdown when the file is read-only"; `undo-redo.spec.ts` "the buttons are disabled until there is something to undo or redo" |
 | DR-UR-01.5 | `undo-redo.spec.ts` "Ctrl+Z in the frontmatter field undoes the field's own typing, not the body"; `undo-redo.test.ts` "ignores the browser's undo while the focus is outside the editor" |
 | DR-UR-02.1 | `undo-redo.spec.ts` "undo after an autosave changes the document, and the next autosave writes it"; `autosave-and-changes.spec.ts` "autosaves after a pause without … losing undo" |
-| DR-UR-02.2 | `undo-redo.spec.ts` "switching files starts each file with an empty history"; `formatting-toolbar.test.tsx` "…and a new document starts with an empty history" |
+| DR-UR-02.2 | `undo-redo.spec.ts` "each tab keeps its history while open; a closed tab’s history is gone"; `formatting-toolbar.test.tsx` "…and a new document starts with an empty history" |
 | DR-UR-02.3 | `autosave-and-changes.spec.ts` "reloads a file changed on disk…" (Undo disabled after the reload, and `Ctrl+Z` doesn't undo the change on disk) |
 
 ## Resolved questions
 
-- **OQ-01** Keep each file's undo history in memory while the app stays open? **No.** Each file opens with an empty history. It fits one file at a time, and avoids keeping history that a reload from disk would make wrong.
+- **OQ-01** Keep each file's undo history in memory while the app stays open? **No.** Each file opens with an empty history. It fits one file at a time, and avoids keeping history that a reload from disk would make wrong. **Changed by KIMP-040 (2026-12-11):** each tab keeps its editor, and so its history, while it's open; closing the tab drops it. A reload from disk still clears it (DR-UR-02.3).
 - **OQ-02** The app menu (KIMP-006) and toolbar (KIMP-007) don't exist yet. **KIMP-016 adds the Undo and Redo buttons beside Crepe's top bar now**, with their disabled states. The Edit menu items come with KIMP-006. KIMP-007 later moved the buttons into its own toolbar.
 - **OQ-03** Group typing by word or by pause? **By pause**, Milkdown's built-in grouping, with no custom history code.
 - **OQ-04** Should frontmatter edits share the document's undo history? **No.** The Properties field keeps the browser's own undo, and the document history covers only the body.

@@ -2,25 +2,25 @@
 // loads are what jsdom can't show.
 
 import { expect, type Page, test } from '@playwright/test'
-import { openWorkspace, readFile, treeItem } from './helpers.ts'
+import { activeEditor, activePanel, openWorkspace, readFile, treeItem } from './helpers.ts'
 
 const LONG_DOC = ['# Long document', ...Array.from({ length: 60 }, (_, i) => `Paragraph ${i + 1}.`)]
   .join('\n\n')
   .concat('\n')
 
 const paragraph = (page: Page, text: string) =>
-  page.locator('.ProseMirror p', { hasText: new RegExp(`^${text}`) })
-const scrollTop = (page: Page) => page.getByRole('main').evaluate((element) => element.scrollTop)
+  page.locator('[data-active] .ProseMirror p', { hasText: new RegExp(`^${text}`) })
+const scrollTop = (page: Page) => activePanel(page).evaluate((element) => element.scrollTop)
 
 test.beforeEach(async ({ page }) => {
   await openWorkspace(page, { 'long.md': LONG_DOC, 'other.md': '# Other\n\nText.\n' })
   await treeItem(page, 'long.md').click()
-  await expect(page.locator('.ProseMirror')).toContainText('Paragraph 60.')
+  await expect(activeEditor(page)).toContainText('Paragraph 60.')
 })
 
 test('the editor is the only view of the document (DR-SE-01.1)', async ({ page }) => {
-  await expect(page.locator('.ProseMirror')).toHaveCount(1)
-  await expect(page.locator('.ProseMirror')).toHaveAttribute('contenteditable', 'true')
+  await expect(activeEditor(page)).toHaveCount(1)
+  await expect(activeEditor(page)).toHaveAttribute('contenteditable', 'true')
   await page.getByRole('menuitem', { name: 'View' }).click()
   await expect(page.getByRole('menuitem', { name: /preview|source/i })).toHaveCount(0)
 })
@@ -50,9 +50,9 @@ test('switching files loads the new file without reloading the page (DR-SE-02.2)
 }) => {
   await page.evaluate(() => ((window as unknown as { loadMarker: number }).loadMarker = 1))
   await treeItem(page, 'other.md').click()
-  await expect(page.locator('.ProseMirror')).toContainText('Text.')
+  await expect(activeEditor(page)).toContainText('Text.')
   await treeItem(page, 'long.md').click()
-  await expect(page.locator('.ProseMirror')).toContainText('Paragraph 60.')
+  await expect(activeEditor(page)).toContainText('Paragraph 60.')
   expect(await page.evaluate(() => (window as unknown as { loadMarker?: number }).loadMarker)).toBe(
     1,
   )
@@ -62,8 +62,8 @@ test('a file opened from the explorer again opens at the top (OQ-02)', async ({ 
   await paragraph(page, 'Paragraph 50\\.').click()
   expect(await scrollTop(page)).toBeGreaterThan(200)
   await treeItem(page, 'other.md').click()
-  await expect(page.locator('.ProseMirror')).toContainText('Text.')
+  await expect(activeEditor(page)).toContainText('Text.')
   await treeItem(page, 'long.md').click()
-  await expect(page.locator('.ProseMirror')).toContainText('Paragraph 60.')
+  await expect(activeEditor(page)).toContainText('Paragraph 60.')
   await expect.poll(() => scrollTop(page)).toBe(0)
 })

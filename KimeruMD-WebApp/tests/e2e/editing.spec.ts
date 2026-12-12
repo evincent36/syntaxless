@@ -2,7 +2,7 @@
 // the clipboard, and the editor column. Each edit is saved and checked against the file's lines.
 
 import { expect, type Page, test } from '@playwright/test'
-import { openWorkspace, readFile, treeItem } from './helpers.ts'
+import { activeEditor, activePanel, openWorkspace, readFile, treeItem } from './helpers.ts'
 
 const DOC = [
   '# Notes',
@@ -19,8 +19,9 @@ const DOC = [
   '',
 ].join('\n')
 
-const editor = (page: Page) => page.locator('.ProseMirror')
-const paragraph = (page: Page, text: string) => page.locator('.ProseMirror p', { hasText: text })
+const editor = (page: Page) => activeEditor(page)
+const paragraph = (page: Page, text: string) =>
+  page.locator('[data-active] .ProseMirror p', { hasText: text })
 
 test.beforeEach(async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
@@ -98,8 +99,8 @@ test('Markdown typed as text converts as you type (DR-WY-02.2)', async ({ page }
   await page.keyboard.type('## Heading two')
   await page.keyboard.press('Enter')
   await page.keyboard.type('- item one')
-  await expect(page.locator('.ProseMirror h2')).toHaveText('Heading two')
-  await expect(page.locator('.ProseMirror ul li')).toHaveText('item one')
+  await expect(page.locator('[data-active] .ProseMirror h2')).toHaveText('Heading two')
+  await expect(page.locator('[data-active] .ProseMirror ul li')).toHaveText('item one')
   expect(await saved(page)).toBe(DOC + '\n## Heading two\n\n- item one\n')
 })
 
@@ -159,7 +160,7 @@ test('pasting from another app keeps formatting; Ctrl+Shift+V pastes plain text 
   await page.keyboard.press('End')
   await page.keyboard.press('Enter')
   await page.keyboard.press('Control+v')
-  await expect(page.locator('.ProseMirror strong', { hasText: 'bold' })).toBeVisible()
+  await expect(page.locator('[data-active] .ProseMirror strong', { hasText: 'bold' })).toBeVisible()
   await page.keyboard.press('Enter')
   await page.keyboard.press('Control+Shift+v')
   expect(await saved(page)).toBe(DOC + '\nPasted **bold** text\n\nPasted bold text\n')
@@ -171,7 +172,7 @@ test('the editing column has a readable width and scrolls on its own (DR-WY-02.3
   await page.setViewportSize({ width: 1600, height: 500 })
   const width = await editor(page).evaluate((el) => el.getBoundingClientRect().width)
   expect(width).toBeLessThanOrEqual(56 * 16)
-  const main = page.getByRole('main')
+  const main = activePanel(page)
   await main.evaluate((el) => {
     const filler = document.createElement('div')
     filler.style.height = '3000px'

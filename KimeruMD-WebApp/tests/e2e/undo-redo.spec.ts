@@ -1,10 +1,10 @@
 // Undo and redo in a real browser (KIMP-016): the buttons and shortcuts, focus and the cursor,
-// code blocks, and the history across autosave and file switching. The round-trips are in
+// code blocks, and the history across autosave and switching tabs. The round-trips are in
 // markdown-processing/undo-redo.test.ts; reloads clearing the history are in
 // autosave-and-changes.spec.ts.
 
 import { expect, type Page, test } from '@playwright/test'
-import { openWorkspace, readFile, treeItem } from './helpers.ts'
+import { activeEditor, openWorkspace, readFile, treeItem } from './helpers.ts'
 
 const DOC = [
   '# Notes',
@@ -21,8 +21,9 @@ const DOC = [
 
 const RULES = '---\npaths: []\n---\n\n# Rules\n'
 
-const editor = (page: Page) => page.locator('.ProseMirror')
-const paragraph = (page: Page, text: string) => page.locator('.ProseMirror p', { hasText: text })
+const editor = (page: Page) => activeEditor(page)
+const paragraph = (page: Page, text: string) =>
+  page.locator('[data-active] .ProseMirror p', { hasText: text })
 const undoButton = (page: Page) => page.getByRole('button', { name: 'Undo', exact: true })
 const redoButton = (page: Page) => page.getByRole('button', { name: 'Redo', exact: true })
 
@@ -135,19 +136,30 @@ test('undo after an autosave changes the document, and the next autosave writes 
   await expect.poll(async () => (await readFile(page, 'notes.md')).text).toBe(DOC)
 })
 
-test('switching files starts each file with an empty history (DR-UR-02.2)', async ({ page }) => {
+test('each tab keeps its history while open; a closed tab’s history is gone (DR-UR-02.2, KIMP-040)', async ({
+  page,
+}) => {
   await endOf(page, 'Last')
   await page.keyboard.type(' Done.')
   await treeItem(page, 'other.md').click()
   await expect(editor(page)).toContainText('Other')
   await expect(undoButton(page)).toBeDisabled()
 
+  // Back in its tab, the edit can still be undone.
+  await page.getByRole('tab', { name: 'notes.md' }).click()
+  await expect(paragraph(page, 'Last')).toHaveText('Last paragraph. Done.')
+  await expect(undoButton(page)).toBeEnabled()
+  await page.keyboard.press('Control+z')
+  await expect(paragraph(page, 'Last')).toHaveText('Last paragraph.')
+  await page.keyboard.press('Control+y')
+  await expect(paragraph(page, 'Last')).toHaveText('Last paragraph. Done.')
+
+  // Closed and opened again, it starts with an empty history.
+  await page.keyboard.press('Alt+w')
+  await expect(page.getByRole('tab', { name: 'notes.md' })).toHaveCount(0)
   await treeItem(page, 'notes.md').click()
   await expect(paragraph(page, 'Last')).toHaveText('Last paragraph. Done.')
   await expect(undoButton(page)).toBeDisabled()
-  await paragraph(page, 'Last').click()
-  await page.keyboard.press('Control+z')
-  await expect(paragraph(page, 'Last')).toHaveText('Last paragraph. Done.')
 })
 
 test("Ctrl+Z in the frontmatter field undoes the field's own typing, not the body (DR-UR-01.5)", async ({
@@ -155,7 +167,7 @@ test("Ctrl+Z in the frontmatter field undoes the field's own typing, not the bod
 }) => {
   await treeItem(page, 'rules.md').click()
   await expect(editor(page)).toContainText('Rules')
-  await page.locator('.ProseMirror h1').click()
+  await page.locator('[data-active] .ProseMirror h1').click()
   await page.keyboard.press('End')
   await page.keyboard.type(' A')
   const field = page.getByLabel('Frontmatter YAML')
@@ -167,5 +179,5 @@ test("Ctrl+Z in the frontmatter field undoes the field's own typing, not the bod
   // that, and the extra press must not reach the body.
   for (let i = 0; i <= ' # none yet'.length; i++) await page.keyboard.press('Control+z')
   await expect(field).toHaveValue('paths: []')
-  await expect(page.locator('.ProseMirror h1')).toHaveText('Rules A')
+  await expect(page.locator('[data-active] .ProseMirror h1')).toHaveText('Rules A')
 })

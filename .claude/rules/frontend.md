@@ -47,6 +47,7 @@ src/
   test/
     setup.ts                   // Vitest setup (jest-dom matchers)
     fake-file-system.ts        // In-memory File System Access handles for tests
+    active-tab.ts              // The active tab's panel, for whole-app tests (KIMP-040)
 tests/
   e2e/                         // Playwright specs
 ```
@@ -62,12 +63,12 @@ Each module exposes its public surface from `index.ts`.
 - **Editor state:** Milkdown's document is the authoritative editing state. Don't mirror document content in React state. Use React state and hooks only for UI state (open dialogs, panel visibility, save status). The one exception is a file's YAML frontmatter, which Milkdown can't hold: the editor keeps it in React state and joins it back in `getMarkdown()` (KIMP-027).
 - **One command, many triggers:** a formatting action is defined once in `document-editing` and called from the menu, the toolbar and its keyboard shortcut.
 - **Shortcuts are defined once:** in the module's `shortcuts.ts`, as Milkdown key strings (`Mod-Alt-x`). Editor keymaps are bound from it, and labels (`shortcutLabel`) are made from it; never write a shortcut's keys or label anywhere else.
-- **Workspace state:** one React context in `document-management` holds the open folder, the current file, the text and modified time as last loaded or saved, and the save status. Other modules read it through `document-management`'s `index.ts`.
-- **One document at a time:** the editor always shows the file that has focus in the explorer, whether selected by mouse or keyboard. There are no tabs. Switching files autosaves the current file first, then loads the new one.
-- **Autosave:** save after a short pause in typing and before switching files. `Ctrl+S` saves at once. Write only when the content has changed, so untouched files keep their modified time and Git sees no change.
-- **External changes:** before saving, check whether the file changed on disk since it was loaded (Claude Code may have edited it). If there are no local edits, reload it. If both changed, don't overwrite: warn and let the user choose.
+- **Workspace state:** one React context in `document-management` holds the open folder and the open tabs, each with its file, its text and modified time as last loaded or saved, its save status, conflict and autosave timer. The context exposes the active tab's file and status as `file`, `status` and `conflict`. Other modules read it through `document-management`'s `index.ts`.
+- **Tabs (ADR-0007, KIMP-040):** each open file has a tab above the editor with its own Crepe editor, kept mounted (hidden, not unmounted) while the tab is open, so it keeps its undo history, cursor and scroll. Clicking or settling on a file in the explorer opens it in the one reusable preview tab; editing or double-clicking makes it permanent. `App.tsx` keeps the editors by tab id and gives the workspace and the menu the active one. Switching tabs saves the tab being left.
+- **Autosave:** each tab saves after a short pause in its own typing, and before switching or closing it. `Ctrl+S` saves at once. Write only when the content has changed, so untouched files keep their modified time and Git sees no change.
+- **External changes:** before saving, check whether the file changed on disk since it was loaded (Claude Code may have edited it). Every open tab is checked. If there are no local edits, reload it. If both changed, don't overwrite: warn and let the user choose.
 - **Panels:** the explorer is on the left and the outline on the right by default. Both can be collapsed.
-- **Session persistence:** only two things are kept between sessions: the theme choice in localStorage, owned by `app/theme.ts` (ADR-0005), and the last workspace (folder or file handle, current file path, explorer layout) in IndexedDB, owned by `document-management/session-store.ts` (ADR-0006, KIMP-039). Never store document text or unsaved edits; a restored file is read from disk.
+- **Session persistence:** only two things are kept between sessions: the theme choice in localStorage, owned by `app/theme.ts` (ADR-0005), and the last workspace (folder or file handle, the open tabs' paths, explorer layout) in IndexedDB, owned by `document-management/session-store.ts` (ADR-0006, KIMP-039). Never store document text or unsaved edits; a restored file is read from disk.
 - **Styling:** Tailwind utility classes and shadcn components. Icons from Lucide React. No per-module CSS files unless unavoidable.
 - **File naming:** `kebab-case` files, `PascalCase` components, hooks named `use-*.ts` / `useXxx`.
 
@@ -75,7 +76,7 @@ Each module exposes its public surface from `index.ts`.
 
 - **Round-trip tests (required):** every editor feature has Vitest tests that parse Markdown, apply the change and serialise, and check that the output is correct and unrelated content is unchanged. Keep sample documents as fixtures in `markdown-processing`.
 - **Component tests:** Vitest and React Testing Library, next to the code they cover.
-- **End to end:** Playwright in `tests/e2e/` for open, edit, autosave, file-switch and external-change workflows.
+- **End to end:** Playwright in `tests/e2e/` for open, edit, autosave, tab and external-change workflows. Hidden tabs keep their editors, so locate the editor through `activeEditor(page)` in `tests/e2e/helpers.ts`, and in whole-app Vitest tests through `src/test/active-tab.ts`.
 
 ## 4. Checklist: adding a feature
 

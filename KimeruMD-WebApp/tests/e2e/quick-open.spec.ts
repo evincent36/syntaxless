@@ -1,7 +1,7 @@
 // Quick open (KIMP-034) in a real browser, with real File System Access handles (see helpers.ts).
 
 import { expect, test } from '@playwright/test'
-import { openWorkspace, readFile, treeItem } from './helpers.ts'
+import { activeEditor, openWorkspace, readFile, treeItem } from './helpers.ts'
 
 const RULES = '---\npaths:\n  - "src/**"\n---\n\n# Frontend rules\n'
 
@@ -29,7 +29,7 @@ test('Ctrl+P finds a file by fuzzy name and opens it, autosaving the current fil
   await page.keyboard.press('Enter')
 
   await expect(page.getByRole('dialog')).toHaveCount(0)
-  await expect(page.locator('.ProseMirror')).toContainText('Tech Stack')
+  await expect(activeEditor(page)).toContainText('Tech Stack')
   await expect(treeItem(page, 'tech-stack.md')).toHaveAttribute('aria-current', 'page')
   await expect(page.getByRole('tree')).toBeFocused()
   expect((await readFile(page, '.claude/rules/frontend.md')).text).toBe(

@@ -12,6 +12,7 @@ interface StoredRecord {
   kind: 'folder' | 'file'
   handle: FileSystemDirectoryHandle | FileSystemFileHandle
   currentPath: string | null
+  tabs?: { path: string; preview: boolean }[]
   explorer: ExplorerLayout
 }
 
@@ -57,7 +58,7 @@ afterEach(() => {
 const main = () => within(screen.getByRole('main'))
 const tree = () => screen.getByRole('tree')
 const item = (name: string) => within(tree()).getByRole('treeitem', { name })
-const editorText = () => document.querySelector('.ProseMirror')?.textContent ?? ''
+const editorText = () => document.querySelector('[data-active] .ProseMirror')?.textContent ?? ''
 const menuBar = () => screen.getByRole('menubar', { name: 'Menu bar' })
 
 function openMenu(name: string) {
@@ -222,13 +223,115 @@ describe('remembering the workspace (KIMP-039 HLR-SR-01)', () => {
   })
 })
 
+describe('restoring the open tabs (KIMP-040 HLR-TS-05)', () => {
+  const tabNames = () =>
+    within(screen.getByRole('tablist', { name: 'Open files' }))
+      .getAllByRole('tab')
+      .map((tab) => tab.ariaLabel)
+  const activeTabName = () =>
+    within(screen.getByRole('tablist', { name: 'Open files' }))
+      .getAllByRole('tab')
+      .find((tab) => tab.getAttribute('aria-selected') === 'true')?.ariaLabel
+
+  it('remembers every tab in order, which is the preview tab, and the active one (DR-TS-05.1)', async () => {
+    await openRepo()
+    fireEvent.click(item('README.md'))
+    fireEvent.doubleClick(item('README.md'))
+    await waitFor(() => expect(editorText()).toContain('Readme'))
+    fireEvent.click(item('docs'))
+    fireEvent.click(item('guide.md'))
+    await waitFor(() => expect(editorText()).toContain('Guide'))
+    await waitFor(() =>
+      expect(store.record).toMatchObject({
+        currentPath: 'docs/guide.md',
+        tabs: [
+          { path: 'README.md', preview: false },
+          { path: 'docs/guide.md', preview: true },
+        ],
+      }),
+    )
+  })
+
+  it('reopens every tab in order and the active one, reading only the active file; a missing file is skipped (DR-TS-05.1, DR-TS-05.3)', async () => {
+    const fs = new FakeFileSystem('repo', repoTree())
+    store.record = {
+      kind: 'folder',
+      handle: fs.rootHandle,
+      currentPath: 'docs/guide.md',
+      tabs: [
+        { path: 'README.md', preview: false },
+        { path: 'docs/gone.md', preview: false },
+        { path: 'docs/guide.md', preview: false },
+        { path: 'docs/deep/notes.md', preview: true },
+      ],
+      explorer: layout(),
+    }
+    render(<App />)
+    await waitFor(() => expect(editorText()).toContain('Guide'))
+    expect(tabNames()).toEqual(['README.md', 'guide.md', 'notes.md'])
+    expect(activeTabName()).toBe('guide.md')
+    expect(screen.getByRole('tab', { name: 'notes.md' })).toHaveAttribute('data-preview')
+    expect(fs.reads).toEqual(['docs/guide.md'])
+    // DR-TS-05.3: a restored tab opens its file the first time it's shown.
+    fireEvent.click(screen.getByRole('tab', { name: 'README.md' }))
+    await waitFor(() => expect(editorText()).toContain('Readme'))
+    expect(fs.reads).toEqual(['docs/guide.md', 'README.md'])
+  })
+
+  it('skips a tab whose file was deleted before it was first shown (DR-TS-05.1)', async () => {
+    const fs = new FakeFileSystem('repo', repoTree())
+    store.record = {
+      kind: 'folder',
+      handle: fs.rootHandle,
+      currentPath: 'docs/guide.md',
+      tabs: [
+        { path: 'docs/guide.md', preview: false },
+        { path: 'README.md', preview: false },
+      ],
+      explorer: layout(),
+    }
+    render(<App />)
+    await waitFor(() => expect(editorText()).toContain('Guide'))
+    fs.remove('README.md')
+    fireEvent.click(screen.getByRole('tab', { name: 'README.md' }))
+    await waitFor(() => expect(tabNames()).toEqual(['guide.md']))
+    expect(editorText()).toContain('Guide')
+  })
+
+  it('reads a record from before tabs as one tab (ADR-0007)', async () => {
+    const fs = new FakeFileSystem('repo', repoTree())
+    remember(fs, 'README.md')
+    render(<App />)
+    await waitFor(() => expect(editorText()).toContain('Readme'))
+    expect(tabNames()).toEqual(['README.md'])
+  })
+
+  it('of single files opened without a folder, remembers only the active one (DR-TS-05.2)', async () => {
+    const fs = new FakeFileSystem('repo', repoTree())
+    let next = 'README.md'
+    window.showOpenFilePicker = vi.fn(async () => [fs.fileHandle(next)])
+    render(<App />)
+    fireEvent.click(await main().findByRole('button', { name: 'Open file' }))
+    await waitFor(() => expect(editorText()).toContain('Readme'))
+    next = 'docs/guide.md'
+    await choose('File', /^Open file/)
+    await waitFor(() => expect(editorText()).toContain('Guide'))
+    expect(tabNames()).toEqual(['README.md', 'guide.md'])
+    await waitFor(() => expect(store.record?.handle.name).toBe('guide.md'))
+    expect(store.record).toMatchObject({ kind: 'file' })
+    delete window.showOpenFilePicker
+  })
+})
+
 describe('File > Close folder (KIMP-039 HLR-SR-04)', () => {
   it('saves, shows the start screen and forgets the workspace (DR-SR-04.1)', async () => {
     const fs = await openRepo()
     fireEvent.click(item('README.md'))
     await waitFor(() => expect(editorText()).toContain('Readme'))
     await choose('Format', /^Heading 2/)
-    await waitFor(() => expect(document.querySelector('.ProseMirror h2')).not.toBeNull())
+    await waitFor(() =>
+      expect(document.querySelector('[data-active] .ProseMirror h2')).not.toBeNull(),
+    )
     await choose('File', /^Close folder/)
     expect(await main().findByRole('button', { name: 'Open folder' })).toBeInTheDocument()
     expect(fs.read('README.md')).toBe('## Readme\n')
@@ -259,7 +362,9 @@ describe('File > Close folder (KIMP-039 HLR-SR-04)', () => {
     fireEvent.click(item('README.md'))
     await waitFor(() => expect(editorText()).toContain('Readme'))
     await choose('Format', /^Heading 2/)
-    await waitFor(() => expect(document.querySelector('.ProseMirror h2')).not.toBeNull())
+    await waitFor(() =>
+      expect(document.querySelector('[data-active] .ProseMirror h2')).not.toBeNull(),
+    )
     fs.writeExternally('README.md', '# Rewritten\n')
     await choose('File', /^Close folder/)
     await waitFor(() =>

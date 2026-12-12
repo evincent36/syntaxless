@@ -3,12 +3,13 @@
 // round-trips are in markdown-processing/menu-commands.test.ts.
 
 import { expect, type Page, test } from '@playwright/test'
-import { openWorkspace, readFile, treeItem } from './helpers.ts'
+import { activeEditor, openWorkspace, readFile, treeItem } from './helpers.ts'
 
 const DOC = ['# Notes', '', 'Plain words here.', '', 'Last paragraph.', ''].join('\n')
 
-const editor = (page: Page) => page.locator('.ProseMirror')
-const paragraph = (page: Page, text: string) => page.locator('.ProseMirror p', { hasText: text })
+const editor = (page: Page) => activeEditor(page)
+const paragraph = (page: Page, text: string) =>
+  page.locator('[data-active] .ProseMirror p', { hasText: text })
 const menuBar = (page: Page) => page.getByRole('menubar', { name: 'Menu bar' })
 const trigger = (page: Page, name: string) => menuBar(page).getByRole('menuitem', { name })
 

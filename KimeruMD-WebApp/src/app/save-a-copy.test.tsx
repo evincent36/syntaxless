@@ -3,6 +3,7 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AUTOSAVE_DELAY_MS } from '@/modules/document-management'
+import { activePanel } from '@/test/active-tab'
 import { FakeFileSystem } from '@/test/fake-file-system'
 import { App } from './App'
 
@@ -19,11 +20,11 @@ afterEach(() => {
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 const tree = () => screen.getByRole('tree')
 const item = (name: string) => within(tree()).getByRole('treeitem', { name })
-const editorText = () => document.querySelector('.ProseMirror')?.textContent ?? ''
+const editorText = () => document.querySelector('[data-active] .ProseMirror')?.textContent ?? ''
 const status = () => screen.getByTestId('save-status').textContent
 const statusBar = () => screen.getByRole('contentinfo')
 const editFrontmatter = (value: string) =>
-  fireEvent.change(screen.getByLabelText('Frontmatter YAML'), { target: { value } })
+  fireEvent.change(activePanel().getByLabelText('Frontmatter YAML'), { target: { value } })
 const pressCtrlShiftS = () => fireEvent.keyDown(window, { key: 'S', ctrlKey: true, shiftKey: true })
 const pressCtrlS = () => fireEvent.keyDown(window, { key: 's', ctrlKey: true })
 

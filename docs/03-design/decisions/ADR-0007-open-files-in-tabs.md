@@ -1,7 +1,7 @@
 # ADR-0007: Open files in tabs
 
 **Status:** Accepted
-**Carried out:** Not yet (KIMP-040)
+**Carried out:** 2026-12-11 (KIMP-040)
 **Date:** 2026-12-11
 
 ## Context

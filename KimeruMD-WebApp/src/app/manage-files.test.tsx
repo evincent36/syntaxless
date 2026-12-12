@@ -4,6 +4,7 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { CHECK_INTERVAL_MS } from '@/modules/document-management'
+import { activePanel } from '@/test/active-tab'
 import { FakeFileSystem } from '@/test/fake-file-system'
 import { App } from './App'
 
@@ -19,7 +20,7 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 const tree = () => screen.getByRole('tree')
 const item = (name: string) => within(tree()).getByRole('treeitem', { name })
 const queryItem = (name: string) => within(tree()).queryByRole('treeitem', { name })
-const editorText = () => document.querySelector('.ProseMirror')?.textContent ?? ''
+const editorText = () => document.querySelector('[data-active] .ProseMirror')?.textContent ?? ''
 const explorer = () => screen.getByRole('complementary', { name: 'Explorer' })
 const nameField = (label: string) => screen.getByRole('textbox', { name: label })
 
@@ -152,7 +153,9 @@ describe('create a file in the workspace (KIMP-001 HLR-CD-01)', () => {
     fireEvent.click(item('.claude'))
     fireEvent.click(item('rules'))
     await openFile('frontend.md', 'Frontend rules')
-    fireEvent.change(screen.getByLabelText('Frontmatter YAML'), { target: { value: 'paths: []' } })
+    fireEvent.change(activePanel().getByLabelText('Frontmatter YAML'), {
+      target: { value: 'paths: []' },
+    })
     fireEvent.click(newFileButton())
     typeName('New file name', 'backend')
     await waitFor(() => expect(fs.has('.claude/rules/backend.md')).toBe(true))
@@ -179,7 +182,7 @@ describe('create a file with no folder open (KIMP-001 HLR-CD-02)', () => {
     window.showSaveFilePicker = picker
     render(<App />)
     fireEvent.click(within(explorer()).getByRole('button', { name: 'New file' }))
-    await waitFor(() => expect(screen.getByTestId('editor')).toBeInTheDocument())
+    await waitFor(() => expect(activePanel().getByTestId('editor')).toBeInTheDocument())
     expect(picker).toHaveBeenCalledWith(expect.objectContaining({ suggestedName: 'untitled.md' }))
     // The browser asked about replacing it: the new file starts empty.
     expect(fs.bytes('untitled.md')).toHaveLength(0)
@@ -291,14 +294,18 @@ describe('rename (KIMP-033 HLR-MF-02)', () => {
     fireEvent.click(item('.claude'))
     fireEvent.click(item('rules'))
     await openFile('frontend.md', 'Frontend rules')
-    fireEvent.change(screen.getByLabelText('Frontmatter YAML'), { target: { value: 'paths: []' } })
+    fireEvent.change(activePanel().getByLabelText('Frontmatter YAML'), {
+      target: { value: 'paths: []' },
+    })
     fireEvent.keyDown(tree(), { key: 'F2' })
     typeName('New name', 'web.md')
     await waitFor(() => expect(item('web.md')).toHaveAttribute('aria-current', 'page'))
     expect(fs.read('.claude/rules/web.md')).toContain('paths: []')
     expect(screen.getByTestId('save-status')).toHaveTextContent('Saved')
     // Still the same file: more edits save under the new name, with no conflict.
-    fireEvent.change(screen.getByLabelText('Frontmatter YAML'), { target: { value: 'paths: [x]' } })
+    fireEvent.change(activePanel().getByLabelText('Frontmatter YAML'), {
+      target: { value: 'paths: [x]' },
+    })
     await waitFor(() => expect(fs.read('.claude/rules/web.md')).toContain('paths: [x]'), {
       timeout: 3000,
     })

@@ -2,7 +2,7 @@
 // real File System Access handles, including the browser's own move() (see helpers.ts).
 
 import { expect, type Page, test } from '@playwright/test'
-import { openWorkspace, readFile, treeItem } from './helpers.ts'
+import { activeEditor, openWorkspace, readFile, treeItem } from './helpers.ts'
 
 const GUIDE = '# Guide\r\n\r\nKeep CRLF.\r\n'
 
@@ -60,7 +60,7 @@ test('the context menu creates a folder that stays while empty', async ({ page }
 test('F2 renames the current file, which stays open', async ({ page }) => {
   await treeItem(page, 'docs').click()
   await treeItem(page, 'guide.md').click()
-  await expect(page.locator('.ProseMirror')).toContainText('Guide')
+  await expect(activeEditor(page)).toContainText('Guide')
   await page.getByRole('tree').press('F2')
   await page.getByRole('textbox', { name: 'New name' }).fill('intro.md')
   await page.keyboard.press('Enter')
@@ -89,12 +89,12 @@ test('renames a folder with its non-Markdown files', async ({ page }) => {
 
 test('Delete asks, then deletes the current file and clears the editor', async ({ page }) => {
   await treeItem(page, 'CLAUDE.md').click()
-  await expect(page.locator('.ProseMirror')).toContainText('Claude')
+  await expect(activeEditor(page)).toContainText('Claude')
   await page.getByRole('tree').press('Delete')
   const dialog = page.getByRole('alertdialog')
   await expect(dialog).toContainText('Delete CLAUDE.md?')
   await dialog.getByRole('button', { name: 'Delete' }).click()
   await expect(treeItem(page, 'CLAUDE.md')).toHaveCount(0)
-  await expect(page.locator('.ProseMirror')).toHaveCount(0)
+  await expect(activeEditor(page)).toHaveCount(0)
   expect(await exists(page, 'CLAUDE.md')).toBe(false)
 })

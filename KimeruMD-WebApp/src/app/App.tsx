@@ -1,4 +1,12 @@
-import { type KeyboardEvent, type PointerEvent, useEffect, useRef, useState } from 'react'
+import {
+  type KeyboardEvent,
+  type PointerEvent,
+  type RefObject,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import { PanelLeftOpen } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
@@ -8,6 +16,7 @@ import {
   FormattingToolbar,
 } from '@/modules/document-editing'
 import { matchesShortcut, shortcutLabel } from '@/lib/shortcut'
+import { cn } from '@/lib/utils'
 import {
   EXPLORER_WIDTH,
   type ExplorerRequest,
@@ -16,6 +25,10 @@ import {
   QuickOpen,
   StartScreen,
   StatusBar,
+  type TabCloseRequest,
+  TabStrip,
+  tabElementId,
+  tabPanelId,
   useWorkspace,
   WorkspaceProvider,
 } from '@/modules/document-management'
@@ -24,21 +37,26 @@ import { AboutDialog, ShortcutsDialog } from './help-dialogs'
 import { shortcuts } from './shortcuts'
 import { useTheme } from './theme'
 
-// App shell: menu bar, formatting toolbar, explorer (left), editor and status bar. The outline is
-// added by its feature.
+// App shell: menu bar, formatting toolbar, explorer (left), the tabs with their editors, and the
+// status bar. The outline is added by its feature.
 export function App() {
-  const editorRef = useRef<EditorHandle>(null)
+  // Each open tab's editor, by tab id (KIMP-040).
+  const editors = useRef(new Map<number, EditorHandle>())
   return (
-    <WorkspaceProvider editor={editorRef}>
-      <Shell editorRef={editorRef} />
+    <WorkspaceProvider editors={editors}>
+      <Shell editors={editors} />
     </WorkspaceProvider>
   )
 }
 
-function Shell({ editorRef }: { editorRef: React.RefObject<EditorHandle | null> }) {
+function Shell({ editors }: { editors: RefObject<Map<number, EditorHandle>> }) {
   const {
     file,
     folder,
+    tabs,
+    activeTabId,
+    activeTab,
+    activateNextTab,
     save,
     markEdited,
     canCreateSingleFile,
@@ -47,18 +65,32 @@ function Shell({ editorRef }: { editorRef: React.RefObject<EditorHandle | null> 
     saveACopy,
     canOpenFolder,
     openFolder,
-    images,
+    imagesFor,
     restoredLayout,
     rememberLayout,
   } = useWorkspace()
+  // The active tab's editor: what the menu, the toolbar and the shortcuts act on (DR-TS-01.2).
+  const editorRef = useMemo<RefObject<EditorHandle | null>>(
+    () => ({
+      get current() {
+        const id = activeTab()
+        return id === null ? null : (editors.current.get(id) ?? null)
+      },
+    }),
+    [activeTab, editors],
+  )
+  const [closeRequest, setCloseRequest] = useState<TabCloseRequest | null>(null)
   const { preference: theme, setPreference: setTheme } = useTheme()
   const [explorerOpen, setExplorerOpenState] = useState(true)
   const [explorerRequest, setExplorerRequest] = useState<ExplorerRequest | null>(null)
   const [quickOpen, setQuickOpen] = useState(false)
   const [shortcutsOpen, setShortcutsOpen] = useState(false)
   const [aboutOpen, setAboutOpen] = useState(false)
-  // The editor's command state, for the formatting toolbar (KIMP-007); null with no file open.
-  const [commandState, setCommandState] = useState<EditorCommandState | null>(null)
+  // Each tab editor's command state, for the formatting toolbar (KIMP-007).
+  const [commandStates, setCommandStates] = useState<
+    Record<number, EditorCommandState | null | undefined>
+  >({})
+  const commandState = activeTabId === null ? null : (commandStates[activeTabId] ?? null)
   const menuBarRef = useRef<HTMLDivElement>(null)
   const [explorerWidth, setExplorerWidth] = useState(EXPLORER_WIDTH.initial)
   const dragStart = useRef<{ x: number; width: number } | null>(null)
@@ -88,6 +120,16 @@ function Shell({ editorRef }: { editorRef: React.RefObject<EditorHandle | null> 
     if (folder) requestInExplorer({ kind })
     else if (kind === 'file' && canCreateSingleFile) void newSingleFile()
   }
+
+  /** File > Close tab and Alt+W (DR-TS-03.1). */
+  const closeActiveTab = () => {
+    const id = activeTab()
+    if (id !== null) setCloseRequest({ ids: [id] })
+  }
+
+  /** View > Next and Previous tab (DR-TS-01.3); the keyboard goes to the tab's editor. */
+  const switchTab = (step: 1 | -1) =>
+    void activateNextTab(step).then(() => editorRef.current?.focus())
 
   const toggleExplorer = () => {
     setExplorerRequest(null)
@@ -133,6 +175,15 @@ function Shell({ editorRef }: { editorRef: React.RefObject<EditorHandle | null> 
         // KIMP-034 DR-QO-01.1: needs a folder; never the browser's Print dialog.
         event.preventDefault()
         if (folder) setQuickOpen(true)
+      } else if (matchesShortcut(event, shortcuts.closeTab)) {
+        event.preventDefault()
+        closeActiveTab()
+      } else if (matchesShortcut(event, shortcuts.nextTab)) {
+        event.preventDefault()
+        switchTab(1)
+      } else if (matchesShortcut(event, shortcuts.previousTab)) {
+        event.preventDefault()
+        switchTab(-1)
       } else if (matchesShortcut(event, shortcuts.toggleExplorer)) {
         event.preventDefault()
         toggleExplorer()
@@ -212,6 +263,8 @@ function Shell({ editorRef }: { editorRef: React.RefObject<EditorHandle | null> 
         onToggleExplorer={toggleExplorer}
         onExplorerRequest={requestInExplorer}
         onQuickOpen={() => setQuickOpen(true)}
+        onCloseTab={closeActiveTab}
+        onSwitchTab={switchTab}
         onShowShortcuts={() => setShortcutsOpen(true)}
         onShowAbout={() => setAboutOpen(true)}
         theme={theme}
@@ -262,24 +315,59 @@ function Shell({ editorRef }: { editorRef: React.RefObject<EditorHandle | null> 
             </Button>
           </div>
         )}
-        <main className="min-w-0 flex-1 overflow-auto">
+        <main className="flex min-w-0 flex-1 flex-col">
+          <TabStrip request={closeRequest} onClickActivated={() => editorRef.current?.focus()} />
           <FileNotices />
-          {file ? (
-            <Editor
-              key={file.loadId}
-              ref={editorRef}
-              markdown={file.loadedText}
-              viewState={file.viewState}
-              readOnly={file.notUtf8}
-              onChange={markEdited}
-              images={images}
-              onCommandStateChange={setCommandState}
-            />
-          ) : folder ? (
-            <p className="p-8 text-sm text-muted-foreground">Select a file in the explorer.</p>
-          ) : (
-            <StartScreen />
-          )}
+          <div className="relative min-h-0 flex-1">
+            {/* Each loaded tab keeps its editor; the others are hidden, keeping their scroll
+                position (DR-TS-01.1). Sorted by id, so reordering tabs never moves an editor. */}
+            {[...tabs]
+              .sort((a, b) => a.id - b.id)
+              .map(({ id, file: tabFile }) => {
+                if (!tabFile) return null
+                const active = id === activeTabId
+                return (
+                  <div
+                    key={tabFile.loadId}
+                    id={tabPanelId(id)}
+                    role="tabpanel"
+                    aria-labelledby={tabElementId(id)}
+                    data-active={active || undefined}
+                    inert={!active}
+                    className={cn('absolute inset-0 overflow-auto', !active && 'invisible')}
+                  >
+                    <Editor
+                      ref={(handle) => {
+                        if (!handle) return
+                        editors.current.set(id, handle)
+                        return () => {
+                          if (editors.current.get(id) === handle) editors.current.delete(id)
+                        }
+                      }}
+                      markdown={tabFile.loadedText}
+                      viewState={tabFile.viewState}
+                      readOnly={tabFile.notUtf8}
+                      onChange={() => markEdited(id)}
+                      images={imagesFor(tabFile.path)}
+                      onCommandStateChange={(state) =>
+                        setCommandStates((states) => ({ ...states, [id]: state }))
+                      }
+                    />
+                  </div>
+                )
+              })}
+            {activeTabId === null && (
+              <div className="absolute inset-0 overflow-auto">
+                {folder ? (
+                  <p className="p-8 text-sm text-muted-foreground">
+                    Select a file in the explorer.
+                  </p>
+                ) : (
+                  <StartScreen />
+                )}
+              </div>
+            )}
+          </div>
         </main>
       </div>
       <StatusBar />

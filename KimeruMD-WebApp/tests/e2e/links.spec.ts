@@ -3,7 +3,7 @@
 // Edit and Remove link. Each change is saved and the file compared in full.
 
 import { expect, type Page, test } from '@playwright/test'
-import { openWorkspace, readFile, toolbarButton, treeItem } from './helpers.ts'
+import { activeEditor, openWorkspace, readFile, toolbarButton, treeItem } from './helpers.ts'
 
 const DOC = [
   'Plain words here.',
@@ -14,10 +14,11 @@ const DOC = [
   '',
 ].join('\n')
 
-const editor = (page: Page) => page.locator('.ProseMirror')
+const editor = (page: Page) => activeEditor(page)
 const urlField = (page: Page) => page.locator('.milkdown-link-edit input')
 const popover = (page: Page) => page.locator('.milkdown-link-preview')
-const link = (page: Page, text: string) => page.locator('.ProseMirror a', { hasText: text })
+const link = (page: Page, text: string) =>
+  page.locator('[data-active] .ProseMirror a', { hasText: text })
 
 test.beforeEach(async ({ page }) => {
   await openWorkspace(page, { 'notes.md': DOC })
@@ -45,7 +46,7 @@ async function selectWord(page: Page, word: string) {
 async function wordPosition(page: Page, word: string) {
   return page.evaluate((word) => {
     const walker = document.createTreeWalker(
-      document.querySelector('.ProseMirror')!,
+      document.querySelector('[data-active] .ProseMirror')!,
       NodeFilter.SHOW_TEXT,
     )
     while (walker.nextNode()) {
@@ -91,7 +92,7 @@ test('pasting a URL over selected text makes it a link (FR-LK-002)', async ({ pa
     const data = new DataTransfer()
     data.setData('text/plain', 'https://pasted.example.com')
     document
-      .querySelector('.ProseMirror')!
+      .querySelector('[data-active] .ProseMirror')!
       .dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true }))
   })
   expect(await saved(page)).toBe(
@@ -103,7 +104,7 @@ test('the popover shows while the text cursor is in a link, and hides when it le
   page,
 }) => {
   // Reach the link with the keyboard only, the mouse resting on another paragraph.
-  await page.locator('.ProseMirror p', { hasText: 'Plain words' }).click()
+  await page.locator('[data-active] .ProseMirror p', { hasText: 'Plain words' }).click()
   await page.keyboard.press('ArrowDown')
   await page.keyboard.press('Home')
   await expect(popover(page)).toHaveAttribute('data-show', 'false')
@@ -112,7 +113,7 @@ test('the popover shows while the text cursor is in a link, and hides when it le
   await expect(popover(page).locator('.link-display')).toHaveText('docs/a.md')
 
   // Moving the mouse over other text doesn't hide it while the cursor is in the link.
-  await page.locator('.ProseMirror p', { hasText: 'Last paragraph' }).hover()
+  await page.locator('[data-active] .ProseMirror p', { hasText: 'Last paragraph' }).hover()
   await page.waitForTimeout(200)
   await expect(popover(page)).toHaveAttribute('data-show', 'true')
 
@@ -124,7 +125,7 @@ test('the popover shows while the text cursor is in a link, and hides when it le
 })
 
 test('the popover shows on mouse hover over a link (DR-LK-01.2, Crepe)', async ({ page }) => {
-  await page.locator('.ProseMirror p', { hasText: 'Last paragraph.' }).click()
+  await page.locator('[data-active] .ProseMirror p', { hasText: 'Last paragraph.' }).click()
   await link(page, 'the site').hover()
   await expect(popover(page)).toHaveAttribute('data-show', 'true')
   await expect(popover(page).locator('.link-display')).toHaveText('https://example.com')

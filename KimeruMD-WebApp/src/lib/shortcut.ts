@@ -32,6 +32,8 @@ const keyNames: Record<string, string> = {
   ArrowRight: 'Right',
   ArrowUp: 'Up',
   ArrowDown: 'Down',
+  PageUp: 'PgUp',
+  PageDown: 'PgDn',
 }
 
 /** One key as shown to the user: 'Mod-Alt-x' is 'Ctrl+Alt+X'. */

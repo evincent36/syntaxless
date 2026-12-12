@@ -25,7 +25,7 @@ The main way in is to open a repository folder, which becomes the workspace, and
 
 ### HLR-OP-02: Load a file into the editor
 
-- **DR-OP-02.1** Selecting a Markdown file in the explorer loads it into the editor (one file at a time).
+- **DR-OP-02.1** Selecting a Markdown file in the explorer loads it into the editor, in the preview tab, or activates its tab if it has one (KIMP-040).
   - **FR-OP-005** The file is read as UTF-8, parsed (KIMP-019) and shown with the cursor at the start of the file.
   - **FR-OP-006** KimeruMD keeps the text and modified time as loaded, for autosave (KIMP-031) and change detection (KIMP-026).
   - **FR-OP-007** The status bar shows the file's path relative to the workspace root.
