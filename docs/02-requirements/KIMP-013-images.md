@@ -28,7 +28,7 @@ Repository docs reference images by relative path, such as `tree_view.png` next 
 - **DR-IM-02.1** The toolbar's Image button (KIMP-007) and the slash menu's Image item open KimeruMD's image dialog, with a Path or URL field and an Alt text field (OQ-04). Insert > Image reuses the dialog with the menu, KIMP-006.
   - **FR-IM-004** The Path field suggests the workspace's image files (`.png`, `.jpg`, `.jpeg`, `.gif`, `.svg`, `.webp`) as you type, and a chosen file is inserted as a path relative to the current file.
   - **FR-IM-005** New images are written `![alt](path)`.
-- **DR-IM-02.2** A selected image shows Edit and Remove buttons. Edit opens the image dialog with the image's path and alt text; Remove deletes the image.
+- **DR-IM-02.2** A selected image shows Edit and Remove buttons. Edit opens the image dialog with the image's path and alt text; Remove deletes the image; Edit > Delete block and its shortcut do the same (KIMP-041). The image file stays in the workspace.
 - **DR-IM-02.3** Images use Crepe's ImageBlock feature (KIMP-005). Its resize handle is hidden, because resizing writes a ratio into the alt text (`![alt|0.50](src)`). Its caption button is kept: the caption is written as the image title (`![alt](src "caption")`), which is standard Markdown (OQ-03).
 
 ### HLR-IM-03: Save pasted and dropped images into the workspace

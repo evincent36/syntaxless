@@ -24,6 +24,7 @@ Repository docs often contain Mermaid diagrams in ` ```mermaid ` code blocks, wh
 
 - **DR-MM-02.1** A toggle on the block switches between the diagram and its source. Editing the source updates the diagram after a short pause (300 ms); the previous diagram stays until then.
 - **DR-MM-02.2** The source is saved unchanged (KIMP-014 HLR-CB-02). Rendering never alters it.
+- **DR-MM-02.3** A Mermaid block, even one showing only its diagram, is deleted with the Delete button on its toolbar or with Delete block (KIMP-041).
 
 ## Out of scope
 

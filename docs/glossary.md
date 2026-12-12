@@ -29,4 +29,6 @@ The terms used in the code, the UI and the docs. Each term has one meaning. Add 
 | Conflict | The current file changed on disk while it had unsaved edits, or no longer exists. Nothing is written until the user chooses in the banner above the editor (KIMP-026). |
 | Conflict copy | The user's version saved next to the original as `name.kimeru-conflict.md` when resolving a conflict. |
 | Info string | The text after a code block's opening fence: its language and anything after it, as in ```` ```ts title="a.ts" ````. Saved exactly as written. |
+| Block handle | The `+` and drag handle that appear to the left of the block under the pointer (Crepe's BlockEdit feature). |
+| Delete block | The command that removes the whole block the selection is in: a table, an image, a code block or Mermaid diagram, a rule, a paragraph and so on (KIMP-041). |
 | Unsupported content | Markdown syntax the editor can't show visually. It must be kept unchanged when the document is saved. |

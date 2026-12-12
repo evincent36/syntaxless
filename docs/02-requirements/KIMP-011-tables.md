@@ -26,7 +26,7 @@ GFM tables are used heavily in repository docs (feature lists, ADR indexes, test
 - **DR-TA-02.2** Rows and columns can be added above, below, left and right, and deleted, from the table's row and column handles (Crepe's table toolbar).
 - **DR-TA-02.3** Column alignment (left, centre, right, none) can be set per column from the column handle. Crepe has left, centre and right; KIMP-011 adds none (OQ-04).
   - **FR-TA-003** A new table's columns have no alignment, written `| - |`, like the tables in this repo's docs (OQ-04).
-- **DR-TA-02.4** The whole table can be deleted with a Delete table button on the table's handle toolbar, which KIMP-011 adds (OQ-05).
+- **DR-TA-02.4** The whole table can be deleted with a Delete table button on the table's handle toolbar, which KIMP-011 adds (OQ-05). Edit > Delete block and its shortcut delete it too (KIMP-041).
 - **DR-TA-02.5** Rows and columns can be dragged by their handles to reorder them (Crepe's behaviour, OQ-06). The table always keeps a header row: a row dropped on the header row becomes the header, and the old header row becomes a body row.
 
 ### HLR-TA-03: Write tables in the fixed style

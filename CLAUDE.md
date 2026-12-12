@@ -16,7 +16,7 @@ Context is cleared before each feature, so start here:
 
 ## Docs
 
-- `docs/01-product/project-scope.md`: purpose, primary use, the features (KIMP-001 to KIMP-037) with status, delivery order, layout and future considerations.
+- `docs/01-product/project-scope.md`: purpose, primary use, the features (KIMP-001 to KIMP-041) with status, delivery order, layout and future considerations.
 - `docs/02-requirements/`: one requirements file per feature, plus reference images such as `tree_view.png` (the explorer's look).
 - `docs/03-design/architecture/tech-stack.md`: approved libraries, modules, file-access approach and known risks (source of truth). Read before adding a dependency or a module.
 - `docs/03-design/decisions/`: ADRs. Read before changing the stack or the architecture.
