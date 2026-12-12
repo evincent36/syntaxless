@@ -73,13 +73,13 @@ Status is blank until work starts, 🔄 once development starts, and ✅ once th
 | [KIMP-026](../02-requirements/KIMP-026-external-changes.md) | Detect files changed on disk by other tools (such as Claude Code), reload unedited files, and warn before overwriting external changes | Document Management | ✅ |
 | [KIMP-027](../02-requirements/KIMP-027-frontmatter-imports.md) | Preserve YAML frontmatter and Claude Code syntax such as `@path` imports | Markdown Processing | ✅ |
 | [KIMP-028](../02-requirements/KIMP-028-minimal-diff-save.md) | Save with minimal changes so Git diffs show only what was edited (line endings, final newline, list and table formatting) | Markdown Processing | ✅ |
-| [KIMP-029](../02-requirements/KIMP-029-follow-links.md) | Follow relative links between Markdown files to open the linked file | Document Editing | |
+| [KIMP-029](../02-requirements/KIMP-029-follow-links.md) | Follow relative links between Markdown files to open the linked file | Document Editing | 🔄 |
 | [KIMP-030](../02-requirements/KIMP-030-outline.md) | Show a document outline of the current file's headings, highlighting the current section and jumping to a heading when clicked | Document Editing | |
 | [KIMP-031](../02-requirements/KIMP-031-autosave.md) | Autosave the current file after a pause in editing and before switching files | Document Management | ✅ |
 | [KIMP-032](../02-requirements/KIMP-032-find-replace.md) | Find and replace in the current file | Document Editing | ✅ |
 | [KIMP-033](../02-requirements/KIMP-033-manage-files.md) | Manage files and folders in the explorer: create folders, rename and delete | Document Management | ✅ |
 | [KIMP-034](../02-requirements/KIMP-034-quick-open.md) | Quick open: find and open a workspace file by name (`Ctrl+P`) | Document Management | ✅ |
-| [KIMP-035](../02-requirements/KIMP-035-back-forward-navigation.md) | Go back and forward between files opened in the session | Document Editing | |
+| [KIMP-035](../02-requirements/KIMP-035-back-forward-navigation.md) | Go back and forward between files opened in the session | Document Editing | 🔄 |
 | [KIMP-036](../02-requirements/KIMP-036-syntax-highlighting.md) | Syntax highlighting in code blocks | Document Editing | ✅ |
 | [KIMP-037](../02-requirements/KIMP-037-mermaid-diagrams.md) | Render Mermaid diagrams in code blocks | Document Editing | |
 | [KIMP-038](../02-requirements/KIMP-038-theme.md) | Choose a light, dark or system theme | Document Editing | ✅ |
