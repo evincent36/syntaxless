@@ -63,7 +63,7 @@ Tests are in `KimeruMD-WebApp/`: `src/modules/document-editing/editor.test.tsx` 
 | Requirement | How |
 |---|---|
 | DR-WY-01.1, FR-WY-001 | `editor.test.tsx` "renders each element formatted, without its Markdown syntax"; `editing.spec.ts` "renders the code block with CodeMirror…" (CodeMirror can't lay out in jsdom) |
-| FR-WY-002 | `editor.test.tsx` "shows unsupported content as its text, never hidden" (HTML blocks, comments, inline HTML, `$` text). The labelled raw-block look is KIMP-023 HLR-UC-02 |
+| FR-WY-002 | `editor.test.tsx` "shows unsupported content as its text, never hidden" (HTML blocks, comments, inline HTML, `$` text). The labelled raw blocks are tested with KIMP-023 HLR-UC-02 |
 | DR-WY-01.2 | `round-trip.test.ts` "editing one block" (every edit is in the model and saves); `editing.spec.ts` tests save each edit and compare the file |
 | DR-WY-01.3 | `App.test.tsx` "shows an empty state in the editor area until a file is selected"; the start screen by KIMP-002's "offers Open folder and Open file…" |
 | DR-WY-02.1 | `editing.spec.ts` "typing, Enter and Backspace across blocks change only those lines", "a word selected with the mouse is replaced by typing", "cut removes the selection and puts it on the clipboard". An emptied paragraph is saved as `<br />`: [issue #1](https://github.com/evincent36/Kimeru-md/issues/1) |

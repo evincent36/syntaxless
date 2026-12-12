@@ -162,6 +162,89 @@
   font-size: 0.92em;
 }
 
+/* Unsupported content shown raw (KIMP-023 HLR-UC-02): a monospace block with a small label, inline
+   HTML and footnote references as quiet raw text, and HTML comments as a muted line. */
+.kimeru-editor .milkdown .ProseMirror .kimeru-raw-block {
+  display: block;
+  position: relative;
+  padding: 1.5rem 0.75rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 0.375rem;
+  background: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.kimeru-editor .milkdown .ProseMirror .kimeru-raw-block::before {
+  content: attr(data-raw-label);
+  position: absolute;
+  top: 0.3rem;
+  left: 0.75rem;
+  font-family: var(--font-sans);
+  font-size: 0.6875rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+  pointer-events: none;
+  user-select: none;
+}
+.kimeru-editor .milkdown .ProseMirror :is(.kimeru-raw-block, .kimeru-raw-comment) textarea {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  outline: none;
+  resize: none;
+  overflow: hidden;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  white-space: pre;
+  overflow-x: auto;
+}
+.kimeru-editor .milkdown .ProseMirror .kimeru-raw-comment {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.25rem;
+  color: var(--muted-foreground);
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.kimeru-editor .milkdown .ProseMirror .kimeru-raw-toggle {
+  width: 1rem;
+  flex: none;
+  color: inherit;
+  cursor: pointer;
+}
+.kimeru-editor .milkdown .ProseMirror .kimeru-raw-inline {
+  top: 0;
+  vertical-align: baseline;
+  color: var(--muted-foreground);
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+}
+.kimeru-editor .milkdown .ProseMirror dl.kimeru-raw-block {
+  margin-block: 1rem;
+}
+.kimeru-editor .milkdown .ProseMirror dl.kimeru-raw-block :is(dt, dd) {
+  margin: 0;
+}
+.kimeru-editor .milkdown .ProseMirror dl.kimeru-raw-block dt {
+  float: left;
+  margin-right: 1ch;
+  color: var(--muted-foreground);
+}
+/* Raw text keeps its lines: Milkdown shows a soft line break as a space. */
+.kimeru-editor .milkdown .ProseMirror .kimeru-raw-block [data-type='hardbreak'] {
+  display: block;
+  height: 0;
+  overflow: hidden;
+}
+.kimeru-editor .milkdown .ProseMirror dl.kimeru-raw-block dd p {
+  margin: 0;
+}
+
 /* Crepe's theme mapped onto the app's shadcn colours and fonts (KIMP-005 DR-WY-03.2). The extra
    class outranks Crepe's frame theme, which sets the same variables on `.milkdown`. */
 .kimeru-editor .milkdown {

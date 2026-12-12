@@ -165,8 +165,9 @@ describe('Editor: WYSIWYG editing (KIMP-005)', () => {
     ].join('\n')
     const { view, ref } = await renderEditor(unsupported)
     const text = view.container.querySelector('.ProseMirror')!.textContent
-    expect(text).toContain('<!-- a comment -->')
-    expect(text).toContain('<div align="center">centred</div>')
+    // HTML blocks and comments are raw text you can edit (KIMP-023 DR-UC-02.2).
+    expect(screen.getByDisplayValue('<!-- a comment -->')).toBeInTheDocument()
+    expect(screen.getByDisplayValue('<div align="center">centred</div>')).toBeInTheDocument()
     expect(text).toContain('Costs $5 and $x^2$ maths stays text.')
     expect(text).toContain('<kbd>')
     expect(ref.current!.getMarkdown()).toBe(unsupported)

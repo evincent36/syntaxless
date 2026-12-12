@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { editorViewCtx } from '@milkdown/kit/core'
 import { splitFrontmatter } from './frontmatter'
 import {
   blockEnds,
@@ -154,6 +155,43 @@ describe('content that an edit must not change', () => {
       '<!-- note -->\n\n<example>\nuser: do *this*\n</example>\n\nEdit me\n\n<details>\n<summary>S</summary>\n\nBody\n\n</details>\n'
     const saved = await editAndSave(text, 2)
     expect(saved).toBe(text.replace('Edit me', 'Edit me!'))
+  })
+
+  // KIMP-023 DR-UC-02.2: the raw text of an HTML block, edited in place, is saved as typed and
+  // changes only that block's lines.
+  it('saves an edited HTML block as typed, changing only its lines', async () => {
+    const text = fixtures['elements.md']
+    const { body } = splitFrontmatter(text)
+    const htmlBlocks = await withDocument(text, ({ doc }) => {
+      const found: number[] = []
+      doc().forEach((node, _, index) => {
+        if (node.childCount === 1 && node.firstChild!.type.name === 'html') found.push(index)
+      })
+      return found
+    })
+    expect(htmlBlocks.length).toBeGreaterThanOrEqual(4)
+
+    for (const index of htmlBlocks) {
+      await withDocument(text, ({ crepe, doc, save }) => {
+        let pos = 0
+        for (let i = 0; i < index; i++) pos += doc().child(i).nodeSize
+        const html = doc().child(index).firstChild!
+        const value = `${html.attrs.value} <!-- *edited* \\_ -->`
+        crepe.editor.action((ctx) => {
+          const view = ctx.get(editorViewCtx)
+          view.dispatch(view.state.tr.setNodeMarkup(pos + 1, undefined, { value }))
+        })
+        const lines = body.split('\n')
+        const changed = changedLines(body, crepe.getMarkdown())!
+        const original = html.attrs.value as string
+        const start = lines.findIndex((_, i) => lines.slice(i).join('\n').startsWith(original))
+        expect(start).toBeGreaterThanOrEqual(0)
+        const [from, to] = changed
+        expect(from).toBeGreaterThanOrEqual(start + 1)
+        expect(to).toBeLessThanOrEqual(start + original.split('\n').length)
+        expect(save()).toContain(value)
+      })
+    }
   })
 
   // KIMP-018 DR-GN-01.2: escaping only where needed, never inside code.
