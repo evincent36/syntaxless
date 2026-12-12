@@ -61,7 +61,10 @@ export const SETTLE_DELAY_MS = 150
  * folder, or rename or delete a file (KIMP-006 FR-MN-001).
  */
 export type ExplorerRequest =
-  { kind: 'file' | 'folder' } | { kind: 'rename' | 'delete'; path: string }
+  | { kind: 'file' | 'folder' }
+  | { kind: 'rename' | 'delete'; path: string }
+  /** Expand and select a folder: a followed link to a folder without a README (KIMP-029). */
+  | { kind: 'reveal'; path: string }
 
 interface ExplorerProps {
   onCollapse: () => void
@@ -223,7 +226,13 @@ export function Explorer({ onCollapse, request = null }: ExplorerProps) {
     setSeenRequest(request)
     if (request?.kind === 'file' || request?.kind === 'folder') startCreate(request.kind)
     else if (request?.kind === 'rename') startRename(request.path)
-    else if (request?.kind === 'delete') {
+    else if (request?.kind === 'reveal') {
+      setFilter('')
+      setCursor(request.path)
+      setExpanded(
+        (previous) => new Set([...previous, ...ancestorPaths(request.path), request.path]),
+      )
+    } else if (request?.kind === 'delete') {
       // A file: a folder would need its files counted first (startDelete).
       const node = findNode(tree, request.path)
       if (node?.kind === 'file') {
@@ -232,6 +241,11 @@ export function Explorer({ onCollapse, request = null }: ExplorerProps) {
       }
     }
   }
+
+  // A revealed folder is shown selected in the focused tree.
+  useEffect(() => {
+    if (request?.kind === 'reveal') treeRef.current?.focus()
+  }, [request])
 
   const cancelEditing = () => {
     if (holdName.current) return

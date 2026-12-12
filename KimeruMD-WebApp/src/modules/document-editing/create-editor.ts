@@ -23,6 +23,7 @@ import {
 import { codeBlockFindHighlights, findPlugin, type FindStatus } from './find-replace'
 import { historyNeedsFocus } from './history-commands'
 import { addLinkCommands } from './link-commands'
+import { followLinksPlugin, type LinkFollowing } from './follow-links'
 import { addListCommands } from './list-commands'
 import { replaceRuleInputRule } from './rule-input-rule'
 import { configureShortcuts, editingShortcuts } from './shortcuts'
@@ -67,6 +68,8 @@ export interface CreateEditorOptions extends ImageOptions {
   onCommandStateChange?: (state: EditorCommandState) => void
   /** Called whenever find's matches or its current match change (KIMP-032). */
   onFindChange?: (status: FindStatus) => void
+  /** Following links through the workspace (KIMP-029). Without it, links aren't followed. */
+  links?: LinkFollowing
 }
 
 /** Builds the Crepe editor with KimeruMD's Markdown configuration. Call `create()` on the result. */
@@ -75,6 +78,7 @@ export function createEditor({
   body,
   onCommandStateChange,
   onFindChange,
+  links,
   ...imageOptions
 }: CreateEditorOptions): Crepe {
   const { images } = imageOptions
@@ -136,7 +140,8 @@ export function createEditor({
   replaceRuleInputRule(crepe.editor)
   addListCommands(crepe.editor)
   addTableCommands(crepe.editor)
-  addLinkCommands(crepe.editor)
+  addLinkCommands(crepe.editor, links?.follow)
+  if (links) crepe.editor.use(followLinksPlugin(links))
   addImageCommands(crepe.editor, imageOptions)
   addCodeBlockCommands(crepe.editor)
   showUnsupportedContent(crepe.editor)

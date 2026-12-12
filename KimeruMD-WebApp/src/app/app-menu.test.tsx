@@ -124,7 +124,14 @@ describe('the menus (HLR-MN-01)', () => {
         'Numbered listCtrl+Shift+7',
         'Task listCtrl+Shift+9',
       ],
-      View: ['ExplorerCtrl+Shift+E', 'Next tabAlt+PgDn', 'Previous tabAlt+PgUp', 'Theme'],
+      View: [
+        'ExplorerCtrl+Shift+E',
+        'Next tabAlt+PgDn',
+        'Previous tabAlt+PgUp',
+        'Go backAlt+Left',
+        'Go forwardAlt+Right',
+        'Theme',
+      ],
       Help: ['Keyboard shortcutsCtrl+/', 'About KimeruMD'],
     }
     for (const [menuName, items] of Object.entries(contents)) {
@@ -143,6 +150,8 @@ describe('the menus (HLR-MN-01)', () => {
       'ExplorerCtrl+Shift+E',
       'Next tabAlt+PgDn',
       'Previous tabAlt+PgUp',
+      'Go backAlt+Left',
+      'Go forwardAlt+Right',
       'Theme',
     ])
   })

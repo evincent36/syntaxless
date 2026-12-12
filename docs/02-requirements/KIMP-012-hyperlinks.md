@@ -20,8 +20,8 @@ Following a link to another file in the workspace is covered by KIMP-029.
   - **FR-LK-002** Pasting a URL over selected text makes the selection a link to it.
 - **DR-LK-01.2** A small popover shows the link's URL with Copy, Edit and Remove link actions. It appears when the mouse is over a link (Crepe's behaviour) and when the text cursor is in a link (OQ-03). The Open action comes with KIMP-029 (OQ-04).
   - **FR-LK-003** "Remove link" keeps the text and removes the link.
-  - **FR-LK-004** Clicking a relative URL in the popover does nothing, instead of opening a broken browser tab. `http(s)` and `mailto:` URLs open in a new tab (Crepe's behaviour).
-- **DR-LK-01.3** Suggesting workspace files in the URL field is delivered with KIMP-029 (OQ-01).
+  - **FR-LK-004** Clicking a relative URL in the popover follows it in KimeruMD (KIMP-029 DR-FL-01.5), never opening a broken browser tab. `http(s)` and `mailto:` URLs open in a new tab (Crepe's behaviour).
+- **DR-LK-01.3** The URL field suggests workspace files, delivered with KIMP-029 (OQ-01, DR-FL-01.6).
 
 ### HLR-LK-02: Keep the file's link syntax
 
@@ -41,7 +41,7 @@ Crepe's link tooltip provides the popover: the toolbar's and selection toolbar's
 - `openLinkEditorCommand` on `Ctrl+K`: edits the link at the cursor, or opens the URL field for the selection. The menu (KIMP-006) reuses it.
 - A DOM paste handler that links the selection when the pasted text is one `http(s)://` or `mailto:` URL, ahead of Milkdown's clipboard plugin.
 - The popover also shows while the text cursor is in or next to a link. Crepe has no option for this, so the preview tooltip's view is wrapped: while the cursor is in a link, Crepe's hover handler shows that link instead of hiding the popover.
-- A click on a relative URL in the popover is stopped (FR-LK-004).
+- A click on a relative URL in the popover is stopped (FR-LK-004); with a workspace it follows the link instead, and the popover has an Open button (KIMP-029).
 
 How Crepe behaves:
 
@@ -56,8 +56,8 @@ Tests are in `KimeruMD-WebApp/`: `src/modules/markdown-processing/links.test.ts`
 | FR-LK-002 | `links.test.ts` "pasting a URL over selected text makes it a link" (http, mailto over a link, and text, cursor and cross-block selections left to the normal paste); `links.spec.ts` "pasting a URL over selected text…" |
 | DR-LK-01.2 | `links.spec.ts` "the popover shows while the text cursor is in a link…" (reached by keyboard, kept while the mouse is elsewhere, hidden when the cursor leaves), "the popover shows on mouse hover…", "Edit in the popover changes the URL…"; `links.test.ts` "the link at the cursor" |
 | FR-LK-003 | `links.test.ts` "Remove link keeps the text"; `links.spec.ts` "Remove link in the popover keeps the text" |
-| FR-LK-004 | `links.spec.ts` "a relative URL in the popover opens nothing" |
-| DR-LK-01.3 | Delivered with KIMP-029 (OQ-01) |
+| FR-LK-004 | `links.spec.ts` "a relative URL in the popover is followed in KimeruMD, not in a browser tab" |
+| DR-LK-01.3 | KIMP-029 DR-FL-01.6's tests |
 | DR-LK-02.1, DR-LK-02.2, DR-LK-02.3 | `links.test.ts` "link syntax on save" (every form untouched, other blocks edited, every block edited, a shared definition kept, a new link written inline); the fixture round-trip tests (KIMP-028 FR-MD-003) edit every block of files with links |
 | Look of the popover on the cursor | Crepe's own popover, unchanged; checked in the Chromium tests above |
 

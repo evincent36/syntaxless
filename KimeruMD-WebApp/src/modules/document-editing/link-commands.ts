@@ -19,7 +19,8 @@ import { editingShortcuts } from './shortcuts'
 // - `Ctrl+K` opens the URL field, or edits the link at the cursor (DR-LK-01.1, FR-LK-001).
 // - Pasting a URL over selected text links the selection (FR-LK-002).
 // - The popover also shows when the text cursor is in a link (DR-LK-01.2, OQ-03).
-// - A relative URL in the popover isn't clickable until KIMP-029 opens it (FR-LK-004).
+// - The popover's Open button, and a click on a relative URL in it, follow the link through the
+//   workspace (KIMP-029 DR-FL-01.5). Without a workspace a relative URL isn't clickable (FR-LK-004).
 
 export interface LinkRange {
   mark: Mark
@@ -137,15 +138,41 @@ interface LinkPreview extends PluginView {
 
 const OPENS_IN_BROWSER = /^(?:https?:|mailto:)/i
 
+/** Lucide's external-link icon, for the popover's Open button (DR-FL-01.5). */
+const OPEN_ICON =
+  '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>'
+
+/** The popover's Open button, placed before Edit in Crepe's popover once it's mounted. */
+function addOpenButton(root: HTMLElement | null, open: () => void) {
+  const preview = root?.querySelector('.milkdown-link-preview > .link-preview')
+  if (!preview || preview.querySelector('.link-open-button')) return
+  const button = document.createElement('span')
+  button.className = 'milkdown-icon button link-open-button'
+  button.setAttribute('role', 'button')
+  button.setAttribute('aria-label', 'Open link')
+  button.title = 'Open (Ctrl+click)'
+  button.innerHTML = OPEN_ICON
+  // Crepe's own buttons act on pointerdown, before the editor could take the focus.
+  button.addEventListener('pointerdown', (event) => {
+    event.preventDefault()
+    event.stopPropagation()
+    open()
+  })
+  preview.insertBefore(button, preview.querySelector('.link-edit-button'))
+}
+
 /**
  * Shows Crepe's link popover while the text cursor is in a link (DR-LK-01.2, OQ-03), as well as on
  * mouse hover. Crepe's hover handler hides the popover when the mouse is over other text; while
  * the cursor is in a link it shows that link's popover instead. Also stops clicks on a relative
- * URL in the popover, which would open the app's own address in a new tab (FR-LK-004).
+ * URL in the popover, which would open the app's own address in a new tab (FR-LK-004); with
+ * `follow`, such a click follows the link instead, and the popover has an Open button (KIMP-029).
  */
-export function addLinkPopover(editor: Editor): Editor {
+export function addLinkPopover(editor: Editor, follow?: (href: string) => void): Editor {
   let preview: LinkPreview | null = null
   let cursorLink: LinkRange | null = null
+  // The URL the popover shows now, for its Open button.
+  let shownHref = ''
 
   const showCursorLink = (view: EditorView) => {
     if (!preview || !cursorLink) return
@@ -160,6 +187,12 @@ export function addLinkPopover(editor: Editor): Editor {
         view: (view: EditorView) => {
           const tooltip = spec.view!(view) as LinkPreview
           const hide = tooltip.hide
+          const show = tooltip.show
+          tooltip.show = (mark, from, to, rect) => {
+            shownHref = mark.attrs.href as string
+            show(mark, from, to, rect)
+            if (follow) addOpenButton(view.dom.parentElement, () => follow(shownHref))
+          }
           tooltip.hide = () => {
             if (cursorLink) showCursorLink(view)
             else hide()
@@ -179,8 +212,11 @@ export function addLinkPopover(editor: Editor): Editor {
                 const anchor = (event.target as Element | null)?.closest?.(
                   '.milkdown-link-preview a.link-display',
                 )
-                const href = anchor?.getAttribute('href') ?? ''
-                if (anchor && !OPENS_IN_BROWSER.test(href)) event.preventDefault()
+                if (!anchor) return
+                const href = anchor.textContent ?? ''
+                if (OPENS_IN_BROWSER.test(href)) return
+                event.preventDefault()
+                follow?.(href)
               }
               root?.addEventListener('click', onClick, true)
 
@@ -212,8 +248,11 @@ export function addLinkPopover(editor: Editor): Editor {
     )
 }
 
-/** Adds `Ctrl+K`, paste-to-link and the cursor popover. Call before the editor is created. */
-export function addLinkCommands(editor: Editor): Editor {
+/**
+ * Adds `Ctrl+K`, paste-to-link and the cursor popover, and with `follow` the popover's Open action
+ * (KIMP-029). Call before the editor is created.
+ */
+export function addLinkCommands(editor: Editor, follow?: (href: string) => void): Editor {
   editor.use([openLinkEditorCommand, linkKeymap, pasteUrlAsLink].flat())
-  return addLinkPopover(editor)
+  return addLinkPopover(editor, follow)
 }

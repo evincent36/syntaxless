@@ -94,6 +94,8 @@ export const shortcutGroups: ShortcutGroup[] = [
       entry('Show or hide the explorer', shortcuts.toggleExplorer),
       entry('Next tab', shortcuts.nextTab),
       entry('Previous tab', shortcuts.previousTab),
+      entry('Go back', shortcuts.goBack),
+      entry('Go forward', shortcuts.goForward),
       entry('Focus the menu bar', shortcuts.focusMenuBar, ['Alt']),
     ],
   },

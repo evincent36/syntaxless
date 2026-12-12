@@ -59,6 +59,8 @@ type MenuAction =
         | 'closeTab'
         | 'nextTab'
         | 'previousTab'
+        | 'goBack'
+        | 'goForward'
         | 'save'
         | 'saveACopy'
         | 'rename'
@@ -163,6 +165,10 @@ export function AppMenu({
         return onSwitchTab(1)
       case 'previousTab':
         return onSwitchTab(-1)
+      case 'goBack':
+        return workspace.goBack()
+      case 'goForward':
+        return workspace.goForward()
       case 'save':
         focusEditor()
         return void workspace.save({ ask: true })
@@ -357,6 +363,12 @@ export function AppMenu({
               {app('Previous tab', 'previousTab', {
                 shortcut: 'previousTab',
                 enabled: tabs.length > 1,
+              })}
+              <MenubarSeparator />
+              {app('Go back', 'goBack', { shortcut: 'goBack', enabled: workspace.canGoBack })}
+              {app('Go forward', 'goForward', {
+                shortcut: 'goForward',
+                enabled: workspace.canGoForward,
               })}
               <MenubarSeparator />
               <MenubarSub>

@@ -147,12 +147,15 @@ test('Remove link in the popover keeps the text (FR-LK-003)', async ({ page }) =
   expect(await saved(page)).toBe(DOC.replace('[the site](https://example.com)', 'the site'))
 })
 
-test('a relative URL in the popover opens nothing (FR-LK-004)', async ({ page }) => {
+test('a relative URL in the popover is followed in KimeruMD, not in a browser tab (FR-LK-004, KIMP-029)', async ({
+  page,
+}) => {
   await link(page, 'the docs').click()
   let opened = false
   page.context().on('page', () => (opened = true))
   await popover(page).locator('.link-display').click()
-  await page.waitForTimeout(500)
+  // docs/a.md isn't in this workspace.
+  await expect(page.getByRole('status').filter({ hasText: 'Not found: docs/a.md' })).toBeVisible()
   expect(opened).toBe(false)
   expect(page.url()).not.toContain('docs/a.md')
 })

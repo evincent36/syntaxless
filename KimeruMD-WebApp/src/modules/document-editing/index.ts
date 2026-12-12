@@ -14,6 +14,14 @@ export {
 export { deleteTableCommand, nextCellOrAddRowCommand } from './table-commands'
 export { linkAt, openLinkEditorCommand, type LinkRange } from './link-commands'
 export {
+  atPathAt,
+  findHeading,
+  followTargetAt,
+  headingAnchor,
+  scrollToHeading,
+  type LinkFollowing,
+} from './follow-links'
+export {
   insertImageCommand,
   MISSING_IMAGE_URL,
   removeImageCommand,

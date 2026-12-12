@@ -40,9 +40,10 @@ src/
     utils.ts                   // cn() and other small generic helpers
   modules/
     document-management/       // Workspace context, explorer tree, new/open/save/export, autosave,
-                               // external-change detection; the only module using browser file APIs
+                               // external-change detection, where followed links lead, the back/forward
+                               // history; the only module using browser file APIs
     document-editing/          // Crepe editor and toolbars, commands for menu/toolbar/shortcuts, undo/redo,
-                               // find/replace, outline panel, link following, back/forward
+                               // find/replace, outline panel, link following in the editor
     markdown-processing/       // Milkdown/Remark configuration, frontmatter, round-trip and preservation
   test/
     setup.ts                   // Vitest setup (jest-dom matchers)

@@ -30,6 +30,7 @@ import {
 } from './editor-commands'
 import { FindBar } from './find-bar'
 import { FindController } from './find-controller'
+import { type LinkFollowing, scrollToHeading } from './follow-links'
 import type { EditorImages, ImageDialogRequest } from './image-commands'
 import { ImageDialog } from './image-dialog'
 import { PropertiesBlock, type PropertiesHandle } from './properties-block'
@@ -54,6 +55,10 @@ export interface EditorHandle {
   openFind: (replace: boolean) => void
   /** F3 or Shift+F3: the next or previous match; opens the find bar if it's closed. */
   findNext: (backward: boolean) => void
+  /** Scrolls to the heading a link's fragment names (KIMP-029 DR-FL-02.1); false if none. */
+  scrollToHeading: (fragment: string) => boolean
+  /** Puts the cursor and scroll back where a history entry left them (KIMP-035 FR-NV-001). */
+  setViewState: (state: EditorViewState) => void
 }
 
 interface EditorProps {
@@ -62,6 +67,12 @@ interface EditorProps {
   readOnly?: boolean
   /** Where to put the cursor and scroll once loaded: the view state from before a reload. */
   viewState?: EditorViewState | null
+  /** A heading to scroll to once loaded: a followed link's fragment (KIMP-029 DR-FL-02.1). */
+  heading?: string | null
+  /** Called when the `heading` given isn't in the document (DR-FL-03.2). */
+  onMissingHeading?: (fragment: string) => void
+  /** Following links through the workspace (KIMP-029). */
+  links?: LinkFollowing
   /** Called after the user changes the document (the body after a short pause, or the frontmatter). */
   onChange?: () => void
   /** The current file's images in the workspace (KIMP-013). Without it, paths load as they are. */
@@ -81,6 +92,9 @@ export function Editor({
   markdown = '',
   readOnly = false,
   viewState = null,
+  heading = null,
+  onMissingHeading,
+  links,
   onChange,
   images,
   onCommandStateChange,
@@ -108,12 +122,18 @@ export function Editor({
   const onChangeRef = useRef(onChange)
   const onCommandStateChangeRef = useRef(onCommandStateChange)
   const readyRef = useRef(false)
-  // Only the view state given with the document is applied, once, when the editor is ready.
+  // Only the view state and heading given with the document are applied, once, when the editor
+  // is ready.
   const initialViewState = useRef(viewState)
+  const initialHeading = useRef(heading)
+  const onMissingHeadingRef = useRef(onMissingHeading)
+  const linksRef = useRef(links)
   useEffect(() => {
     onChangeRef.current = onChange
     onCommandStateChangeRef.current = onCommandStateChange
-  }, [onChange, onCommandStateChange])
+    onMissingHeadingRef.current = onMissingHeading
+    linksRef.current = links
+  }, [onChange, onCommandStateChange, onMissingHeading, links])
   useEffect(() => {
     frontmatterRef.current = frontmatter
   }, [frontmatter])
@@ -151,6 +171,10 @@ export function Editor({
       onFindChange: () => {
         if (crepeRef.current === crepe) find.bodyChanged()
       },
+      links: linksRef.current && {
+        follow: (href) => linksRef.current?.follow(href),
+        suggestions: () => linksRef.current?.suggestions() ?? [],
+      },
     })
     crepeRef.current = crepe
     crepe.on((listener) => {
@@ -168,6 +192,9 @@ export function Editor({
         const state = initialViewState.current
         initialViewState.current = null
         if (state) applyViewState(view, state)
+        const fragment = initialHeading.current
+        initialHeading.current = null
+        if (fragment && !scrollToHeading(view, fragment)) onMissingHeadingRef.current?.(fragment)
       })
     })
     return () => {
@@ -218,6 +245,11 @@ export function Editor({
       },
       openFind: (replace) => find.open(replace),
       findNext: (backward) => find.step(backward),
+      scrollToHeading: (fragment) =>
+        withReadyEditor((ctx) => scrollToHeading(ctx.get(editorViewCtx), fragment)) ?? false,
+      setViewState: (state) => {
+        withReadyEditor((ctx) => applyViewState(ctx.get(editorViewCtx), state))
+      },
     }),
     [split, find],
   )

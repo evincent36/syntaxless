@@ -33,11 +33,15 @@ export const saveStatusLabels: Record<SaveStatus, string> = {
   'read-only': 'Read-only',
 }
 
-/** Where an editor's current Markdown comes from. */
+/** Where an editor's current Markdown comes from, and how to move around in it. */
 export interface MarkdownSource {
   getMarkdown: () => string
   /** Where the user is, kept across a reload from disk. */
   getViewState?: () => EditorViewState | null
+  /** Puts the user back where a history entry left them (KIMP-035 FR-NV-001). */
+  setViewState?: (state: EditorViewState) => void
+  /** Scrolls to the heading a link's fragment names; false if there's none (KIMP-029). */
+  scrollToHeading?: (fragment: string) => boolean
 }
 
 export interface OpenFile {
@@ -53,6 +57,8 @@ export interface OpenFile {
   notUtf8: boolean
   /** The cursor and scroll position to restore: set when the file is reloaded from disk. */
   viewState: EditorViewState | null
+  /** The heading to scroll to once shown: a followed link's fragment (KIMP-029 DR-FL-02.1). */
+  heading: string | null
 }
 
 /**
@@ -151,6 +157,20 @@ export interface Workspace {
   reopen: () => Promise<void>
   /** KIMP-039 HLR-SR-04: saves, shows the start screen and forgets the workspace. */
   closeWorkspace: () => Promise<void>
+  /**
+   * Follows a link, or an `@path` import's path, from the active file (KIMP-029). Problems are
+   * shown as a notice. Resolves to a folder's path for the explorer to select when a linked folder
+   * has no README (FR-FL-003), otherwise null.
+   */
+  followLink: (href: string) => Promise<string | null>
+  /** Shows a message in the notice bar, such as a followed link's missing heading (DR-FL-03.2). */
+  showInfo: (message: string) => void
+  /** KIMP-035: whether Go back and Go forward have somewhere to go (DR-NV-02.4). */
+  canGoBack: boolean
+  canGoForward: boolean
+  /** Back and forward through the session's files (DR-NV-02.1). */
+  goBack: () => void
+  goForward: () => void
   /** The explorer layout a restore brought back; a new object for each restore. */
   restoredLayout: ExplorerLayout | null
   /** The explorer layout as remembered now (open, width, expanded folders). */

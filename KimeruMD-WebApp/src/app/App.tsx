@@ -22,6 +22,8 @@ import {
   type ExplorerRequest,
   Explorer,
   FileNotices,
+  linkSuggestions,
+  NavigationButtons,
   QuickOpen,
   StartScreen,
   StatusBar,
@@ -53,6 +55,7 @@ function Shell({ editors }: { editors: RefObject<Map<number, EditorHandle>> }) {
   const {
     file,
     folder,
+    tree,
     tabs,
     activeTabId,
     activeTab,
@@ -68,6 +71,10 @@ function Shell({ editors }: { editors: RefObject<Map<number, EditorHandle>> }) {
     imagesFor,
     restoredLayout,
     rememberLayout,
+    followLink,
+    showInfo,
+    goBack,
+    goForward,
   } = useWorkspace()
   // The active tab's editor: what the menu, the toolbar and the shortcuts act on (DR-TS-01.2).
   const editorRef = useMemo<RefObject<EditorHandle | null>>(
@@ -131,6 +138,16 @@ function Shell({ editors }: { editors: RefObject<Map<number, EditorHandle>> }) {
   const switchTab = (step: 1 | -1) =>
     void activateNextTab(step).then(() => editorRef.current?.focus())
 
+  /**
+   * KIMP-029: follows a link in the active tab's file. A folder without a README is selected in
+   * the explorer; otherwise the keyboard goes back to the editor, which may be another tab's.
+   */
+  const follow = (href: string) =>
+    void followLink(href).then((folderPath) => {
+      if (folderPath !== null) requestInExplorer({ kind: 'reveal', path: folderPath })
+      else editorRef.current?.focus()
+    })
+
   const toggleExplorer = () => {
     setExplorerRequest(null)
     setExplorerOpen(!explorerOpen)
@@ -184,6 +201,14 @@ function Shell({ editors }: { editors: RefObject<Map<number, EditorHandle>> }) {
       } else if (matchesShortcut(event, shortcuts.previousTab)) {
         event.preventDefault()
         switchTab(-1)
+      } else if (matchesShortcut(event, shortcuts.goBack)) {
+        // KIMP-035 DR-NV-02.1, DR-NV-02.4: KimeruMD's Back, which stops at the first entry,
+        // instead of the browser's, which would leave the page.
+        event.preventDefault()
+        goBack()
+      } else if (matchesShortcut(event, shortcuts.goForward)) {
+        event.preventDefault()
+        goForward()
       } else if (matchesShortcut(event, shortcuts.toggleExplorer)) {
         event.preventDefault()
         toggleExplorer()
@@ -273,6 +298,7 @@ function Shell({ editors }: { editors: RefObject<Map<number, EditorHandle>> }) {
       <FormattingToolbar
         state={file ? commandState : null}
         onRun={(id) => editorRef.current?.runCommand(id)}
+        leading={folder && <NavigationButtons />}
       />
       <div className="flex min-h-0 flex-1">
         {explorerOpen ? (
@@ -346,6 +372,14 @@ function Shell({ editors }: { editors: RefObject<Map<number, EditorHandle>> }) {
                       }}
                       markdown={tabFile.loadedText}
                       viewState={tabFile.viewState}
+                      heading={tabFile.heading}
+                      onMissingHeading={(fragment) =>
+                        showInfo(`Not found: ${tabFile.path}#${fragment}`)
+                      }
+                      links={{
+                        follow,
+                        suggestions: () => (folder ? linkSuggestions(tree, tabFile.path) : []),
+                      }}
                       readOnly={tabFile.notUtf8}
                       onChange={() => markEdited(id)}
                       images={imagesFor(tabFile.path)}

@@ -1,4 +1,4 @@
-import { type MouseEvent, useRef } from 'react'
+import { type MouseEvent, type ReactNode, useRef } from 'react'
 import {
   Bold,
   Code,
@@ -84,13 +84,15 @@ interface FormattingToolbarProps {
   state: EditorCommandState | null
   /** Runs a command in the editor, which takes the focus back (FR-TB-002). */
   onRun: (id: EditorCommandId) => void
+  /** Buttons shown first, before Undo and Redo: Back and Forward (KIMP-035 OQ-04). */
+  leading?: ReactNode
 }
 
 // The fixed formatting toolbar under the menu bar (KIMP-007, ADR-0004). Each button runs the
 // menu's command for it (DR-TB-01.3) and shows its state: pressed for a format at the cursor,
 // disabled where the command can't apply, a read-only file or no file (DR-TB-03.1, DR-TB-03.2).
 // The groups wrap onto another row on a narrow window (FR-TB-003).
-export function FormattingToolbar({ state, onRun }: FormattingToolbarProps) {
+export function FormattingToolbar({ state, onRun, leading }: FormattingToolbarProps) {
   // A button keeps the focus, and so the selection, in the editor (FR-TB-002).
   const keepFocus = (event: MouseEvent) => event.preventDefault()
   // The block type chosen in the dropdown. It's run once the dropdown has closed, because the
@@ -125,6 +127,12 @@ export function FormattingToolbar({ state, onRun }: FormattingToolbarProps) {
       aria-label="Formatting"
       className="flex shrink-0 flex-wrap items-center gap-y-0.5 border-b bg-sidebar px-2 py-1"
     >
+      {leading && (
+        <div className="flex items-center">
+          <div className="flex items-center gap-0.5">{leading}</div>
+          <Divider />
+        </div>
+      )}
       <div className="flex items-center gap-0.5">{history.map(button)}</div>
       <div className="flex items-center">
         <Divider />

@@ -1,6 +1,8 @@
 // Public surface of the document-management module.
 export { type ExplorerRequest, Explorer, SETTLE_DELAY_MS } from './explorer'
 export { FileNotices } from './file-notices'
+export { linkSuggestions } from './link-target'
+export { NavigationButtons } from './navigation-buttons'
 export { QuickOpen } from './quick-open'
 export { StartScreen } from './start-screen'
 export { StatusBar } from './status-bar'

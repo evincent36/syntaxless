@@ -25,6 +25,10 @@ export const workspaceShortcuts = {
   nextTab: { keys: ['Alt-PageDown'] },
   /** The previous tab (KIMP-040 DR-TS-01.3, OQ-01). */
   previousTab: { keys: ['Alt-PageUp'] },
+  /** Back to the previous file in the session's history (KIMP-035 DR-NV-02.1). */
+  goBack: { keys: ['Alt-ArrowLeft'] },
+  /** Forward again (KIMP-035 DR-NV-02.1). */
+  goForward: { keys: ['Alt-ArrowRight'] },
   /** Collapse or show the explorer (KIMP-025 DR-XP-01.5). */
   toggleExplorer: { keys: ['Mod-Shift-e'] },
 } satisfies Record<string, Shortcut>

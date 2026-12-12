@@ -115,8 +115,8 @@ The application is organized around three primary responsibilities:
 
 | Module | Responsibility |
 |---|---|
-| Document Management | The workspace (open folder, current file, save status), the explorer, quick open, creating, renaming and deleting files and folders, opening, saving, autosave, exporting, and detecting external changes. The only module that uses browser file APIs |
-| Document Editing | The Crepe editor and its toolbars, formatting commands shared by the menu, toolbar and shortcuts, undo and redo, find and replace, code highlighting and diagrams, the outline panel, following links, and back and forward navigation |
+| Document Management | The workspace (open folder, current file, save status), the explorer, quick open, creating, renaming and deleting files and folders, opening, saving, autosave, exporting, and detecting external changes. Where a followed link leads and the back and forward history, which need the files and tabs. The only module that uses browser file APIs |
+| Document Editing | The Crepe editor and its toolbars, formatting commands shared by the menu, toolbar and shortcuts, undo and redo, find and replace, code highlighting and diagrams, the outline panel, following links in the editor (`Ctrl+click`, the popover's Open, scrolling to a heading), and the editor positions back and forward return to |
 | Markdown Processing | Parsing, generating and preserving Markdown, including frontmatter, `@path` imports and minimal-change saving |
 
 These modules represent logical responsibilities rather than independent DDD bounded contexts.

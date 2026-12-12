@@ -59,6 +59,9 @@ import {
   withMarkdownExtension,
 } from './manage-files'
 import { type SavedCopy, saveFile } from './save-file'
+import { SETTLE_DELAY_MS } from './explorer'
+import { readmeOf, resolveLink } from './link-target'
+import { SessionNavigation } from './navigation-history'
 import {
   AUTOSAVE_DELAY_MS,
   CHECK_INTERVAL_MS,
@@ -101,6 +104,8 @@ interface LoadPlace {
   mode?: OpenMode
   tabId?: number
   viewState?: EditorViewState | null
+  /** A followed link's heading to scroll to (KIMP-029 DR-FL-02.1). */
+  heading?: string | null
 }
 
 /** An open tab and everything kept for it while it's open (KIMP-040, ADR-0007). */
@@ -288,16 +293,67 @@ export function WorkspaceProvider({ editors, children }: WorkspaceProviderProps)
     [setTabs],
   )
 
-  const setActive = useCallback((id: number | null) => {
-    activeIdRef.current = id
-    setActiveIdState(id)
-    const path = id === null ? null : tabsRef.current.find((tab) => tab.id === id)?.path
-    if (path && folderRef.current) {
-      setRecentPaths((recent) =>
-        recent[0] === path ? recent : [path, ...recent.filter((other) => other !== path)],
-      )
-    }
-  }, [])
+  // KIMP-035: back and forward. `moveRef` is the move handler, set once the actions it uses exist.
+  const moveRef = useRef<(index: number) => void>(() => {})
+  const [navigation, setNavigation] = useState({ canGoBack: false, canGoForward: false })
+  const [nav] = useState(
+    () =>
+      new SessionNavigation(
+        (index) => moveRef.current(index),
+        () =>
+          setNavigation({
+            canGoBack: nav.history.canGoBack,
+            canGoForward: nav.history.canGoForward,
+          }),
+      ),
+  )
+  useEffect(() => nav.attach(), [nav])
+  // A tab passed while cycling tabs is added only once the user settles on it (FR-NV-002).
+  const settleRef = useRef<{ timer: number; path: string } | null>(null)
+
+  /** Stops waiting to add a tab passed while cycling; with `add`, adds it now. */
+  const settleNow = useCallback(
+    (add: boolean) => {
+      const pending = settleRef.current
+      if (!pending) return
+      window.clearTimeout(pending.timer)
+      settleRef.current = null
+      if (add) nav.visit(pending.path)
+    },
+    [nav],
+  )
+
+  /** FR-NV-001: the history's current entry remembers where the user leaves its file. */
+  const rememberPlace = useCallback(() => {
+    const entry = nav.history.current
+    const id = activeIdRef.current
+    const tab = id === null ? null : tabsRef.current.find((other) => other.id === id)
+    if (!entry || !tab?.file || tab.path !== entry.path) return
+    entry.viewState = editors.current?.get(id!)?.getViewState?.() ?? entry.viewState
+  }, [nav, editors])
+
+  const setActive = useCallback(
+    (id: number | null, options?: { settle?: boolean }) => {
+      rememberPlace()
+      activeIdRef.current = id
+      setActiveIdState(id)
+      const path = id === null ? null : tabsRef.current.find((tab) => tab.id === id)?.path
+      if (path && folderRef.current) {
+        setRecentPaths((recent) =>
+          recent[0] === path ? recent : [path, ...recent.filter((other) => other !== path)],
+        )
+        // DR-NV-01.1: every change of the active tab's file adds a history entry.
+        settleNow(false)
+        if (options?.settle) {
+          settleRef.current = {
+            path,
+            timer: window.setTimeout(() => settleNow(true), SETTLE_DELAY_MS),
+          }
+        } else nav.visit(path)
+      }
+    },
+    [rememberPlace, settleNow, nav],
+  )
 
   const clearTimer = useCallback((id: number) => {
     window.clearTimeout(timersRef.current.get(id))
@@ -421,6 +477,8 @@ export function WorkspaceProvider({ editors, children }: WorkspaceProviderProps)
       place: LoadPlace = {},
     ): number => {
       const { text, isUtf8 } = decodeMarkdownFile(bytes)
+      // The preview tab's file is about to be replaced: remember where the user left it.
+      if (place.tabId === undefined) rememberPlace()
       loadIdRef.current += 1
       const fields: Omit<Tab, 'id' | 'preview'> = {
         ...target,
@@ -430,6 +488,7 @@ export function WorkspaceProvider({ editors, children }: WorkspaceProviderProps)
           loadId: loadIdRef.current,
           notUtf8: !isUtf8,
           viewState: place.viewState ?? null,
+          heading: place.heading ?? null,
         },
         saved: { text, lastModified },
         status: isUtf8 && target.handle ? 'saved' : 'read-only',
@@ -468,7 +527,7 @@ export function WorkspaceProvider({ editors, children }: WorkspaceProviderProps)
       }
       return id
     },
-    [tabOf, clearTimer, updateTab, setTabs, setActive],
+    [tabOf, clearTimer, updateTab, setTabs, setActive, rememberPlace],
   )
 
   /**
@@ -541,7 +600,7 @@ export function WorkspaceProvider({ editors, children }: WorkspaceProviderProps)
   }, [tabOf, load, removeTab])
 
   const activateNow = useCallback(
-    async (id: number) => {
+    async (id: number, options?: { settle?: boolean }) => {
       if (!tabOf(id)) return
       if (activeIdRef.current !== id) await saveActive()
       if (!tabOf(id)) return
@@ -549,7 +608,7 @@ export function WorkspaceProvider({ editors, children }: WorkspaceProviderProps)
         pendingRef.current = null
         setPendingLargeFile(null)
       }
-      setActive(id)
+      setActive(id, options)
       await ensureActiveLoaded()
     },
     [tabOf, saveActive, setActive, ensureActiveLoaded],
@@ -563,7 +622,8 @@ export function WorkspaceProvider({ editors, children }: WorkspaceProviderProps)
         const list = tabsRef.current
         if (list.length < 2) return
         const index = list.findIndex((tab) => tab.id === activeIdRef.current)
-        await activateNow(list[(index + step + list.length) % list.length].id)
+        // FR-NV-002: only the tab the user settles on is added to the history.
+        await activateNow(list[(index + step + list.length) % list.length].id, { settle: true })
       }),
     [run, activateNow],
   )
@@ -727,7 +787,10 @@ export function WorkspaceProvider({ editors, children }: WorkspaceProviderProps)
     setActive(null)
     pendingRef.current = null
     setPendingLargeFile(null)
-  }, [clearTimer, setTabs, setActive])
+    // DR-NV-01.3: another workspace starts a new history.
+    settleNow(false)
+    nav.clear()
+  }, [clearTimer, setTabs, setActive, settleNow, nav])
 
   const selectFile = useCallback(
     (path: string, mode: OpenMode = 'permanent') =>
@@ -745,6 +808,136 @@ export function WorkspaceProvider({ editors, children }: WorkspaceProviderProps)
       }),
     [run, updateTab, activateNow, load],
   )
+
+  /** A workspace path's kind on disk: a file, a folder, or null if there's nothing there. */
+  const kindOnDisk = useCallback(async (path: string): Promise<'file' | 'folder' | null> => {
+    const root = folderRef.current
+    if (!root) return null
+    try {
+      await folderAt(root, path)
+      return 'folder'
+    } catch {
+      return (await fileHandleAt(root, path).catch(() => null)) ? 'file' : null
+    }
+  }, [])
+
+  /**
+   * Shows a workspace Markdown file: activates its tab, or opens it in the preview tab (KIMP-040
+   * OQ-04). Scrolls to `heading` or restores `viewState`. False if the file doesn't exist.
+   */
+  const showFile = useCallback(
+    async (
+      path: string,
+      at: { heading?: string | null; viewState?: EditorViewState | null },
+    ): Promise<boolean> => {
+      const open = tabsRef.current.find((tab) => tab.path === path)
+      if (open) {
+        await run(() => activateNow(open.id))
+        const editor = editors.current?.get(open.id)
+        if (at.viewState) editor?.setViewState?.(at.viewState)
+        if (at.heading && editor?.scrollToHeading && !editor.scrollToHeading(at.heading))
+          setNotice({ kind: 'info', message: `Not found: ${path}#${at.heading}` })
+        return true
+      }
+      // From the disk, not the tree: the tree may still list a file deleted since its last scan.
+      const root = folderRef.current
+      const handle = root ? await fileHandleAt(root, path).catch(() => null) : null
+      if (!handle) return false
+      await run(() =>
+        load(
+          { path, name: nameOf(path), handle },
+          { mode: 'preview', heading: at.heading, viewState: at.viewState },
+        ),
+      )
+      return true
+    },
+    [run, activateNow, editors, load],
+  )
+
+  const followLink = useCallback(
+    async (href: string): Promise<string | null> => {
+      const active = tabOf(activeIdRef.current)
+      const target = resolveLink(href, active?.path ?? '')
+      const tell = (message: string) => setNotice({ kind: 'info', message })
+      switch (target.kind) {
+        case 'none':
+          return null
+        case 'external':
+          // DR-FL-03.1.
+          window.open(target.url, '_blank', 'noopener,noreferrer')
+          return null
+        case 'heading': {
+          const editor = active ? editors.current?.get(active.id) : null
+          if (editor?.scrollToHeading && !editor.scrollToHeading(target.fragment))
+            tell(`Not found: #${target.fragment}`)
+          return null
+        }
+        case 'outside':
+          tell(`Can't open ${href}: it's outside the workspace.`)
+          return null
+      }
+      // A file opened on its own has no workspace to follow links in (DR-FL-03.3).
+      if (!folderRef.current) {
+        tell(`Can't open ${href}: it's outside the workspace.`)
+        return null
+      }
+      let path = target.path
+      const node = path ? findNode(treeRef.current, path) : null
+      const kind = path === '' ? 'folder' : (node?.kind ?? (await kindOnDisk(path)))
+      if (kind === null) {
+        tell(`Not found: ${path}`)
+        return null
+      }
+      if (kind === 'folder') {
+        // FR-FL-003: a folder shows its README, or is selected in the explorer.
+        const children =
+          path === '' ? treeRef.current : node?.kind === 'folder' ? node.children : []
+        const readme = readmeOf(children)
+        if (!readme) return path
+        path = readme.path
+      } else if (!isMarkdownName(path)) {
+        // FR-FL-004.
+        tell(`Can't open ${nameOf(path)}: only Markdown files open in KimeruMD.`)
+        return null
+      }
+      if (!(await showFile(path, { heading: target.fragment }))) tell(`Not found: ${path}`)
+      return null
+    },
+    [tabOf, editors, kindOnDisk, showFile],
+  )
+
+  // KIMP-035 DR-NV-02.2: the browser moved to a history entry; show its file where it was left.
+  useEffect(() => {
+    moveRef.current = (index: number) => {
+      settleNow(true)
+      const from = nav.history.index
+      const entry = nav.history.entries[index]
+      if (!entry || index === from) return
+      rememberPlace()
+      nav.moveTo(index)
+      void showFile(entry.path, { viewState: entry.viewState }).then((shown) => {
+        if (shown) return
+        // DR-NV-02.3: a file that no longer exists is skipped, in the same direction if there
+        // are more entries, or back to where the user was.
+        showNote(`Skipped ${entry.path}: it no longer exists`)
+        const step = index < from ? -1 : 1
+        const next = index + step
+        nav.go(next >= 0 && next < nav.history.entries.length ? step : from - index)
+      })
+    }
+  }, [nav, settleNow, rememberPlace, showFile, showNote])
+
+  const showInfo = useCallback((message: string) => setNotice({ kind: 'info', message }), [])
+
+  const goBack = useCallback(() => {
+    settleNow(true)
+    nav.back()
+  }, [nav, settleNow])
+
+  const goForward = useCallback(() => {
+    settleNow(true)
+    nav.forward()
+  }, [nav, settleNow])
 
   /**
    * Makes a folder the workspace, once every tab is saved. With `restore`, also brings back the
@@ -1489,6 +1682,8 @@ export function WorkspaceProvider({ editors, children }: WorkspaceProviderProps)
             isWithin(other, path) ? newPath + other.slice(path.length) : other,
           ),
         )
+        // KIMP-035 FR-NV-003: history entries follow the rename.
+        nav.rename(path, newPath)
         // DR-TS-04.4: the tabs stay open under their new paths, without reloading their editors.
         for (const { id } of moved) {
           const tab = tabOf(id)
@@ -1518,7 +1713,7 @@ export function WorkspaceProvider({ editors, children }: WorkspaceProviderProps)
         await refreshTree()
         return { path: newPath }
       }),
-    [run, folderFor, saveTab, tabOf, updateTab, removeTab, ensureActiveLoaded, refreshTree],
+    [run, folderFor, saveTab, tabOf, updateTab, removeTab, ensureActiveLoaded, refreshTree, nav],
   )
 
   // KIMP-033 HLR-MF-03.
@@ -1657,6 +1852,12 @@ export function WorkspaceProvider({ editors, children }: WorkspaceProviderProps)
       restorable,
       reopen,
       closeWorkspace,
+      followLink,
+      showInfo,
+      canGoBack: navigation.canGoBack,
+      canGoForward: navigation.canGoForward,
+      goBack,
+      goForward,
       restoredLayout,
       explorerLayout,
       rememberLayout,
@@ -1709,6 +1910,11 @@ export function WorkspaceProvider({ editors, children }: WorkspaceProviderProps)
       restorable,
       reopen,
       closeWorkspace,
+      followLink,
+      showInfo,
+      navigation,
+      goBack,
+      goForward,
       restoredLayout,
       explorerLayout,
       rememberLayout,
