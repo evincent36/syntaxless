@@ -11,6 +11,9 @@ The terms used in the code, the UI and the docs. Each term has one meaning. Add 
 | Current file | The one file shown in the editor: the file that has focus in the explorer. |
 | Quick open | The `Ctrl+P` dialog that finds a workspace file by typing part of its name or path, and opens it. |
 | Outline | The right panel listing the current file's headings. |
+| Tab | One open file, shown in the tab strip above the editor (KIMP-040). Each tab keeps its own editor while it's open. |
+| Active tab | The tab whose file is shown in the editor. With tabs, it takes the place of the current file. |
+| Preview tab | The one reusable tab that a file clicked in the explorer opens in, shown in italics. Editing or double-clicking makes it a permanent tab. |
 | Find bar | The bar at the top of the editor for finding text in the current file (`Ctrl+F`) and replacing it (`Ctrl+H`) (KIMP-032). |
 | Saved copy | The current file's text and modified time as last loaded or saved. A save compares against it to write only real changes and to spot external changes. |
 | Save status | The current file's state in the status bar: Saved, Unsaved changes, Saving…, Save failed, Changed on disk or Read-only. |

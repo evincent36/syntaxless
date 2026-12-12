@@ -84,6 +84,7 @@ Status is blank until work starts, 🔄 once development starts, and ✅ once th
 | [KIMP-037](../02-requirements/KIMP-037-mermaid-diagrams.md) | Render Mermaid diagrams in code blocks | Document Editing | |
 | [KIMP-038](../02-requirements/KIMP-038-theme.md) | Choose a light, dark or system theme | Document Editing | ✅ |
 | [KIMP-039](../02-requirements/KIMP-039-session-restore.md) | Restore the workspace (folder, current file, explorer layout) after a browser refresh or reopening the app | Document Management | ✅ |
+| [KIMP-040](../02-requirements/KIMP-040-tabs.md) | Open several files at once, each in a tab above the editor (ADR-0007) | Document Management | |
 
 ## Delivery order
 
@@ -94,7 +95,7 @@ A recommended order. Change it freely, but do the foundation first, because it t
 3. **Workspace:** KIMP-025 (explorer), 002 (open), 003 (save), 031 (autosave), 026 (external changes), 001 (new), 033 (manage files), 034 (quick open), 004 (export) and 039 (session restore).
 4. **Editing:** KIMP-005, 008 to 015, 036 (syntax highlighting), 016, 017, 006 (menu), 007 (toolbar), 032 (find and replace) and 024.
 5. **Navigation:** KIMP-029 (links), 035 (back and forward) and 030 (outline).
-6. **Later:** KIMP-037 (Mermaid diagrams, which needs a new library and an ADR).
+6. **Later:** KIMP-037 (Mermaid diagrams, which needs a new library and an ADR) and KIMP-040 (tabs, probably two sessions).
 
 **One feature or a group per session:** build features one at a time, unless they share a test setup or can't be checked on their own. Then group them, as long as the group fits one session, including going through its Draft questions. Natural groups:
 
@@ -119,7 +120,7 @@ The Crepe round-trip spike isn't part of setup: it belongs to the Foundation fea
 
 ## Layout
 
-The explorer panel is on the left, the editor in the middle and the outline panel on the right. Both panels can be collapsed. Only one file is open at a time: the one that has focus in the explorer.
+The explorer panel is on the left, the editor in the middle and the outline panel on the right. Both panels can be collapsed. Only one file is open at a time: the one that has focus in the explorer. KIMP-040 changes this to tabs above the editor ([ADR-0007](../03-design/decisions/ADR-0007-open-files-in-tabs.md)); until it's built, the rest of the docs describe one file at a time.
 
 The explorer should look like the file panel in the Claude Code desktop app: see [`tree_view.png`](../02-requirements/tree_view.png). Its Git status badges (such as `M`) are out of scope, because a browser app can't read Git status.
 

@@ -1,6 +1,6 @@
 # ADR-0006: Remember the workspace in IndexedDB
 
-**Status:** Accepted
+**Status:** Accepted. Extended by [ADR-0007](ADR-0007-open-files-in-tabs.md): the open tabs are remembered instead of one current file path.
 **Carried out:** 2026-12-11 (KIMP-039)
 **Date:** 2026-12-11
 
