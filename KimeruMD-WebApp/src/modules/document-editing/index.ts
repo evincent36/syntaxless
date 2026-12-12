@@ -54,3 +54,5 @@ export {
   FIND_MATCH_CLASS,
   type FindQuery,
 } from './find-replace'
+export { OUTLINE_WIDTH, type OutlineHeading, type OutlineState } from './outline'
+export { OutlinePanel } from './outline-panel'

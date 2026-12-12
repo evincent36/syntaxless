@@ -10,6 +10,7 @@ import {
 import type { Crepe } from '@milkdown/crepe'
 import { editorViewCtx } from '@milkdown/kit/core'
 import type { EditorView } from '@milkdown/kit/prose/view'
+import { outline } from '@milkdown/kit/utils'
 import '@milkdown/crepe/theme/common/style.css'
 import '@milkdown/crepe/theme/frame.css'
 import {
@@ -34,7 +35,8 @@ import { type LinkFollowing, scrollToHeading } from './follow-links'
 import type { EditorImages, ImageDialogRequest } from './image-commands'
 import { ImageDialog } from './image-dialog'
 import { PropertiesBlock, type PropertiesHandle } from './properties-block'
-import { applyViewState, type EditorViewState, readViewState } from './view-state'
+import { goToHeading, headingIndexInView, type OutlineState } from './outline'
+import { applyViewState, type EditorViewState, readViewState, scrollContainer } from './view-state'
 
 export interface EditorHandle {
   /** The document's current Markdown, frontmatter included (KIMP-020). */
@@ -59,6 +61,8 @@ export interface EditorHandle {
   scrollToHeading: (fragment: string) => boolean
   /** Puts the cursor and scroll back where a history entry left them (KIMP-035 FR-NV-001). */
   setViewState: (state: EditorViewState) => void
+  /** Goes to the heading with an index in the outline (KIMP-030 DR-OL-02.1). */
+  goToHeading: (index: number) => void
 }
 
 interface EditorProps {
@@ -82,6 +86,11 @@ interface EditorProps {
    * once the editor is gone: the formatting toolbar's state (KIMP-007).
    */
   onCommandStateChange?: (state: EditorCommandState | null) => void
+  /**
+   * Called with the outline when the editor starts, after a pause in changes to the document, and
+   * when the current section changes; with null once the editor is gone (KIMP-030).
+   */
+  onOutlineChange?: (state: OutlineState | null) => void
   ref?: Ref<EditorHandle>
 }
 
@@ -98,6 +107,7 @@ export function Editor({
   onChange,
   images,
   onCommandStateChange,
+  onOutlineChange,
   ref,
 }: EditorProps) {
   const rootRef = useRef<HTMLDivElement>(null)
@@ -121,6 +131,7 @@ export function Editor({
   const frontmatterRef = useRef<Frontmatter | null>(frontmatter)
   const onChangeRef = useRef(onChange)
   const onCommandStateChangeRef = useRef(onCommandStateChange)
+  const onOutlineChangeRef = useRef(onOutlineChange)
   const readyRef = useRef(false)
   // Only the view state and heading given with the document are applied, once, when the editor
   // is ready.
@@ -131,9 +142,10 @@ export function Editor({
   useEffect(() => {
     onChangeRef.current = onChange
     onCommandStateChangeRef.current = onCommandStateChange
+    onOutlineChangeRef.current = onOutlineChange
     onMissingHeadingRef.current = onMissingHeading
     linksRef.current = links
-  }, [onChange, onCommandStateChange, onMissingHeading, links])
+  }, [onChange, onCommandStateChange, onOutlineChange, onMissingHeading, links])
   useEffect(() => {
     frontmatterRef.current = frontmatter
   }, [frontmatter])
@@ -156,6 +168,26 @@ export function Editor({
   useEffect(() => {
     const root = rootRef.current
     if (!root) return
+    // KIMP-030: the outline as last reported, and when the cursor last moved. A scroll right after
+    // the cursor moved is the editor bringing the cursor into view, not the user scrolling.
+    let outlineState: OutlineState | null = null
+    let outlineStarted = false
+    let cursorMovedAt = -Infinity
+    const reportOutline = (patch: Partial<OutlineState>) => {
+      if (crepeRef.current !== crepe || !outlineStarted) return
+      const next = { headings: [], current: null, ...outlineState, ...patch }
+      if (
+        outlineState &&
+        next.headings === outlineState.headings &&
+        next.current === outlineState.current
+      )
+        return
+      outlineState = next
+      onOutlineChangeRef.current?.(next)
+    }
+    const readHeadings = () =>
+      crepe.editor.action(outline()).map(({ text, level }) => ({ text, level }))
+    let cursorSection: number | null = null
     const crepe = createEditor({
       root,
       body: split.body,
@@ -175,13 +207,29 @@ export function Editor({
         follow: (href) => linksRef.current?.follow(href),
         suggestions: () => linksRef.current?.suggestions() ?? [],
       },
+      onCursorSection: (index) => {
+        cursorSection = index
+        // The cursor's place when the editor starts isn't a move: a scroll right after counts.
+        if (outlineStarted) cursorMovedAt = performance.now()
+        reportOutline({ current: index })
+      },
     })
     crepeRef.current = crepe
     crepe.on((listener) => {
       listener.updated(() => {
-        if (crepeRef.current === crepe) onChangeRef.current?.()
+        if (crepeRef.current !== crepe) return
+        onChangeRef.current?.()
+        // DR-OL-01.2: the outline follows the document after a pause in typing.
+        reportOutline({ headings: readHeadings() })
       })
     })
+    let container: HTMLElement | null = null
+    // DR-OL-02.2: scrolling highlights the section at the top of the view.
+    const onScroll = () => {
+      if (performance.now() - cursorMovedAt < 150 || !container) return
+      const view = crepe.editor.action((ctx) => ctx.get(editorViewCtx))
+      reportOutline({ current: headingIndexInView(view, container) })
+    }
     readyRef.current = false
     const created = crepe.create()
     void created.then(() => {
@@ -195,12 +243,18 @@ export function Editor({
         const fragment = initialHeading.current
         initialHeading.current = null
         if (fragment && !scrollToHeading(view, fragment)) onMissingHeadingRef.current?.(fragment)
+        container = scrollContainer(view.dom)
+        container.addEventListener('scroll', onScroll, { passive: true })
       })
+      outlineStarted = true
+      reportOutline({ headings: readHeadings(), current: cursorSection })
     })
     return () => {
+      container?.removeEventListener('scroll', onScroll)
       crepeRef.current = null
       readyRef.current = false
       onCommandStateChangeRef.current?.(null)
+      onOutlineChangeRef.current?.(null)
       void created.then(() => crepe.destroy())
     }
   }, [split, find])
@@ -249,6 +303,9 @@ export function Editor({
         withReadyEditor((ctx) => scrollToHeading(ctx.get(editorViewCtx), fragment)) ?? false,
       setViewState: (state) => {
         withReadyEditor((ctx) => applyViewState(ctx.get(editorViewCtx), state))
+      },
+      goToHeading: (index) => {
+        withReadyEditor((ctx) => goToHeading(ctx.get(editorViewCtx), index))
       },
     }),
     [split, find],

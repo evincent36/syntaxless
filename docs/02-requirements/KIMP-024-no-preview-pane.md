@@ -37,7 +37,7 @@ Tests are in `KimeruMD-WebApp/tests/e2e/` (real Chromium).
 |---|---|
 | DR-SE-01.1 | `seamless-editing.spec.ts` "the editor is the only view of the document": one editable surface, and no preview or source item in the View menu |
 | DR-SE-01.2 | `inline-formatting.spec.ts` "typing the markers converts as you type" (`**b**`, `*i*`, `~~s~~`, `` `c` ``); `editing.spec.ts` "Markdown typed as text converts as you type" (`## `, `- `) |
-| DR-SE-02.1 | `seamless-editing.spec.ts` "autosave and the disk check keep the cursor, scroll and focus"; `autosave-and-changes.spec.ts` "autosaves after a pause without moving the cursor or losing undo", "reloads a file changed on disk, keeping the cursor block, scroll and focus". The outline (KIMP-030) is checked with it when it's built |
+| DR-SE-02.1 | `seamless-editing.spec.ts` "autosave and the disk check keep the cursor, scroll and focus"; `autosave-and-changes.spec.ts` "autosaves after a pause without moving the cursor or losing undo", "reloads a file changed on disk, keeping the cursor block, scroll and focus". The outline (KIMP-030): `outline.spec.ts` "updates after a pause in typing, without moving the cursor or the scroll" |
 | DR-SE-02.2 | `seamless-editing.spec.ts` "switching files loads the new file without reloading the page". No visible flash is a manual check: switch quickly between files in this repository in Edge and watch for a blank or unstyled editor |
 | DR-SE-02.3 | `seamless-editing.spec.ts` "a file opened from the explorer again opens at the top" (the preview tab reused); `tabs.spec.ts` "switching tabs keeps each tab’s scroll and cursor; a new tab starts at the top" |
 

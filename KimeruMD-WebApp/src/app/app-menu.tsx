@@ -31,6 +31,8 @@ interface AppMenuProps {
   menuBarRef: RefObject<HTMLDivElement | null>
   explorerOpen: boolean
   onToggleExplorer: () => void
+  outlineOpen: boolean
+  onToggleOutline: () => void
   /** New file or folder, Rename or Delete: done in the explorer, which opens if collapsed. */
   onExplorerRequest: (request: ExplorerRequest) => void
   onQuickOpen: () => void
@@ -72,6 +74,7 @@ type MenuAction =
         | 'find'
         | 'replace'
         | 'toggleExplorer'
+        | 'toggleOutline'
         | 'keyboardShortcuts'
         | 'about'
         | 'focusEditor'
@@ -116,6 +119,8 @@ export function AppMenu({
   menuBarRef,
   explorerOpen,
   onToggleExplorer,
+  outlineOpen,
+  onToggleOutline,
   onExplorerRequest,
   onQuickOpen,
   onCloseTab,
@@ -189,6 +194,8 @@ export function AppMenu({
         return handle?.openFind(action.app === 'replace')
       case 'toggleExplorer':
         return onToggleExplorer()
+      case 'toggleOutline':
+        return onToggleOutline()
       case 'keyboardShortcuts':
         return onShowShortcuts()
       case 'about':
@@ -357,6 +364,10 @@ export function AppMenu({
               {app('Explorer', 'toggleExplorer', {
                 shortcut: 'toggleExplorer',
                 checked: explorerOpen,
+              })}
+              {app('Outline', 'toggleOutline', {
+                shortcut: 'toggleOutline',
+                checked: outlineOpen,
               })}
               <MenubarSeparator />
               {app('Next tab', 'nextTab', { shortcut: 'nextTab', enabled: tabs.length > 1 })}

@@ -92,6 +92,7 @@ describe('the shortcut map (DR-KS-01.1, DR-KS-01.2, DR-KS-02.2)', () => {
     expect(label('blockquote')).toBe('Ctrl+Shift+B')
     expect(label('codeBlock')).toBe('Ctrl+Alt+C')
     expect(label('toggleExplorer')).toBe('Ctrl+Shift+E')
+    expect(label('toggleOutline')).toBe('Alt+Shift+O')
     expect(label('keyboardShortcuts')).toBe('Ctrl+/')
     expect(label('focusMenuBar')).toBe('F10')
   })

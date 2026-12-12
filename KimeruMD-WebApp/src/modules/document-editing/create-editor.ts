@@ -25,6 +25,7 @@ import { historyNeedsFocus } from './history-commands'
 import { addLinkCommands } from './link-commands'
 import { followLinksPlugin, type LinkFollowing } from './follow-links'
 import { addListCommands } from './list-commands'
+import { cursorSectionWatcher } from './outline'
 import { replaceRuleInputRule } from './rule-input-rule'
 import { configureShortcuts, editingShortcuts } from './shortcuts'
 import { addTableCommands } from './table-commands'
@@ -70,6 +71,8 @@ export interface CreateEditorOptions extends ImageOptions {
   onFindChange?: (status: FindStatus) => void
   /** Following links through the workspace (KIMP-029). Without it, links aren't followed. */
   links?: LinkFollowing
+  /** Called with the cursor's section on every selection or document change (KIMP-030). */
+  onCursorSection?: (index: number | null) => void
 }
 
 /** Builds the Crepe editor with KimeruMD's Markdown configuration. Call `create()` on the result. */
@@ -79,6 +82,7 @@ export function createEditor({
   onCommandStateChange,
   onFindChange,
   links,
+  onCursorSection,
   ...imageOptions
 }: CreateEditorOptions): Crepe {
   const { images } = imageOptions
@@ -149,5 +153,6 @@ export function createEditor({
   crepe.editor.use(historyNeedsFocus)
   crepe.editor.use(findPlugin(onFindChange))
   if (onCommandStateChange) crepe.editor.use(commandStateWatcher(onCommandStateChange))
+  if (onCursorSection) crepe.editor.use(cursorSectionWatcher(onCursorSection))
   return crepe
 }

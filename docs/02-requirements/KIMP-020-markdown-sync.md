@@ -2,7 +2,7 @@
 
 **Module:** Markdown Processing · **Depends on:** KIMP-018, KIMP-019 · **Status:** Agreed
 
-The editor's document is the source of truth while editing. Markdown is generated from it whenever it's needed: autosave, `Ctrl+S`, "Save a copy", and the outline.
+The editor's document is the source of truth while editing. Markdown is generated from it whenever it's needed: autosave, `Ctrl+S` and "Save a copy". The outline (KIMP-030) reads its headings from the document itself.
 
 ## High-level requirements
 
@@ -39,7 +39,7 @@ Tests are in `KimeruMD-WebApp/src/modules/`: `markdown-processing/markdown-sync.
 | FR-SY-001 | `markdown-sync.test.ts` "reflects the last keystroke at once": the Markdown is checked after every character, with no wait |
 | DR-SY-01.2 | `markdown-sync.test.ts` "generates Markdown without changing the cursor, selection or undo history": the editor state is the same object before and after. Generating doesn't touch the DOM, so the scroll position can't change; KIMP-031's `autosave-and-changes.spec.ts` checks the cursor and undo after a real autosave |
 | DR-SY-01.3 | `markdown-sync.test.ts` "generates Markdown for a typical repository doc in under 50 ms" (the project scope, with an edit, in jsdom) |
-| DR-SY-02.1 | `editor.test.tsx` "reports an edit"; autosave and the save status listen to it (KIMP-031 and KIMP-003 tests). The outline (KIMP-030) uses the same signal when it's built |
+| DR-SY-02.1 | `editor.test.tsx` "reports an edit"; autosave and the save status listen to it (KIMP-031 and KIMP-003 tests). The outline (KIMP-030) reads its headings on the same signal: `outline.test.tsx` "updates after an edit…" |
 | DR-SY-02.2 | `editor.test.tsx` "does not report loading or reloading a file as an edit"; KIMP-031 "never writes an untouched file" and KIMP-026 "reloads a file with no unsaved edits, with a note, without writing" |
 
 ## Open questions

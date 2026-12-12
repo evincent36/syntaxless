@@ -16,7 +16,7 @@ Remember the last workspace in IndexedDB (database `kimerumd`, store `session`, 
 
 - the folder's directory handle, or the single file's file handle;
 - the current file's path in the folder (the open tabs since [ADR-0007](ADR-0007-open-files-in-tabs.md));
-- the explorer layout: open or collapsed, width, expanded folders.
+- the explorer layout: open or collapsed, width, expanded folders, and the outline panel's open state and width (KIMP-030).
 
 | | |
 |---|---|

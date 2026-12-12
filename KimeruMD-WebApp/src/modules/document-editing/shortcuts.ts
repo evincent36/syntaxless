@@ -51,6 +51,8 @@ export const editingShortcuts = {
   orderedList: { keys: ['Mod-Shift-7'] },
   taskList: { keys: ['Mod-Shift-9'] },
   codeBlock: { keys: ['Mod-Alt-c'] },
+  /** Show or hide the outline, handled by the app shell (KIMP-030 DR-OL-03.1, OQ-02). */
+  toggleOutline: { keys: ['Alt-Shift-o'] },
 } satisfies Record<string, Shortcut>
 
 export type EditingShortcut = keyof typeof editingShortcuts

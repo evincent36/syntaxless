@@ -74,7 +74,7 @@ Status is blank until work starts, 🔄 once development starts, and ✅ once th
 | [KIMP-027](../02-requirements/KIMP-027-frontmatter-imports.md) | Preserve YAML frontmatter and Claude Code syntax such as `@path` imports | Markdown Processing | ✅ |
 | [KIMP-028](../02-requirements/KIMP-028-minimal-diff-save.md) | Save with minimal changes so Git diffs show only what was edited (line endings, final newline, list and table formatting) | Markdown Processing | ✅ |
 | [KIMP-029](../02-requirements/KIMP-029-follow-links.md) | Follow relative links between Markdown files to open the linked file | Document Editing | ✅ |
-| [KIMP-030](../02-requirements/KIMP-030-outline.md) | Show a document outline of the current file's headings, highlighting the current section and jumping to a heading when clicked | Document Editing | |
+| [KIMP-030](../02-requirements/KIMP-030-outline.md) | Show a document outline of the current file's headings, highlighting the current section and jumping to a heading when clicked | Document Editing | ✅ |
 | [KIMP-031](../02-requirements/KIMP-031-autosave.md) | Autosave the current file after a pause in editing and before switching files | Document Management | ✅ |
 | [KIMP-032](../02-requirements/KIMP-032-find-replace.md) | Find and replace in the current file | Document Editing | ✅ |
 | [KIMP-033](../02-requirements/KIMP-033-manage-files.md) | Manage files and folders in the explorer: create folders, rename and delete | Document Management | ✅ |

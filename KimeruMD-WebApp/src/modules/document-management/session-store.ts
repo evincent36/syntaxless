@@ -15,6 +15,16 @@ export interface ExplorerLayout {
   width: number
   /** Paths of the expanded folders, relative to the workspace root. */
   expanded: string[]
+  /**
+   * The outline panel's open state and width (KIMP-030 DR-OL-03.2). Missing in a record from
+   * before the outline, or until the user changes it: the outline then starts open.
+   */
+  outline?: PanelLayout
+}
+
+export interface PanelLayout {
+  open: boolean
+  width: number
 }
 
 /** An open tab of a folder workspace (KIMP-040 DR-TS-05.1). */
@@ -79,7 +89,9 @@ function isLayout(value: unknown): value is ExplorerLayout {
     typeof layout.open === 'boolean' &&
     typeof layout.width === 'number' &&
     Array.isArray(layout.expanded) &&
-    layout.expanded.every((path) => typeof path === 'string')
+    layout.expanded.every((path) => typeof path === 'string') &&
+    (layout.outline === undefined ||
+      (typeof layout.outline?.open === 'boolean' && typeof layout.outline.width === 'number'))
   )
 }
 

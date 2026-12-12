@@ -11,7 +11,7 @@ export interface EditorViewState {
 }
 
 /** The nearest scrolling ancestor, or the page. */
-function scrollContainer(element: HTMLElement): HTMLElement {
+export function scrollContainer(element: HTMLElement): HTMLElement {
   for (let parent = element.parentElement; parent; parent = parent.parentElement) {
     const { overflowY } = getComputedStyle(parent)
     if (overflowY === 'auto' || overflowY === 'scroll') return parent

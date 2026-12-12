@@ -115,6 +115,33 @@ describe('restoring the workspace (KIMP-039 HLR-SR-02)', () => {
     expect(screen.getByRole('button', { name: 'Show explorer' })).toBeInTheDocument()
   })
 
+  it('restores the outline collapsed or at its width (KIMP-030 DR-OL-03.2)', async () => {
+    const fs = new FakeFileSystem('repo', repoTree())
+    remember(fs, 'README.md', layout({ outline: { open: false, width: 300 } }))
+    const view = render(<App />)
+    await waitFor(() => expect(editorText()).toContain('Readme'))
+    expect(screen.queryByRole('complementary', { name: 'Outline' })).toBeNull()
+    view.unmount()
+    remember(fs, 'README.md', layout({ outline: { open: true, width: 300 } }))
+    render(<App />)
+    await waitFor(() => expect(editorText()).toContain('Readme'))
+    expect(screen.getByRole('separator', { name: 'Resize outline' })).toHaveAttribute(
+      'aria-valuenow',
+      '300',
+    )
+  })
+
+  it('opens the outline at its default width for a record from before the outline', async () => {
+    const fs = new FakeFileSystem('repo', repoTree())
+    remember(fs, 'README.md')
+    render(<App />)
+    await waitFor(() => expect(editorText()).toContain('Readme'))
+    expect(screen.getByRole('separator', { name: 'Resize outline' })).toHaveAttribute(
+      'aria-valuenow',
+      '240',
+    )
+  })
+
   it('reads the restored file from disk, with changes made while KimeruMD was closed (DR-SR-03.1)', async () => {
     const fs = new FakeFileSystem('repo', repoTree())
     remember(fs, 'README.md')
@@ -209,6 +236,13 @@ describe('remembering the workspace (KIMP-039 HLR-SR-01)', () => {
     expect(store.record?.explorer.width).toBe(296)
     fireEvent.click(screen.getByRole('button', { name: 'Collapse explorer' }))
     expect(store.record?.explorer.open).toBe(false)
+    // KIMP-030 DR-OL-03.2: the outline's width and open state too.
+    fireEvent.keyDown(screen.getByRole('separator', { name: 'Resize outline' }), {
+      key: 'ArrowLeft',
+    })
+    expect(store.record?.explorer.outline).toEqual({ open: true, width: 256 })
+    fireEvent.click(screen.getByRole('button', { name: 'Collapse outline' }))
+    expect(store.record?.explorer.outline).toEqual({ open: false, width: 256 })
   })
 
   it('replaces the remembered workspace when another folder is opened (DR-SR-02.5)', async () => {

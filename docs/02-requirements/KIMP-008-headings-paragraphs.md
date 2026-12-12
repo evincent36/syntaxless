@@ -44,7 +44,7 @@ Tests are in `KimeruMD-WebApp/`: `src/modules/markdown-processing/headings.test.
 | DR-HD-02.1 | Shortcuts and typing by FR-HD-002 and FR-HD-003. The toolbar dropdown is checked by KIMP-007 and the Format menu by KIMP-006 (OQ-02) |
 | FR-HD-002 | `headings.test.ts` "Ctrl+Alt+1 … 6 turns a paragraph into a heading", "Ctrl+Alt+0 turns a heading into a paragraph"; `headings.spec.ts` "Ctrl+Alt+1 to 6 set heading levels and Ctrl+Alt+0 a paragraph" |
 | FR-HD-003 | `headings.test.ts` "# … ###### and a space start a heading", "seven #s stay text, as in CommonMark", "# and a space at the start of a heading set its level"; `headings.spec.ts` "typing # to ###### and a space starts a heading" |
-| DR-HD-02.3 | Checked by KIMP-030 (OQ-02) |
+| DR-HD-02.3 | KIMP-030's `outline.test.tsx` "updates after an edit: a new heading, a changed level" (OQ-02) |
 
 ## Open questions
 

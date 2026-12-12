@@ -25,7 +25,7 @@ One shortcut map is shared by the menu, the toolbar tooltips, the help dialog an
   | Navigate | Go back `Alt+Left`, Go forward `Alt+Right` (KIMP-035), Follow link `Ctrl+click` (KIMP-029) |
   | Inline | Bold `Ctrl+B`, Italic `Ctrl+I`, Strikethrough `Ctrl+Alt+X` (KIMP-009 OQ-02), Inline code `Ctrl+E`, Link `Ctrl+K` |
   | Blocks | Paragraph `Ctrl+Alt+0`, Headings `Ctrl+Alt+1` to `6`, Bulleted list `Ctrl+Shift+8`, Numbered list `Ctrl+Shift+7`, Task list `Ctrl+Shift+9`, Blockquote `Ctrl+Shift+B` (KIMP-015 OQ-02), Code block `Ctrl+Alt+C` |
-  | View | Show or hide the explorer `Ctrl+Shift+E` (KIMP-025), Show or hide the outline (KIMP-030, OQ-03), Focus the menu bar `Alt` or `F10` (KIMP-006) |
+  | View | Show or hide the explorer `Ctrl+Shift+E` (KIMP-025), Show or hide the outline `Alt+Shift+O` (KIMP-030, OQ-03), Focus the menu bar `Alt` or `F10` (KIMP-006) |
   | Help | Keyboard shortcuts `Ctrl+/` |
 
 - **DR-KS-01.2** Each command's shortcut is defined once, in the shortcut map.
@@ -46,7 +46,6 @@ One shortcut map is shared by the menu, the toolbar tooltips, the help dialog an
 
 - Customising shortcuts.
 - macOS `Cmd` variants (KimeruMD is used on Windows). See OQ-01.
-- Shortcuts for the outline, which come with KIMP-030 (OQ-03).
 
 ## Verification
 
@@ -69,4 +68,4 @@ Tests are in `KimeruMD-WebApp/`: `src/app/shortcuts.test.ts`, `src/modules/markd
 
 - **OQ-01 Decided (2026-12-11):** Windows only. `Cmd` is accepted where `Ctrl` is (Milkdown's `Mod`), but isn't tested on a Mac, and labels show `Ctrl`.
 - **OQ-02 Decided (2026-12-09):** yes; added as KIMP-034 with `Ctrl+P`.
-- **OQ-03 Decided (2026-12-11):** the explorer keeps `Ctrl+Shift+E` (KIMP-025). The outline's toggle and its shortcut are decided with KIMP-030.
+- **OQ-03 Decided (2026-12-11):** the explorer keeps `Ctrl+Shift+E` (KIMP-025). The outline's toggle is `Alt+Shift+O`, decided with KIMP-030 (its OQ-02).

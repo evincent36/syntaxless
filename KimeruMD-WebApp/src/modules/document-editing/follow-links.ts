@@ -1,10 +1,11 @@
 import type { Ctx } from '@milkdown/kit/ctx'
 import type { Node } from '@milkdown/kit/prose/model'
-import { Plugin, TextSelection, type EditorState } from '@milkdown/kit/prose/state'
+import { Plugin, type EditorState } from '@milkdown/kit/prose/state'
 import type { EditorView } from '@milkdown/kit/prose/view'
 import { $prose } from '@milkdown/kit/utils'
 import { AT_PATH_PATTERN } from '@/modules/markdown-processing'
 import { linkAt } from './link-commands'
+import { moveToHeading } from './outline'
 
 // Following links (KIMP-029). The editor finds what was followed (a link's URL or an `@path`
 // import) and hands it to the workspace, which knows the files. It also scrolls to a link's
@@ -56,15 +57,7 @@ export function findHeading(doc: Node, fragment: string): number | null {
 export function scrollToHeading(view: EditorView, fragment: string): boolean {
   const pos = findHeading(view.state.doc, fragment)
   if (pos === null) return false
-  const { state } = view
-  view.dispatch(
-    state.tr
-      .setSelection(TextSelection.near(state.doc.resolve(pos + 1)))
-      .setMeta('addToHistory', false),
-  )
-  const dom = view.nodeDOM(pos)
-  if (dom instanceof HTMLElement) dom.scrollIntoView?.({ block: 'start' })
-  view.focus()
+  moveToHeading(view, pos)
   return true
 }
 

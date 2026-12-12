@@ -22,7 +22,7 @@ This narrows the "nothing kept between sessions" rule (tech-stack.md, ADR-0005) 
 - **DR-SR-01.1** KimeruMD remembers, as it changes:
   - the open folder (its directory handle), or the open single file (its file handle);
   - the open tabs, by their paths in the folder, in order, with which is the preview tab and which is active (KIMP-040 DR-TS-05.1). Of single files, only the active one (DR-TS-05.2);
-  - the explorer: open or collapsed, its width and its expanded folders.
+  - the explorer: open or collapsed, its width and its expanded folders; and the outline panel: open or collapsed and its width (KIMP-030 DR-OL-03.2).
 - **DR-SR-01.2** Only one workspace is remembered: the last one opened (OQ-04).
 - **DR-SR-01.3** It isn't remembered: the cursor and scroll position, document text, unsaved edits, the explorer filter, Quick open's recent files, open dialogs, and undo history (OQ-02, OQ-03).
 - **DR-SR-01.4** Handles are kept in IndexedDB, because they can't go in `localStorage`. The theme stays in `localStorage` (ADR-0005).

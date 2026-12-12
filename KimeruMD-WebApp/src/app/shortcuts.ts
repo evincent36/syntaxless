@@ -92,6 +92,7 @@ export const shortcutGroups: ShortcutGroup[] = [
     title: 'View',
     entries: [
       entry('Show or hide the explorer', shortcuts.toggleExplorer),
+      entry('Show or hide the outline', shortcuts.toggleOutline),
       entry('Next tab', shortcuts.nextTab),
       entry('Previous tab', shortcuts.previousTab),
       entry('Go back', shortcuts.goBack),

@@ -126,6 +126,7 @@ describe('the menus (HLR-MN-01)', () => {
       ],
       View: [
         'ExplorerCtrl+Shift+E',
+        'OutlineAlt+Shift+O',
         'Next tabAlt+PgDn',
         'Previous tabAlt+PgUp',
         'Go backAlt+Left',
@@ -141,19 +142,6 @@ describe('the menus (HLR-MN-01)', () => {
       fireEvent.keyDown(menu, { key: 'Escape' })
       await waitFor(() => expect(screen.queryByRole('menu')).toBeNull())
     }
-  })
-
-  it('leaves out items of features not built yet (DR-MN-01.4, OQ-03)', async () => {
-    await openNotes()
-    const view = openMenu('View')
-    expect(menuItems(view).map((item) => item.textContent)).toEqual([
-      'ExplorerCtrl+Shift+E',
-      'Next tabAlt+PgDn',
-      'Previous tabAlt+PgUp',
-      'Go backAlt+Left',
-      'Go forwardAlt+Right',
-      'Theme',
-    ])
   })
 
   it('disables what can’t apply with nothing open (FR-MN-007)', () => {
@@ -255,6 +243,15 @@ describe('menu items run the shared commands (DR-MN-01.3)', () => {
     fireEvent.click(menuItem(screen.getByRole('menu'), /^Explorer/))
     await waitFor(() => expect(screen.queryByRole('tree')).toBeNull())
     expect(menuItem(openMenu('View'), /^Explorer/)).toHaveAttribute('aria-checked', 'false')
+  })
+
+  it('View > Outline hides and shows the outline, with a check mark (KIMP-030 DR-OL-03.1)', async () => {
+    await openNotes()
+    expect(screen.getByRole('complementary', { name: 'Outline' })).toBeInTheDocument()
+    expect(menuItem(openMenu('View'), /^Outline/)).toHaveAttribute('aria-checked', 'true')
+    fireEvent.click(menuItem(screen.getByRole('menu'), /^Outline/))
+    await waitFor(() => expect(screen.queryByRole('complementary', { name: 'Outline' })).toBeNull())
+    expect(menuItem(openMenu('View'), /^Outline/)).toHaveAttribute('aria-checked', 'false')
   })
 
   it('View > Theme offers System, Light and Dark, System by default (KIMP-038 FR-TH-001)', async () => {

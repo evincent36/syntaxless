@@ -1,19 +1,14 @@
-import {
-  type KeyboardEvent,
-  type PointerEvent,
-  type RefObject,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react'
-import { PanelLeftOpen } from 'lucide-react'
+import { type RefObject, useEffect, useMemo, useRef, useState } from 'react'
+import { PanelLeftOpen, PanelRightOpen } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   Editor,
   type EditorCommandState,
   type EditorHandle,
   FormattingToolbar,
+  OUTLINE_WIDTH,
+  OutlinePanel,
+  type OutlineState,
 } from '@/modules/document-editing'
 import { matchesShortcut, shortcutLabel } from '@/lib/shortcut'
 import { cn } from '@/lib/utils'
@@ -36,11 +31,12 @@ import {
 } from '@/modules/document-management'
 import { AppMenu } from './app-menu'
 import { AboutDialog, ShortcutsDialog } from './help-dialogs'
+import { PanelResizer } from './panel-resizer'
 import { shortcuts } from './shortcuts'
 import { useTheme } from './theme'
 
-// App shell: menu bar, formatting toolbar, explorer (left), the tabs with their editors, and the
-// status bar. The outline is added by its feature.
+// App shell: menu bar, formatting toolbar, explorer (left), the tabs with their editors, the
+// outline (right) and the status bar.
 export function App() {
   // Each open tab's editor, by tab id (KIMP-040).
   const editors = useRef(new Map<number, EditorHandle>())
@@ -98,24 +94,34 @@ function Shell({ editors }: { editors: RefObject<Map<number, EditorHandle>> }) {
     Record<number, EditorCommandState | null | undefined>
   >({})
   const commandState = activeTabId === null ? null : (commandStates[activeTabId] ?? null)
+  // Each tab editor's outline (KIMP-030); the panel shows the active tab's.
+  const [outlines, setOutlines] = useState<Record<number, OutlineState | null | undefined>>({})
+  const outline = activeTabId === null ? null : (outlines[activeTabId] ?? null)
   const menuBarRef = useRef<HTMLDivElement>(null)
   const [explorerWidth, setExplorerWidth] = useState(EXPLORER_WIDTH.initial)
-  const dragStart = useRef<{ x: number; width: number } | null>(null)
+  const [outlineLayout, setOutlineLayout] = useState({ open: true, width: OUTLINE_WIDTH.initial })
 
-  // KIMP-039: a restored workspace brings back the explorer's open state and width, and changes
-  // to them are remembered.
+  // KIMP-039: a restored workspace brings back the explorer's and the outline's open state and
+  // width (KIMP-030 DR-OL-03.2), and changes to them are remembered.
   const [appliedLayout, setAppliedLayout] = useState(restoredLayout)
   if (restoredLayout !== appliedLayout) {
     setAppliedLayout(restoredLayout)
     if (restoredLayout) {
       setExplorerOpenState(restoredLayout.open)
       setExplorerWidth(restoredLayout.width)
+      if (restoredLayout.outline) setOutlineLayout(restoredLayout.outline)
     }
   }
   const setExplorerOpen = (open: boolean) => {
     setExplorerOpenState(open)
     rememberLayout({ open })
   }
+  const changeOutlineLayout = (patch: Partial<typeof outlineLayout>, remember = true) => {
+    const next = { ...outlineLayout, ...patch }
+    setOutlineLayout(next)
+    if (remember) rememberLayout({ outline: next })
+  }
+  const toggleOutline = () => changeOutlineLayout({ open: !outlineLayout.open })
 
   /** New file or folder, Rename or Delete, done in the explorer, which opens if collapsed. */
   const requestInExplorer = (request: ExplorerRequest) => {
@@ -212,6 +218,9 @@ function Shell({ editors }: { editors: RefObject<Map<number, EditorHandle>> }) {
       } else if (matchesShortcut(event, shortcuts.toggleExplorer)) {
         event.preventDefault()
         toggleExplorer()
+      } else if (matchesShortcut(event, shortcuts.toggleOutline)) {
+        event.preventDefault()
+        toggleOutline()
       } else if (matchesShortcut(event, shortcuts.newFile)) {
         event.preventDefault()
         newItem('file')
@@ -255,30 +264,6 @@ function Shell({ editors }: { editors: RefObject<Map<number, EditorHandle>> }) {
     }
   })
 
-  const clampWidth = (width: number) =>
-    Math.min(EXPLORER_WIDTH.max, Math.max(EXPLORER_WIDTH.min, width))
-
-  const onResizeStart = (event: PointerEvent<HTMLDivElement>) => {
-    event.currentTarget.setPointerCapture?.(event.pointerId)
-    dragStart.current = { x: event.clientX, width: explorerWidth }
-  }
-  const onResizeMove = (event: PointerEvent<HTMLDivElement>) => {
-    if (!dragStart.current) return
-    setExplorerWidth(clampWidth(dragStart.current.width + event.clientX - dragStart.current.x))
-  }
-  const onResizeEnd = () => {
-    if (!dragStart.current) return
-    dragStart.current = null
-    rememberLayout({ width: explorerWidth })
-  }
-  const onResizeKey = (event: KeyboardEvent<HTMLDivElement>) => {
-    const step = event.key === 'ArrowLeft' ? -16 : event.key === 'ArrowRight' ? 16 : 0
-    if (!step) return
-    const width = clampWidth(explorerWidth + step)
-    setExplorerWidth(width)
-    rememberLayout({ width })
-  }
-
   return (
     <div className="flex h-screen flex-col bg-background text-foreground">
       <AppMenu
@@ -286,6 +271,8 @@ function Shell({ editors }: { editors: RefObject<Map<number, EditorHandle>> }) {
         menuBarRef={menuBarRef}
         explorerOpen={explorerOpen}
         onToggleExplorer={toggleExplorer}
+        outlineOpen={outlineLayout.open}
+        onToggleOutline={toggleOutline}
         onExplorerRequest={requestInExplorer}
         onQuickOpen={() => setQuickOpen(true)}
         onCloseTab={closeActiveTab}
@@ -312,20 +299,14 @@ function Shell({ editors }: { editors: RefObject<Map<number, EditorHandle>> }) {
                 }}
               />
             </div>
-            <div
-              role="separator"
-              aria-orientation="vertical"
-              aria-label="Resize explorer"
-              aria-valuenow={explorerWidth}
-              aria-valuemin={EXPLORER_WIDTH.min}
-              aria-valuemax={EXPLORER_WIDTH.max}
-              tabIndex={0}
-              onPointerDown={onResizeStart}
-              onPointerMove={onResizeMove}
-              onPointerUp={onResizeEnd}
-              onPointerCancel={onResizeEnd}
-              onKeyDown={onResizeKey}
-              className="relative w-px shrink-0 cursor-col-resize bg-border outline-none before:absolute before:inset-y-0 before:-right-1 before:-left-1 before:content-[''] hover:bg-ring focus-visible:bg-ring"
+            <PanelResizer
+              label="Resize explorer"
+              width={explorerWidth}
+              min={EXPLORER_WIDTH.min}
+              max={EXPLORER_WIDTH.max}
+              side="left"
+              onResize={setExplorerWidth}
+              onCommit={(width) => rememberLayout({ width })}
             />
           </>
         ) : (
@@ -386,6 +367,9 @@ function Shell({ editors }: { editors: RefObject<Map<number, EditorHandle>> }) {
                       onCommandStateChange={(state) =>
                         setCommandStates((states) => ({ ...states, [id]: state }))
                       }
+                      onOutlineChange={(state) =>
+                        setOutlines((states) => ({ ...states, [id]: state }))
+                      }
                     />
                   </div>
                 )
@@ -403,6 +387,39 @@ function Shell({ editors }: { editors: RefObject<Map<number, EditorHandle>> }) {
             )}
           </div>
         </main>
+        {outlineLayout.open ? (
+          <>
+            <PanelResizer
+              label="Resize outline"
+              width={outlineLayout.width}
+              min={OUTLINE_WIDTH.min}
+              max={OUTLINE_WIDTH.max}
+              side="right"
+              onResize={(width) => changeOutlineLayout({ width }, false)}
+              onCommit={(width) => changeOutlineLayout({ width })}
+            />
+            <div style={{ width: outlineLayout.width }} className="h-full shrink-0">
+              <OutlinePanel
+                outline={outline}
+                onSelect={(index) => editorRef.current?.goToHeading(index)}
+                onCollapse={() => changeOutlineLayout({ open: false })}
+                collapseTitle={`Collapse outline (${shortcutLabel(shortcuts.toggleOutline)})`}
+              />
+            </div>
+          </>
+        ) : (
+          <div className="flex shrink-0 flex-col items-center border-l bg-sidebar p-1.5">
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              aria-label="Show outline"
+              title={`Show outline (${shortcutLabel(shortcuts.toggleOutline)})`}
+              onClick={() => changeOutlineLayout({ open: true })}
+            >
+              <PanelRightOpen />
+            </Button>
+          </div>
+        )}
       </div>
       <StatusBar />
       {folder && <QuickOpen open={quickOpen} onOpenChange={setQuickOpen} />}
