@@ -31,6 +31,16 @@ KimeruMD's files are read by GitHub, VS Code and Claude Code, so it follows Comm
 
 - Non-standard extensions such as Obsidian or Typora syntax.
 
+## Verification
+
+Tests are in `KimeruMD-WebApp/src/modules/markdown-processing/`.
+
+| Requirement | How |
+|---|---|
+| DR-CM-01.1, FR-CM-001 | `commonmark.test.ts` "CommonMark blocks" and "CommonMark inlines": each element on its own, checking the node or mark it becomes and that the file saves unchanged (ATX and setext headings, fences, indented code, rules, lists, inline, reference and autolinks, images, HTML, entities, escapes, hard and soft breaks). `round-trip.test.ts` runs the real-file fixtures and `elements.md`, which has every element together |
+| DR-CM-02.1 | `commonmark.test.ts` "GFM extensions": tables with alignment, task items, strikethrough, bare URLs and `www.` links |
+| DR-CM-03.1 | `commonmark.test.ts` "unsupported syntax stays as written" (math, definition lists, alerts, emoji shortcodes, wiki links, footnotes, an Obsidian highlight); `round-trip.test.ts` "keeps unsupported inline content in an edited paragraph", "keeps a GitHub alert marker in an edited alert". How it's shown is KIMP-023 HLR-UC-02 |
+
 ## Open questions
 
 - **OQ-01 Decided (2026-12-09):** footnotes stay unsupported content, preserved byte for byte and shown raw. May be revisited once the round-trip is proven.

@@ -66,7 +66,7 @@ Status is blank until work starts, 🔄 once development starts, and ✅ once th
 | [KIMP-019](../02-requirements/KIMP-019-markdown-parsing.md) | Parse existing Markdown into an editable document representation | Markdown Processing | ✅ |
 | [KIMP-020](../02-requirements/KIMP-020-markdown-sync.md) | Synchronize visual document changes with the underlying Markdown representation | Markdown Processing | ✅ |
 | [KIMP-021](../02-requirements/KIMP-021-structure-preservation.md) | Preserve document structure and supported formatting when opening and saving files | Markdown Processing | ✅ |
-| [KIMP-022](../02-requirements/KIMP-022-commonmark-compatibility.md) | Maintain compatibility with CommonMark and supported Markdown extensions | Markdown Processing | |
+| [KIMP-022](../02-requirements/KIMP-022-commonmark-compatibility.md) | Maintain compatibility with CommonMark and supported Markdown extensions | Markdown Processing | ✅ |
 | [KIMP-023](../02-requirements/KIMP-023-unsupported-content.md) | Preserve unsupported Markdown content whenever possible to prevent unintended data loss | Markdown Processing | |
 | [KIMP-024](../02-requirements/KIMP-024-no-preview-pane.md) | Provide a seamless editing experience without requiring a separate Markdown preview pane | Document Editing | |
 | [KIMP-025](../02-requirements/KIMP-025-explorer.md) | Browse an opened folder in an explorer side panel (collapsible tree including dot-folders such as `.claude/`, file filter, current file highlighted, `.git` and `node_modules` hidden). The editor shows the file that has focus in the tree, one file at a time | Document Management | ✅ |
