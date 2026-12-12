@@ -22,4 +22,4 @@ Store the theme choice, and only that, in `localStorage` under `kimerumd.theme`.
 
 - `src/app/theme.ts` owns the key. A small script in `index.html` reads it before the first paint, so the two must stay in step.
 - If storage is blocked, a choice lasts for the session only (KIMP-038 DR-TH-02.2).
-- Remembering other state, such as the open folder, still needs its own decision (see Session restore in the project scope).
+- Remembering other state, such as the open folder, still needs its own decision (KIMP-039, session restore).

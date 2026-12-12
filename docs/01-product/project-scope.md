@@ -83,6 +83,7 @@ Status is blank until work starts, 🔄 once development starts, and ✅ once th
 | [KIMP-036](../02-requirements/KIMP-036-syntax-highlighting.md) | Syntax highlighting in code blocks | Document Editing | ✅ |
 | [KIMP-037](../02-requirements/KIMP-037-mermaid-diagrams.md) | Render Mermaid diagrams in code blocks | Document Editing | |
 | [KIMP-038](../02-requirements/KIMP-038-theme.md) | Choose a light, dark or system theme | Document Editing | ✅ |
+| [KIMP-039](../02-requirements/KIMP-039-session-restore.md) | Restore the workspace (folder, current file, explorer layout) after a browser refresh or reopening the app | Document Management | |
 
 ## Delivery order
 
@@ -90,7 +91,7 @@ A recommended order. Change it freely, but do the foundation first, because it t
 
 1. **Project setup:** done once, before any feature, as its own commit. See [Project setup](#project-setup).
 2. **Foundation:** prove round-trips with Crepe on real repository files: KIMP-019, 018, 021, 027 and 028. KIMP-020, 022 and 023 are covered by these tests and stay in force for every later feature.
-3. **Workspace:** KIMP-025 (explorer), 002 (open), 003 (save), 031 (autosave), 026 (external changes), 001 (new), 033 (manage files), 034 (quick open) and 004 (export).
+3. **Workspace:** KIMP-025 (explorer), 002 (open), 003 (save), 031 (autosave), 026 (external changes), 001 (new), 033 (manage files), 034 (quick open), 004 (export) and 039 (session restore).
 4. **Editing:** KIMP-005, 008 to 015, 036 (syntax highlighting), 016, 017, 006 (menu), 007 (toolbar), 032 (find and replace) and 024.
 5. **Navigation:** KIMP-029 (links), 035 (back and forward) and 030 (outline).
 6. **Later:** KIMP-037 (Mermaid diagrams, which needs a new library and an ADR).
@@ -124,6 +125,5 @@ The explorer should look like the file panel in the Claude Code desktop app: see
 
 ## Future considerations
 
-- **Session restore:** KimeruMD doesn't remember the open folder, the current file or the panel layout once the app is closed. Only the theme choice is kept ([ADR-0005](../03-design/decisions/ADR-0005-remember-theme-choice.md)). This may be revisited later. Browsers can store a folder handle between sessions, but they still ask for access again.
 - **File templates:** "New file" could offer templates, such as a rules file with a `paths:` frontmatter block or a starter `CLAUDE.md` (KIMP-001 OQ-03).
 - **Move by drag and drop:** moving files and folders between folders in the explorer, as a feature of its own (KIMP-033 OQ-01).
