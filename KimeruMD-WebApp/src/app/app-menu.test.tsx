@@ -87,6 +87,7 @@ describe('the menus (HLR-MN-01)', () => {
         'Open folder…Ctrl+O',
         'Open file…',
         'Quick open…Ctrl+P',
+        'Close folder',
         'SaveCtrl+S',
         'Save a copy…Ctrl+Shift+S',
         'RenameF2',

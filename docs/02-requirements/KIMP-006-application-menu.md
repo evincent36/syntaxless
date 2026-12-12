@@ -16,7 +16,7 @@ A menu bar at the top of the page, styled like a desktop app's (File, Edit, Form
 ### HLR-MN-01: Give access to every command from a menu bar
 
 - **DR-MN-01.1** The menus contain:
-  - **FR-MN-001** **File:** New file, New folder, Open folder, Open file, Quick open (KIMP-034), Save, Save a copy, Rename, Delete (KIMP-033).
+  - **FR-MN-001** **File:** New file, New folder, Open folder, Open file, Quick open (KIMP-034), Close folder or Close file (KIMP-039), Save, Save a copy, Rename, Delete (KIMP-033).
   - **FR-MN-002** **Edit:** Undo, Redo, Cut, Copy, Paste, Paste as plain text, Select all, Find, Replace (KIMP-032). Paste and Paste as plain text read the clipboard through the browser's clipboard API, which asks for permission the first time, and paste through Milkdown's normal paste handling (OQ-04).
   - **FR-MN-003** **Format:** Bold, Italic, Strikethrough, Inline code, Paragraph, Heading 1 to 6, Blockquote.
   - **FR-MN-004** **Insert:** Link, Image, Table, Code block, Horizontal rule, Bulleted list, Numbered list, Task list.

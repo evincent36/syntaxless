@@ -1,4 +1,5 @@
-// The screen shown when nothing is open (KIMP-002 DR-OP-01.2).
+// The screen shown when nothing is open (KIMP-002 DR-OP-01.2). It offers to reopen the remembered
+// workspace when the browser needs a click to grant access again (KIMP-039 DR-SR-02.2).
 
 import { useRef } from 'react'
 import { FileText, FolderOpen } from 'lucide-react'
@@ -6,8 +7,21 @@ import { Button } from '@/components/ui/button'
 import { useWorkspace } from './workspace'
 
 export function StartScreen() {
-  const { canOpenFolder, canPickFile, openFolder, openFile, openUploadedFile } = useWorkspace()
+  const {
+    canOpenFolder,
+    canPickFile,
+    openFolder,
+    openFile,
+    openUploadedFile,
+    restoring,
+    restorable,
+    reopen,
+  } = useWorkspace()
   const uploadRef = useRef<HTMLInputElement>(null)
+
+  // DR-SR-02.6: nothing while checking for a remembered workspace, so it doesn't flash.
+  if (restoring) return null
+  const ReopenIcon = restorable?.kind === 'file' ? FileText : FolderOpen
 
   return (
     <div className="flex h-full flex-col items-center justify-center gap-6 p-8 text-center">
@@ -17,8 +31,18 @@ export function StartScreen() {
           Open a repository folder to edit its Markdown files.
         </p>
       </div>
-      <div className="flex gap-3">
-        <Button onClick={() => void openFolder()} disabled={!canOpenFolder}>
+      <div className="flex flex-wrap justify-center gap-3">
+        {restorable && (
+          <Button onClick={() => void reopen()}>
+            <ReopenIcon data-icon="inline-start" />
+            Reopen {restorable.name}
+          </Button>
+        )}
+        <Button
+          variant={restorable ? 'outline' : 'default'}
+          onClick={() => void openFolder()}
+          disabled={!canOpenFolder}
+        >
           <FolderOpen data-icon="inline-start" />
           Open folder
         </Button>

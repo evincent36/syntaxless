@@ -1,7 +1,7 @@
 # ADR-0006: Remember the workspace in IndexedDB
 
 **Status:** Accepted
-**Carried out:** Not yet
+**Carried out:** 2026-12-11 (KIMP-039)
 **Date:** 2026-12-11
 
 ## Context

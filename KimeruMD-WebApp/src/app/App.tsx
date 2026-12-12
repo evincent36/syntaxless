@@ -9,6 +9,7 @@ import {
 } from '@/modules/document-editing'
 import { matchesShortcut, shortcutLabel } from '@/lib/shortcut'
 import {
+  EXPLORER_WIDTH,
   type ExplorerRequest,
   Explorer,
   FileNotices,
@@ -22,8 +23,6 @@ import { AppMenu } from './app-menu'
 import { AboutDialog, ShortcutsDialog } from './help-dialogs'
 import { shortcuts } from './shortcuts'
 import { useTheme } from './theme'
-
-const EXPLORER_WIDTH = { min: 180, max: 600, initial: 280 }
 
 // App shell: menu bar, formatting toolbar, explorer (left), editor and status bar. The outline is
 // added by its feature.
@@ -49,9 +48,11 @@ function Shell({ editorRef }: { editorRef: React.RefObject<EditorHandle | null> 
     canOpenFolder,
     openFolder,
     images,
+    restoredLayout,
+    rememberLayout,
   } = useWorkspace()
   const { preference: theme, setPreference: setTheme } = useTheme()
-  const [explorerOpen, setExplorerOpen] = useState(true)
+  const [explorerOpen, setExplorerOpenState] = useState(true)
   const [explorerRequest, setExplorerRequest] = useState<ExplorerRequest | null>(null)
   const [quickOpen, setQuickOpen] = useState(false)
   const [shortcutsOpen, setShortcutsOpen] = useState(false)
@@ -61,6 +62,21 @@ function Shell({ editorRef }: { editorRef: React.RefObject<EditorHandle | null> 
   const menuBarRef = useRef<HTMLDivElement>(null)
   const [explorerWidth, setExplorerWidth] = useState(EXPLORER_WIDTH.initial)
   const dragStart = useRef<{ x: number; width: number } | null>(null)
+
+  // KIMP-039: a restored workspace brings back the explorer's open state and width, and changes
+  // to them are remembered.
+  const [appliedLayout, setAppliedLayout] = useState(restoredLayout)
+  if (restoredLayout !== appliedLayout) {
+    setAppliedLayout(restoredLayout)
+    if (restoredLayout) {
+      setExplorerOpenState(restoredLayout.open)
+      setExplorerWidth(restoredLayout.width)
+    }
+  }
+  const setExplorerOpen = (open: boolean) => {
+    setExplorerOpenState(open)
+    rememberLayout({ open })
+  }
 
   /** New file or folder, Rename or Delete, done in the explorer, which opens if collapsed. */
   const requestInExplorer = (request: ExplorerRequest) => {
@@ -75,7 +91,7 @@ function Shell({ editorRef }: { editorRef: React.RefObject<EditorHandle | null> 
 
   const toggleExplorer = () => {
     setExplorerRequest(null)
-    setExplorerOpen((open) => !open)
+    setExplorerOpen(!explorerOpen)
   }
 
   useEffect(() => {
@@ -157,9 +173,17 @@ function Shell({ editorRef }: { editorRef: React.RefObject<EditorHandle | null> 
     if (!dragStart.current) return
     setExplorerWidth(clampWidth(dragStart.current.width + event.clientX - dragStart.current.x))
   }
+  const onResizeEnd = () => {
+    if (!dragStart.current) return
+    dragStart.current = null
+    rememberLayout({ width: explorerWidth })
+  }
   const onResizeKey = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === 'ArrowLeft') setExplorerWidth((width) => clampWidth(width - 16))
-    else if (event.key === 'ArrowRight') setExplorerWidth((width) => clampWidth(width + 16))
+    const step = event.key === 'ArrowLeft' ? -16 : event.key === 'ArrowRight' ? 16 : 0
+    if (!step) return
+    const width = clampWidth(explorerWidth + step)
+    setExplorerWidth(width)
+    rememberLayout({ width })
   }
 
   return (
@@ -202,7 +226,8 @@ function Shell({ editorRef }: { editorRef: React.RefObject<EditorHandle | null> 
               tabIndex={0}
               onPointerDown={onResizeStart}
               onPointerMove={onResizeMove}
-              onPointerUp={() => (dragStart.current = null)}
+              onPointerUp={onResizeEnd}
+              onPointerCancel={onResizeEnd}
               onKeyDown={onResizeKey}
               className="relative w-px shrink-0 cursor-col-resize bg-border outline-none before:absolute before:inset-y-0 before:-right-1 before:-left-1 before:content-[''] hover:bg-ring focus-visible:bg-ring"
             />

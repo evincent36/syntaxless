@@ -51,6 +51,7 @@ type MenuAction =
         | 'openFolder'
         | 'openFile'
         | 'quickOpen'
+        | 'close'
         | 'save'
         | 'saveACopy'
         | 'rename'
@@ -143,6 +144,8 @@ export function AppMenu({
         return workspace.canPickFile ? void workspace.openFile() : uploadRef.current?.click()
       case 'quickOpen':
         return onQuickOpen()
+      case 'close':
+        return void workspace.closeWorkspace()
       case 'save':
         focusEditor()
         return void workspace.save({ ask: true })
@@ -242,6 +245,9 @@ export function AppMenu({
               })}
               {app('Open file…', 'openFile')}
               {app('Quick open…', 'quickOpen', { shortcut: 'quickOpen', enabled: !!folder })}
+              {app(folder || !file ? 'Close folder' : 'Close file', 'close', {
+                enabled: !!folder || !!file,
+              })}
               <MenubarSeparator />
               {app('Save', 'save', { shortcut: 'save', enabled: !!file && !readOnly })}
               {app('Save a copy…', 'saveACopy', {

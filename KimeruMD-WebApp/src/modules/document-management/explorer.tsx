@@ -87,9 +87,13 @@ export const EXPLORER_TREE_ID = 'explorer-tree'
 
 export function Explorer({ onCollapse, request = null }: ExplorerProps) {
   const workspace = useWorkspace()
-  const { folder, tree, scanning, file, selectFile } = workspace
+  const { folder, tree, scanning, file, selectFile, explorerLayout, rememberLayout } = workspace
   const [filter, setFilter] = useState('')
-  const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => new Set())
+  // KIMP-039: the expanded folders are remembered, so they survive collapsing the explorer and a
+  // restore.
+  const [expanded, setExpanded] = useState<ReadonlySet<string>>(
+    () => new Set(explorerLayout().expanded),
+  )
   const [cursor, setCursor] = useState<string | null>(null)
   const [editing, setEditing] = useState<Editing | null>(null)
   const [editValue, setEditValue] = useState('')
@@ -106,6 +110,17 @@ export function Explorer({ onCollapse, request = null }: ExplorerProps) {
   // What a context menu item does once the menu has closed and given focus back.
   const afterMenu = useRef<(() => void) | null>(null)
 
+  // A new workspace starts collapsed; a restored one as it was left (KIMP-039).
+  const [shownFolder, setShownFolder] = useState(folder)
+  if (folder !== shownFolder) {
+    setShownFolder(folder)
+    setExpanded(new Set(explorerLayout().expanded))
+    setCursor(null)
+    setFilter('')
+    setEditing(null)
+    setConfirmation(null)
+  }
+
   // DR-XP-02.2: when the current file changes, expand its folders and put the cursor on it.
   const currentPath = file?.path ?? null
   const [shownPath, setShownPath] = useState<string | null>(null)
@@ -117,16 +132,9 @@ export function Explorer({ onCollapse, request = null }: ExplorerProps) {
     }
   }
 
-  // A new workspace starts collapsed.
-  const [shownFolder, setShownFolder] = useState(folder)
-  if (folder !== shownFolder) {
-    setShownFolder(folder)
-    setExpanded(new Set())
-    setCursor(null)
-    setFilter('')
-    setEditing(null)
-    setConfirmation(null)
-  }
+  useEffect(() => {
+    if (folder) rememberLayout({ expanded: [...expanded] })
+  }, [folder, expanded, rememberLayout])
 
   const rows = useMemo(() => {
     const filtering = filter.trim() !== ''

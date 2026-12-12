@@ -21,7 +21,7 @@ The main way in is to open a repository folder, which becomes the workspace, and
   - **FR-OP-002** Opening a folder replaces the current workspace. The current file is autosaved first (KIMP-031).
   - **FR-OP-003** The browser tab title shows the folder name.
 - **DR-OP-01.2** When no folder is open, the app shows a start screen.
-  - **FR-OP-004** The start screen offers "Open folder" and "Open file", with a note that folder access needs Edge or Chrome.
+  - **FR-OP-004** The start screen offers "Open folder" and "Open file", with a note that folder access needs Edge or Chrome. When a remembered workspace needs permission again, "Reopen *name*" comes first (KIMP-039 DR-SR-02.2).
 
 ### HLR-OP-02: Load a file into the editor
 

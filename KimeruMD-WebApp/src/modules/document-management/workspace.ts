@@ -4,7 +4,11 @@
 
 import { createContext, use } from 'react'
 import type { EditorImages, EditorViewState } from '@/modules/document-editing'
+import type { ExplorerLayout } from './session-store'
 import type { TreeNode } from './workspace-tree'
+
+/** The explorer's width in pixels: its limits and the width it starts at. */
+export const EXPLORER_WIDTH = { min: 180, max: 600, initial: 280 }
 
 /** Files over this size show a warning before loading (KIMP-002 FR-OP-009). */
 export const LARGE_FILE_BYTES = 1024 * 1024
@@ -72,6 +76,12 @@ export interface ItemResult {
   error?: string
 }
 
+/** A remembered workspace the browser needs permission to reopen (KIMP-039 DR-SR-02.2). */
+export interface Restorable {
+  name: string
+  kind: 'folder' | 'file'
+}
+
 export interface PendingLargeFile {
   path: string
   size: number
@@ -98,6 +108,19 @@ export interface Workspace {
   pendingLargeFile: PendingLargeFile | null
   /** The workspace files opened this session, most recent first (KIMP-034 FR-QO-002). */
   recentPaths: string[]
+  /** KIMP-039 DR-SR-02.6: checking for a remembered workspace on start. */
+  restoring: boolean
+  /** KIMP-039 DR-SR-02.2: a remembered workspace that needs a click to reopen. */
+  restorable: Restorable | null
+  reopen: () => Promise<void>
+  /** KIMP-039 HLR-SR-04: saves, shows the start screen and forgets the workspace. */
+  closeWorkspace: () => Promise<void>
+  /** The explorer layout a restore brought back; a new object for each restore. */
+  restoredLayout: ExplorerLayout | null
+  /** The explorer layout as remembered now (open, width, expanded folders). */
+  explorerLayout: () => ExplorerLayout
+  /** Remembers a change to the explorer layout (KIMP-039 DR-SR-01.1). */
+  rememberLayout: (patch: Partial<ExplorerLayout>) => void
   canOpenFolder: boolean
   /** False in browsers without file handles: Open file uses an upload instead (FR-OP-012). */
   canPickFile: boolean

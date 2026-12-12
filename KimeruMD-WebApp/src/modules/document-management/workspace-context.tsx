@@ -63,18 +63,28 @@ import {
   AUTOSAVE_DELAY_MS,
   CHECK_INTERVAL_MS,
   type Conflict,
+  EXPLORER_WIDTH,
   type ItemResult,
   LARGE_FILE_BYTES,
   type MarkdownSource,
   type Notice,
   type OpenFile,
   type PendingLargeFile,
+  type Restorable,
   type SaveStatus,
   STATUS_NOTE_MS,
   type Workspace,
   WorkspaceContext,
 } from './workspace'
 import { findNode, isMarkdownName, listFolder, scanFolder, type TreeNode } from './workspace-tree'
+import {
+  canRemember,
+  type ExplorerLayout,
+  forgetWorkspace,
+  loadWorkspace,
+  type RememberedWorkspace,
+  rememberWorkspace,
+} from './session-store'
 
 interface LoadTarget {
   path: string
@@ -119,6 +129,11 @@ export function WorkspaceProvider({ editor, children }: WorkspaceProviderProps) 
   const [pendingLargeFile, setPendingLargeFile] = useState<PendingLargeFile | null>(null)
   // KIMP-034 FR-QO-002: the workspace files opened this session, most recent first.
   const [recentPaths, setRecentPaths] = useState<string[]>([])
+  // KIMP-039: checking for a remembered workspace on start (DR-SR-02.6), one that needs the
+  // user's permission to reopen (DR-SR-02.2), and the explorer layout restored with it.
+  const [restoring, setRestoring] = useState(canRemember)
+  const [restorable, setRestorable] = useState<Restorable | null>(null)
+  const [restoredLayout, setRestoredLayout] = useState<ExplorerLayout | null>(null)
 
   // Async actions read the latest values through refs.
   const folderRef = useRef<FileSystemDirectoryHandle | null>(null)
@@ -138,6 +153,13 @@ export function WorkspaceProvider({ editor, children }: WorkspaceProviderProps) 
   // KIMP-033 DR-MF-01.2: folders created in this session, shown even while empty.
   const keptFoldersRef = useRef<Set<string>>(new Set())
   const isKept = useCallback((path: string) => keptFoldersRef.current.has(path), [])
+  // KIMP-039: the explorer layout as it is now, and the remembered workspace awaiting Reopen.
+  const layoutRef = useRef<ExplorerLayout>({
+    open: true,
+    width: EXPLORER_WIDTH.initial,
+    expanded: [],
+  })
+  const rememberedRef = useRef<RememberedWorkspace | null>(null)
   // Saves, loads, checks and switches run one at a time, in order.
   const queueRef = useRef<Promise<unknown>>(Promise.resolve())
 
@@ -430,6 +452,82 @@ export function WorkspaceProvider({ editor, children }: WorkspaceProviderProps) 
     setAccessNeeded(false)
   }, [setCurrentFile, setConflict])
 
+  /** Opens a file of the folder by its path, for a restore. A missing file opens nothing (DR-SR-02.4). */
+  const loadPath = useCallback(
+    async (root: FileSystemDirectoryHandle, path: string) => {
+      const name = path.slice(path.lastIndexOf('/') + 1)
+      let handle: FileSystemFileHandle
+      try {
+        handle = await (await parentFolder(root, path)).getFileHandle(name)
+      } catch (error) {
+        const gone =
+          isNotFound(error) || (error instanceof DOMException && error.name === 'TypeMismatchError')
+        if (!gone)
+          setNotice({ kind: 'error', message: `Couldn't open ${path}: ${errorMessage(error)}.` })
+        return
+      }
+      await load({ path, name, handle })
+    },
+    [load],
+  )
+
+  /**
+   * Makes a folder the workspace, once the current file is saved. With `restore`, also brings back
+   * the explorer layout and the current file (KIMP-039). False if the folder couldn't be opened.
+   */
+  const openFolderHandle = useCallback(
+    async (
+      picked: FileSystemDirectoryHandle,
+      restore?: { currentPath: string | null; layout: ExplorerLayout },
+    ): Promise<boolean> => {
+      if (!(await leaveCurrentFile())) return false
+      let shallow: TreeNode[]
+      try {
+        shallow = await listFolder(picked)
+      } catch (error) {
+        setNotice({
+          kind: 'error',
+          message: `Couldn't open the folder ${picked.name}: ${errorMessage(error)}.`,
+        })
+        return false
+      }
+      folderRef.current = picked
+      keptFoldersRef.current = new Set()
+      rememberedRef.current = null
+      setRestorable(null)
+      // A new folder starts with its folders collapsed; a restored one as it was left.
+      layoutRef.current = restore ? restore.layout : { ...layoutRef.current, expanded: [] }
+      if (restore) setRestoredLayout(restore.layout)
+      setRecentPaths([])
+      setFolder(picked)
+      clearCurrentFile()
+      pendingTargetRef.current = null
+      setPendingLargeFile(null)
+      setNotice(null)
+      treeRef.current = shallow
+      setTree(shallow)
+      setScanning(true)
+      rescanning.current = true
+      const scanId = ++scanIdRef.current
+      void scanFolder(picked)
+        .then((full) => {
+          if (folderRef.current !== picked || scanId !== scanIdRef.current) return
+          treeRef.current = full
+          setTree(full)
+        })
+        .catch((error: unknown) => {
+          setNotice({ kind: 'error', message: `Couldn't read the folder: ${errorMessage(error)}.` })
+        })
+        .finally(() => {
+          rescanning.current = false
+          if (folderRef.current === picked) setScanning(false)
+        })
+      if (restore?.currentPath) await loadPath(picked, restore.currentPath)
+      return true
+    },
+    [leaveCurrentFile, clearCurrentFile, loadPath],
+  )
+
   const openFolder = useCallback(async () => {
     let dir: FileSystemDirectoryHandle | null
     try {
@@ -452,36 +550,9 @@ export function WorkspaceProvider({ editor, children }: WorkspaceProviderProps) 
         })
         return
       }
-      if (!(await leaveCurrentFile())) return
-      folderRef.current = picked
-      keptFoldersRef.current = new Set()
-      setRecentPaths([])
-      setFolder(picked)
-      clearCurrentFile()
-      pendingTargetRef.current = null
-      setPendingLargeFile(null)
-      setNotice(null)
-      const shallow = await listFolder(picked)
-      treeRef.current = shallow
-      setTree(shallow)
-      setScanning(true)
-      rescanning.current = true
-      const scanId = ++scanIdRef.current
-      void scanFolder(picked)
-        .then((full) => {
-          if (folderRef.current !== picked || scanId !== scanIdRef.current) return
-          treeRef.current = full
-          setTree(full)
-        })
-        .catch((error: unknown) => {
-          setNotice({ kind: 'error', message: `Couldn't read the folder: ${errorMessage(error)}.` })
-        })
-        .finally(() => {
-          rescanning.current = false
-          if (folderRef.current === picked) setScanning(false)
-        })
+      await openFolderHandle(picked)
     })
-  }, [run, leaveCurrentFile, clearCurrentFile])
+  }, [run, openFolderHandle])
 
   /** Leaves any workspace and opens one file on its own (HLR-OP-03). */
   const openSingle = useCallback(
@@ -490,6 +561,8 @@ export function WorkspaceProvider({ editor, children }: WorkspaceProviderProps) 
       folderRef.current = null
       treeRef.current = []
       keptFoldersRef.current = new Set()
+      rememberedRef.current = null
+      setRestorable(null)
       setRecentPaths([])
       setFolder(null)
       setTree([])
@@ -527,6 +600,136 @@ export function WorkspaceProvider({ editor, children }: WorkspaceProviderProps) 
         }),
       ),
     [run, openSingle, showLoaded],
+  )
+
+  /** KIMP-039: opens a remembered workspace the browser has granted access to. */
+  const restore = useCallback(
+    async (remembered: RememberedWorkspace) => {
+      if (remembered.kind === 'folder') {
+        const opened = await openFolderHandle(remembered.handle, {
+          currentPath: remembered.currentPath,
+          layout: remembered.explorer,
+        })
+        // DR-SR-02.3: a folder that's gone or can't be read is forgotten.
+        if (!opened) void forgetWorkspace()
+        return
+      }
+      const handle = remembered.handle
+      layoutRef.current = remembered.explorer
+      setRestoredLayout(remembered.explorer)
+      await openSingle(() => load({ path: handle.name, name: handle.name, handle }))
+      if (!fileRef.current && !pendingTargetRef.current) void forgetWorkspace()
+    },
+    [openFolderHandle, openSingle, load],
+  )
+
+  // KIMP-039 DR-SR-02.1 and DR-SR-02.2: on start, restore the remembered workspace if the browser
+  // still grants access (as it does after a refresh), or offer to reopen it.
+  const restoreCheckedRef = useRef(false)
+  useEffect(() => {
+    if (!canRemember() || restoreCheckedRef.current) return
+    let cancelled = false
+    void (async () => {
+      const remembered = await loadWorkspace()
+      // StrictMode mounts twice: only the run still mounted goes on, and only once.
+      if (cancelled || restoreCheckedRef.current) return
+      restoreCheckedRef.current = true
+      try {
+        if (remembered && (await hasAccess(remembered.handle, false))) {
+          await run(() => restore(remembered))
+        } else if (remembered) {
+          rememberedRef.current = remembered
+          setRestorable({ name: remembered.handle.name, kind: remembered.kind })
+        }
+      } catch (error) {
+        setNotice({
+          kind: 'error',
+          message: `Couldn't reopen ${remembered?.handle.name ?? 'the last workspace'}: ${errorMessage(error)}.`,
+        })
+        void forgetWorkspace()
+      } finally {
+        setRestoring(false)
+      }
+    })()
+    return () => {
+      cancelled = true
+    }
+  }, [run, restore])
+
+  /** DR-SR-02.2: asks for access to the remembered workspace (needs a click), then restores it. */
+  const reopen = useCallback(async () => {
+    const remembered = rememberedRef.current
+    if (!remembered) return
+    let granted = false
+    try {
+      granted = await hasAccess(remembered.handle, true)
+    } catch (error) {
+      setNotice({
+        kind: 'error',
+        message: `Couldn't reopen ${remembered.handle.name}: ${errorMessage(error)}.`,
+      })
+    }
+    // FR-SR-002: if refused, the start screen stays and the workspace is still remembered.
+    if (!granted || rememberedRef.current !== remembered) return
+    await run(() => restore(remembered))
+  }, [run, restore])
+
+  /** KIMP-039 HLR-SR-04: saves, returns to the start screen and forgets the workspace. */
+  const closeWorkspace = useCallback(
+    () =>
+      run(async () => {
+        if (!(await leaveCurrentFile())) return
+        folderRef.current = null
+        treeRef.current = []
+        keptFoldersRef.current = new Set()
+        scanIdRef.current += 1
+        layoutRef.current = { ...layoutRef.current, expanded: [] }
+        setRecentPaths([])
+        setFolder(null)
+        setTree([])
+        setScanning(false)
+        clearCurrentFile()
+        pendingTargetRef.current = null
+        setPendingLargeFile(null)
+        setNotice(null)
+        await forgetWorkspace()
+      }),
+    [run, leaveCurrentFile, clearCurrentFile],
+  )
+
+  /** DR-SR-01.1: remembers the open workspace, its current file and the explorer layout. */
+  const persist = useCallback(() => {
+    const root = folderRef.current
+    const current = fileRef.current
+    const explorer = layoutRef.current
+    if (root) {
+      void rememberWorkspace({
+        kind: 'folder',
+        handle: root,
+        currentPath: current?.path ?? null,
+        explorer,
+      })
+    } else if (current?.handle) {
+      void rememberWorkspace({ kind: 'file', handle: current.handle, currentPath: null, explorer })
+    } else if (current) {
+      // DR-SR-02.5: an uploaded file has no handle to remember.
+      void forgetWorkspace()
+    }
+  }, [])
+
+  const fileHandle = file?.handle ?? null
+  const currentPath = file?.path ?? null
+  useEffect(() => {
+    persist()
+  }, [folder, currentPath, fileHandle, persist])
+
+  const explorerLayout = useCallback(() => layoutRef.current, [])
+  const rememberLayout = useCallback(
+    (patch: Partial<ExplorerLayout>) => {
+      layoutRef.current = { ...layoutRef.current, ...patch }
+      persist()
+    },
+    [persist],
   )
 
   const grantAccess = useCallback(
@@ -1045,6 +1248,13 @@ export function WorkspaceProvider({ editor, children }: WorkspaceProviderProps) 
       saveACopy,
       pendingLargeFile,
       recentPaths,
+      restoring,
+      restorable,
+      reopen,
+      closeWorkspace,
+      restoredLayout,
+      explorerLayout,
+      rememberLayout,
       canOpenFolder: supportsFolderAccess(),
       openFolder,
       canPickFile: supportsFileHandles(),
@@ -1084,6 +1294,13 @@ export function WorkspaceProvider({ editor, children }: WorkspaceProviderProps) 
       conflict,
       pendingLargeFile,
       recentPaths,
+      restoring,
+      restorable,
+      reopen,
+      closeWorkspace,
+      restoredLayout,
+      explorerLayout,
+      rememberLayout,
       openFolder,
       openFile,
       openUploadedFile,

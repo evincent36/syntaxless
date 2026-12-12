@@ -67,7 +67,7 @@ Each module exposes its public surface from `index.ts`.
 - **Autosave:** save after a short pause in typing and before switching files. `Ctrl+S` saves at once. Write only when the content has changed, so untouched files keep their modified time and Git sees no change.
 - **External changes:** before saving, check whether the file changed on disk since it was loaded (Claude Code may have edited it). If there are no local edits, reload it. If both changed, don't overwrite: warn and let the user choose.
 - **Panels:** the explorer is on the left and the outline on the right by default. Both can be collapsed.
-- **No session persistence:** don't store folder handles, the current file or panel state between sessions (no IndexedDB or localStorage). The one exception is the theme choice, owned by `app/theme.ts` (ADR-0005). This may be revisited later (see the project scope).
+- **Session persistence:** only two things are kept between sessions: the theme choice in localStorage, owned by `app/theme.ts` (ADR-0005), and the last workspace (folder or file handle, current file path, explorer layout) in IndexedDB, owned by `document-management/session-store.ts` (ADR-0006, KIMP-039). Never store document text or unsaved edits; a restored file is read from disk.
 - **Styling:** Tailwind utility classes and shadcn components. Icons from Lucide React. No per-module CSS files unless unavoidable.
 - **File naming:** `kebab-case` files, `PascalCase` components, hooks named `use-*.ts` / `useXxx`.
 

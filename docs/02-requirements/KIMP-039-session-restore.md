@@ -67,4 +67,22 @@ This narrows the "nothing kept between sessions" rule (tech-stack.md, ADR-0005) 
 
 ## Verification
 
-To be filled in when the feature is built.
+Tests are in `KimeruMD-WebApp/`: `src/app/session-restore.test.tsx` (the whole app against an in-memory file system, with the IndexedDB store replaced by an in-memory record), `src/modules/document-management/session-store.test.ts` (the store failing quietly) and `tests/e2e/session-restore.spec.ts` (real Chromium: handles stored in IndexedDB and restored on a reload).
+
+| Requirement | How |
+|---|---|
+| DR-SR-01.1 | `session-restore.test.tsx` "remembers the folder, the current file and the explorer layout as they change"; `session-restore.spec.ts` "a reload restores the folder, the current file and the explorer layout", "a reload keeps the explorer collapsed" |
+| DR-SR-01.2, DR-SR-02.5 | `session-restore.test.tsx` "replaces the remembered workspace when another folder is opened". The uploaded-file case is in `persist()` in `workspace-context.tsx`, checked by reading the code: jsdom tests use file handles |
+| DR-SR-01.3 | By design: `RememberedWorkspace` in `session-store.ts` has no text, cursor or filter fields, and its records are validated on load |
+| DR-SR-01.4 | `session-restore.spec.ts` (every reload restores from IndexedDB) |
+| DR-SR-02.1, FR-SR-001 | `session-restore.test.tsx` "reopens the folder, the current file and the explorer layout without asking", "restores a collapsed explorer", "reopens a single file on its own"; `session-restore.spec.ts` "a reload restores…" |
+| DR-SR-02.2 | `session-restore.test.tsx` "offers Reopen when the browser needs permission again…"; `session-restore.spec.ts` "when the browser asks again, Reopen restores…" (permission answers simulated). The browser's real prompt is checked manually in Edge: open a real folder, close every KimeruMD tab, open KimeruMD again, click Reopen, and check the prompt offers "Allow on every visit"; after choosing it, reopening again restores without a click |
+| FR-SR-002 | `session-restore.test.tsx` "keeps the start screen and the remembered workspace when permission is refused"; `session-restore.spec.ts` "a refused permission keeps…" |
+| DR-SR-02.3 | `session-restore.test.tsx` "forgets a folder that no longer exists, with a notice" |
+| DR-SR-02.4 | `session-restore.test.tsx` "opens the folder with no file when the current file is gone" |
+| DR-SR-02.6 | `session-restore.test.tsx` "reopens the folder…" (no Open folder button while checking) |
+| DR-SR-03.1 | `session-restore.test.tsx` "reads the restored file from disk…"; `session-restore.spec.ts` "a restored file shows changes made on disk…" |
+| DR-SR-03.2 | Unchanged KIMP-031 behaviour: `autosave-and-changes.test.tsx` "asks before the tab closes only while edits are unsaved" |
+| DR-SR-03.3 | `session-store.test.ts` "remembers nothing where IndexedDB doesn’t exist", "starts with nothing remembered, and never fails, when storage is blocked" |
+| DR-SR-04.1 | `session-restore.test.tsx` "saves, shows the start screen and forgets the workspace", "is Close file for a single file, and disabled with nothing open"; `session-restore.spec.ts` "File > Close folder returns to the start screen, and a reload stays there"; `app-menu.test.tsx` "lists each menu’s items…" |
+| FR-SR-003 | `session-restore.test.tsx` "stays open when the edits can’t be saved because the file changed on disk" |

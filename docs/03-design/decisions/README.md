@@ -9,6 +9,6 @@ Each significant technical decision gets one short record: what was decided, why
 | [ADR-0003](ADR-0003-app-folder.md) | The front-end app lives in `KimeruMD-WebApp/` | Accepted | 2026-12-09 | 2026-12-09 |
 | [ADR-0004](ADR-0004-own-formatting-toolbar.md) | KimeruMD's own formatting toolbar instead of Crepe's TopBar | Accepted | 2026-12-11 | 2026-12-11 |
 | [ADR-0005](ADR-0005-remember-theme-choice.md) | Remember the theme choice in localStorage | Accepted | 2026-12-11 | 2026-12-11 |
-| [ADR-0006](ADR-0006-remember-workspace.md) | Remember the workspace in IndexedDB | Accepted | 2026-12-11 | Not yet |
+| [ADR-0006](ADR-0006-remember-workspace.md) | Remember the workspace in IndexedDB | Accepted | 2026-12-11 | 2026-12-11 |
 
 **Adding one:** copy [`template.md`](template.md) to `ADR-nnnn-short-name.md` with the next number, and add it to the table. Don't edit an accepted ADR's decision. Supersede it with a new ADR and update the old one's status.
