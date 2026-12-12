@@ -1,4 +1,5 @@
 // Public surface of the markdown-processing module.
+export { keepFileFraming } from './file-framing'
 export { decodeMarkdownFile, encodeMarkdownFile, type DecodedFile } from './file-text'
 export {
   joinFrontmatter,

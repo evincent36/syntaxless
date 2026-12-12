@@ -56,6 +56,7 @@ Tests are in `KimeruMD-WebApp/src/modules/markdown-processing/`.
 | DR-MD-01.1, DR-MD-01.2 | `round-trip.test.ts` "content that an edit must not change" |
 | FR-MD-002 | `round-trip.test.ts` "is stable" |
 | DR-MD-02.1, DR-MD-03.2, FR-MD-003 | `round-trip.test.ts` "editing one block", including CRLF and no-final-newline variants |
+| DR-MD-02.1 | `file-framing.test.ts` "editing every block keeps the file's framing": short files with every block edited, in every variant. Milkdown's `preserveSource` gives up when no block is left unedited and serialises the document fresh (LF, no BOM, no blank lines at the ends, always a final newline); `keepFileFraming` puts the original framing back. Found with KIMP-032's Replace all |
 | DR-MD-03.3 | `markdown-style.test.ts` |
 | DR-MD-04.1 to 04.3 | Spike done; findings and the content fixes are in ADR-0002 |
 | DR-MD-04.4 | Manual, with KIMP-003 |

@@ -6,6 +6,7 @@ import '@milkdown/crepe/theme/frame.css'
 import {
   type Frontmatter,
   joinFrontmatter,
+  keepFileFraming,
   splitFrontmatter,
   withFrontmatterYaml,
 } from '@/modules/markdown-processing'
@@ -162,7 +163,9 @@ export function Editor({
         joinFrontmatter(
           frontmatterRef.current,
           // Until the editor is ready the body can't have been edited.
-          crepeRef.current && readyRef.current ? crepeRef.current.getMarkdown() : split.body,
+          crepeRef.current && readyRef.current
+            ? keepFileFraming(split.body, crepeRef.current.getMarkdown())
+            : split.body,
         ),
       getViewState: () => withReadyEditor((ctx) => readViewState(ctx.get(editorViewCtx))),
       runCommand: (id) => {

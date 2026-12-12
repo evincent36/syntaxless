@@ -6,6 +6,7 @@ import type { Node as ProseNode } from '@milkdown/kit/prose/model'
 import { TextSelection } from '@milkdown/kit/prose/state'
 import { expect } from 'vitest'
 import { createEditor, type CreateEditorOptions } from '@/modules/document-editing'
+import { keepFileFraming } from './file-framing'
 import { type Frontmatter, joinFrontmatter, splitFrontmatter } from './frontmatter'
 
 import claudeMd from './fixtures/claude-md.md?raw'
@@ -61,7 +62,7 @@ export async function openDocument(
   return {
     crepe,
     frontmatter,
-    save: () => joinFrontmatter(frontmatter, crepe.getMarkdown()),
+    save: () => joinFrontmatter(frontmatter, keepFileFraming(body, crepe.getMarkdown())),
     doc: () => crepe.editor.action((ctx) => ctx.get(editorViewCtx).state.doc),
     parse: (markdown) => crepe.editor.action((ctx) => ctx.get(parserCtx)(markdown)),
     close: async () => {
