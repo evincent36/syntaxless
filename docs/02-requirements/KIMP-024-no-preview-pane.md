@@ -1,6 +1,6 @@
 # KIMP-024 Provide a seamless editing experience without requiring a separate Markdown preview pane
 
-**Module:** Document Editing · **Depends on:** KIMP-005 · **Status:** Draft. Resolve the open questions with the user before implementing.
+**Module:** Document Editing · **Depends on:** KIMP-005 · **Status:** Agreed
 
 KimeruMD has one editing surface. What you see is what's saved, so there's no split source-and-preview view.
 
@@ -22,12 +22,26 @@ KimeruMD has one editing surface. What you see is what's saved, so there's no sp
 
 - **DR-SE-02.1** Autosave, change detection and outline updates happen in the background without moving the cursor, the selection or the scroll position.
 - **DR-SE-02.2** Switching files loads the new file without a full page reload or a visible flash.
+- **DR-SE-02.3** A file opened from the explorer, or Quick open, opens at the top, even if it was open earlier in the session (OQ-02). Restoring the position is Back and Forward's job (KIMP-035).
 
 ## Out of scope
 
 - A split source/preview view.
+- A read-only "View Markdown source" toggle (OQ-01). Clean saves are checked with `git diff`.
+
+## Verification
+
+Tests are in `KimeruMD-WebApp/tests/e2e/` (real Chromium).
+
+| Requirement | How |
+|---|---|
+| DR-SE-01.1 | `seamless-editing.spec.ts` "the editor is the only view of the document": one editable surface, and no preview or source item in the View menu |
+| DR-SE-01.2 | `inline-formatting.spec.ts` "typing the markers converts as you type" (`**b**`, `*i*`, `~~s~~`, `` `c` ``); `editing.spec.ts` "Markdown typed as text converts as you type" (`## `, `- `) |
+| DR-SE-02.1 | `seamless-editing.spec.ts` "autosave and the disk check keep the cursor, scroll and focus"; `autosave-and-changes.spec.ts` "autosaves after a pause without moving the cursor or losing undo", "reloads a file changed on disk, keeping the cursor block, scroll and focus". The outline (KIMP-030) is checked with it when it's built |
+| DR-SE-02.2 | `seamless-editing.spec.ts` "switching files loads the new file without reloading the page". No visible flash is a manual check: switch quickly between files in this repository in Edge and watch for a blank or unstyled editor |
+| DR-SE-02.3 | `seamless-editing.spec.ts` "a file opened from the explorer again opens at the top" |
 
 ## Open questions
 
-- **OQ-01** Should there be a read-only "View Markdown source" toggle for checking what will be saved? It's useful when debugging clean saves (KIMP-028), but it's a second view.
-- **OQ-02** When switching back to a file from the explorer, should the scroll position be restored? (Back and forward navigation restores it: KIMP-035.)
+- **OQ-01 Decided (2026-12-11):** no "View Markdown source" toggle. The editor stays the one view; `git diff` shows what a save wrote.
+- **OQ-02 Decided (2026-12-11):** no. A file opened from the explorer opens at the top; Back and Forward (KIMP-035) restore the position.
