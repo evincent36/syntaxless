@@ -9,6 +9,7 @@
   --font-sans: 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, sans-serif;
   --font-mono: 'Cascadia Mono', 'Cascadia Code', Consolas, Menlo, ui-monospace, monospace;
   --color-file-markdown: var(--file-markdown);
+  --color-canvas: var(--canvas);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -86,6 +87,9 @@
   --sidebar-accent-foreground: #242424;
   --sidebar-border: #e0e0e0;
   --sidebar-ring: #185abd;
+  /* Behind the page, as in Word. */
+  --canvas: #f0f0f0;
+  --page-shadow: 0 1px 3px rgb(0 0 0 / 10%);
   --file-markdown: #3f8f55;
 
   /* Code block highlighting (KIMP-036 DR-SH-01.3). */
@@ -132,6 +136,8 @@
   --sidebar-accent-foreground: #ffffff;
   --sidebar-border: #3d3d3d;
   --sidebar-ring: #479ef5;
+  --canvas: #141414;
+  --page-shadow: 0 1px 3px rgb(0 0 0 / 40%);
   --file-markdown: #5fae6f;
 
   --code-keyword: #c4a2ff;
@@ -300,12 +306,27 @@
   --crepe-font-code: var(--font-mono);
 }
 
-/* A readable column, centred in the editor area (DR-WY-02.3). The side padding leaves room for
-   the block handle: three 28px buttons with Delete block (KIMP-041), 2px gaps and an 8px offset
-   (BLOCK_HANDLE_OFFSET), so 96px. */
-.kimeru-editor .milkdown .ProseMirror {
+/* The document as a page on the grey canvas, as Word shows it: a readable column, centred in the
+   editor area (DR-WY-02.3). */
+.kimeru-canvas {
+  display: flex;
+  flex: 1 0 auto; /* the page reaches the bottom of the editor area at least */
+  flex-direction: column;
+  padding: 24px;
+}
+.kimeru-page {
+  flex: 1 0 auto;
+  width: 100%;
   max-width: 56rem;
   margin-inline: auto;
+  background: var(--background);
+  outline: 1px solid var(--border);
+  box-shadow: var(--page-shadow);
+}
+
+/* The side padding leaves room for the block handle: three 28px buttons with Delete block
+   (KIMP-041), 2px gaps and an 8px offset (BLOCK_HANDLE_OFFSET), so 96px. */
+.kimeru-editor .milkdown .ProseMirror {
   padding: 40px 96px 120px;
   font-size: 16px;
   line-height: 1.65;

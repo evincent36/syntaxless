@@ -98,7 +98,7 @@ export function FindBar({ controller, readOnly }: FindBarProps) {
         event.preventDefault()
         controller.close()
       }}
-      className="sticky top-0 z-20 border-b bg-background/95 px-3 py-1.5 backdrop-blur"
+      className="sticky top-0 z-20 border-b bg-sidebar/95 px-3 py-1.5 backdrop-blur"
     >
       <div className="mx-auto flex max-w-3xl items-start gap-1">
         <Button

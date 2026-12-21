@@ -312,24 +312,31 @@ export function Editor({
   )
 
   return (
-    <div>
+    <div className="flex min-h-full flex-col">
       <FindBar controller={find} readOnly={readOnly} />
-      {frontmatter && (
-        <PropertiesBlock
-          ref={propertiesRef}
-          yaml={frontmatter.yaml}
-          readOnly={readOnly}
-          findMatch={findState.frontmatterMatch}
-          onChange={(yaml) => {
-            const next = withFrontmatterYaml(frontmatter, yaml)
-            frontmatterRef.current = next
-            setFrontmatter(next)
-            onChangeRef.current?.()
-            find.frontmatterChanged()
-          }}
-        />
-      )}
-      <div ref={rootRef} className="kimeru-editor" data-testid="editor" />
+      {/* The document as a page on the canvas, as Word shows it. */}
+      <div className="kimeru-canvas">
+        <div className="kimeru-page">
+          {frontmatter && (
+            <div className="px-24 pt-10">
+              <PropertiesBlock
+                ref={propertiesRef}
+                yaml={frontmatter.yaml}
+                readOnly={readOnly}
+                findMatch={findState.frontmatterMatch}
+                onChange={(yaml) => {
+                  const next = withFrontmatterYaml(frontmatter, yaml)
+                  frontmatterRef.current = next
+                  setFrontmatter(next)
+                  onChangeRef.current?.()
+                  find.frontmatterChanged()
+                }}
+              />
+            </div>
+          )}
+          <div ref={rootRef} className="kimeru-editor" data-testid="editor" />
+        </div>
+      </div>
       <ImageDialog
         request={imageDialog}
         listImages={listImages}

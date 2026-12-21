@@ -341,7 +341,12 @@ function Shell({ editors }: { editors: RefObject<Map<number, EditorHandle>> }) {
                     aria-labelledby={tabElementId(id)}
                     data-active={active || undefined}
                     inert={!active}
-                    className={cn('absolute inset-0 overflow-auto', !active && 'invisible')}
+                    className={cn(
+                      // The app restores the scroll position itself (FR-NV-001): the browser's
+                      // scroll anchoring would move it as the page is laid out.
+                      'absolute inset-0 overflow-auto bg-canvas [overflow-anchor:none]',
+                      !active && 'invisible',
+                    )}
                   >
                     <Editor
                       ref={(handle) => {
