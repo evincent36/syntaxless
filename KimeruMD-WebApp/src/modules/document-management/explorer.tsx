@@ -2,6 +2,7 @@
 // folders are created, renamed and deleted (KIMP-001, KIMP-033), and moved by dragging (KIMP-042).
 
 import {
+  type ComponentProps,
   type DragEvent,
   Fragment,
   type KeyboardEvent,
@@ -15,10 +16,9 @@ import {
 import {
   ChevronDown,
   ChevronRight,
-  FilePlus,
   Folder,
   FolderOpen,
-  FolderPlus,
+  FolderSearch,
   Loader2,
   PanelLeftClose,
   Pencil,
@@ -35,7 +35,7 @@ import {
   ContextMenuTrigger,
 } from '@/components/ui/context-menu'
 import { Input } from '@/components/ui/input'
-import { MarkdownIcon } from './markdown-icon'
+import { MarkdownIcon, NewMarkdownIcon } from './markdown-icon'
 import { shortcutLabel } from '@/lib/shortcut'
 import { cn } from '@/lib/utils'
 import { ConfirmDialog, type Confirmation, NameInput } from './explorer-editing'
@@ -615,7 +615,7 @@ export function Explorer({ onCollapse, request = null }: ExplorerProps) {
               title="New file (Alt+N)"
               onClick={() => startCreate('file')}
             >
-              <FilePlus />
+              <NewMarkdownIcon className="text-file-markdown" />
             </Button>
             <Button
               variant="ghost"
@@ -624,7 +624,7 @@ export function Explorer({ onCollapse, request = null }: ExplorerProps) {
               title="New folder (Alt+Shift+N)"
               onClick={() => startCreate('folder')}
             >
-              <FolderPlus />
+              <NewFolderIcon />
             </Button>
           </>
         )}
@@ -636,7 +636,7 @@ export function Explorer({ onCollapse, request = null }: ExplorerProps) {
             title="Open another folder"
             onClick={() => void workspace.openFolder()}
           >
-            <FolderOpen />
+            <FolderSearch />
           </Button>
         )}
         <Button
@@ -655,13 +655,13 @@ export function Explorer({ onCollapse, request = null }: ExplorerProps) {
           <p>No folder open.</p>
           {workspace.canOpenFolder && (
             <Button variant="secondary" size="sm" onClick={() => void workspace.openFolder()}>
-              <FolderOpen data-icon="inline-start" />
+              <FolderSearch data-icon="inline-start" />
               Open folder
             </Button>
           )}
           {workspace.canCreateSingleFile && (
             <Button variant="secondary" size="sm" onClick={() => void workspace.newSingleFile()}>
-              <FilePlus data-icon="inline-start" />
+              <NewMarkdownIcon data-icon="inline-start" className="text-file-markdown" />
               New file
             </Button>
           )}
@@ -795,7 +795,7 @@ export function Explorer({ onCollapse, request = null }: ExplorerProps) {
               <ContextMenuItem
                 onSelect={() => (afterMenu.current = () => startCreate('file', menuTarget))}
               >
-                <FilePlus />
+                <NewMarkdownIcon className="text-file-markdown" />
                 New file
                 <ContextMenuShortcut>
                   {shortcutLabel(workspaceShortcuts.newFile)}
@@ -804,7 +804,7 @@ export function Explorer({ onCollapse, request = null }: ExplorerProps) {
               <ContextMenuItem
                 onSelect={() => (afterMenu.current = () => startCreate('folder', menuTarget))}
               >
-                <FolderPlus />
+                <NewFolderIcon />
                 New folder
                 <ContextMenuShortcut>
                   {shortcutLabel(workspaceShortcuts.newFolder)}
@@ -849,6 +849,28 @@ export function Explorer({ onCollapse, request = null }: ExplorerProps) {
 
 /** Pixels of indent per tree level. */
 const INDENT = 16
+
+/**
+ * New folder: Lucide's FolderPlus in the folders' amber. Lucide draws the + before the folder, so
+ * a filled folder would hide it; here the folder comes first.
+ */
+function NewFolderIcon(props: ComponentProps<'svg'>) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      {...props}
+      className={cn('size-4 shrink-0 fill-folder-fill text-folder', props.className)}
+    >
+      <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" />
+      <path d="M12 10v6M9 13h6" fill="none" />
+    </svg>
+  )
+}
 
 /** A folder, amber as Windows shows them: open while the folder is expanded. */
 function FolderIcon({ open, className }: { open: boolean; className?: string }) {
