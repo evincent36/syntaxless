@@ -1,5 +1,5 @@
 import { type RefObject, useEffect, useMemo, useRef, useState } from 'react'
-import { PanelLeftOpen, PanelRightOpen } from 'lucide-react'
+import { PanelLeftOpen, TableOfContents } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   Editor,
@@ -414,14 +414,16 @@ function Shell({ editors }: { editors: RefObject<Map<number, EditorHandle>> }) {
           </>
         ) : (
           <div className="flex shrink-0 flex-col items-center border-l bg-pane p-1.5">
+            {/* Like the outline's close button: a thin icon in a square that greys on hover. */}
             <Button
               variant="ghost"
-              size="icon-xs"
+              size="icon"
               aria-label="Show outline"
               title={`Show outline (${shortcutLabel(shortcuts.toggleOutline)})`}
               onClick={() => changeOutlineLayout({ open: true })}
+              className="size-8 rounded-[2px] text-foreground/80 hover:bg-accent hover:text-foreground"
             >
-              <PanelRightOpen />
+              <TableOfContents strokeWidth={1.5} className="size-5" />
             </Button>
           </div>
         )}
