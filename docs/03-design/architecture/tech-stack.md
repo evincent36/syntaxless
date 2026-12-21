@@ -1,8 +1,8 @@
 # Tech Stack
 
-The source of truth for what KimeruMD is built with. Changes to the technology stack must be documented through an Architecture Decision Record (ADR).
+The source of truth for what Kimeru-MarkDown is built with. Changes to the technology stack must be documented through an Architecture Decision Record (ADR).
 
-KimeruMD is a lightweight, browser-based WYSIWYG Markdown editor built using React and TypeScript.
+Kimeru-MarkDown is a lightweight, browser-based WYSIWYG Markdown editor built using React and TypeScript.
 
 The application follows a modular frontend architecture, prioritizing simplicity, maintainability, document integrity, and reliable Markdown processing.
 
@@ -35,7 +35,7 @@ Before expanding the editor's functionality, Markdown round-trip compatibility a
 
 **Not required.**
 
-KimeruMD is initially a client-side application.
+Kimeru-MarkDown is initially a client-side application.
 
 - No ASP.NET Core backend.
 - No REST or GraphQL API.
@@ -62,7 +62,7 @@ Documents are created, opened, edited, and saved directly through supported brow
 - Persistence: the local filesystem through the File System Access API. Opening a folder, the explorer, autosave and change detection (KIMP-025, 026 and 031) need it, so the supported browsers are **Edge and Chrome**.
 - Fallback: file upload and download for single files in other browsers. The folder features aren't available there.
 - Saving: autosave after a pause in editing and before switching or closing a tab. A file is written only when its content changed.
-- External changes: browsers have no reliable file-watching API, so KimeruMD checks a file's modified time (and content when needed) against the copy it last loaded or saved.
+- External changes: browsers have no reliable file-watching API, so Kimeru-MarkDown checks a file's modified time (and content when needed) against the copy it last loaded or saved.
 - Session state: the theme choice is kept in localStorage ([ADR-0005](../decisions/ADR-0005-remember-theme-choice.md)), and the last workspace (folder or file handle, the open tabs' paths, explorer layout) in IndexedDB ([ADR-0006](../decisions/ADR-0006-remember-workspace.md), KIMP-039). Nothing else is kept between sessions: no document text or unsaved edits.
 
 No relational or document database is required, so there is no ORM.
@@ -71,7 +71,7 @@ No relational or document database is required, so there is no ORM.
 
 **Not required.**
 
-KimeruMD operates as a standalone client-side application.
+Kimeru-MarkDown operates as a standalone client-side application.
 
 - No message broker.
 - No distributed messaging.
@@ -110,7 +110,7 @@ These commands must be configured in `KimeruMD-WebApp/package.json`.
 
 ## Architecture
 
-KimeruMD follows a **modular frontend architecture**.
+Kimeru-MarkDown follows a **modular frontend architecture**.
 
 The application is organized around three primary responsibilities:
 
@@ -147,13 +147,13 @@ Custom Markdown processing must only be introduced when existing Milkdown capabi
 
 - **Changes on save (KIMP-027, 028).** Milkdown rebuilds the Markdown from its document model when saving. The foundation work resolved this for the current features: with `preserveSource`, untouched blocks keep their text, and the content changes found in edited blocks (`@path` imports, alert markers, wiki links) are fixed ([ADR-0002](../decisions/ADR-0002-crepe-and-markdown-style.md)). When every block is edited, `preserveSource` has nothing to reuse and Milkdown serialises the document fresh, losing the file's line endings, BOM and blank lines at the ends; `markdown-processing/file-framing.ts` puts them back (KIMP-028 DR-MD-02.1). The risk stays open for every later feature: a newly enabled Crepe feature or plugin can change content, so it must pass the round-trip tests in `markdown-processing` before it ships.
 - **Folder access prompts.** The browser asks for permission to read and write the opened folder, and asks again in each new session.
-- **Renaming folders copies them (KIMP-033).** Chromium's `handle.move()` renames files, but throws a `TypeError` for folders (checked in Chromium on 2026-12-10). A folder rename copies every file and then deletes the original, so it's slower for large folders, and a failure partway leaves a partial copy, which KimeruMD names. Files changed on disk get a new modified time. If a later browser version supports moving folders, `move()` is used automatically. Moving into another folder by drag and drop (KIMP-042) works the same way: in Chromium 159, `move(folder)` moves a file, and folder handles have no `move()` at all, so a folder is copied (checked 2026-12-12).
+- **Renaming folders copies them (KIMP-033).** Chromium's `handle.move()` renames files, but throws a `TypeError` for folders (checked in Chromium on 2026-12-10). A folder rename copies every file and then deletes the original, so it's slower for large folders, and a failure partway leaves a partial copy, which Kimeru-MarkDown names. Files changed on disk get a new modified time. If a later browser version supports moving folders, `move()` is used automatically. Moving into another folder by drag and drop (KIMP-042) works the same way: in Chromium 159, `move(folder)` moves a file, and folder handles have no `move()` at all, so a folder is copied (checked 2026-12-12).
 
 ## Deployment
 
 **Not designed yet.**
 
-For now KimeruMD runs locally (`npm run dev`, or `npm run build` and `npm run preview`) in Edge or Chrome.
+For now Kimeru-MarkDown runs locally (`npm run dev`, or `npm run build` and `npm run preview`) in Edge or Chrome.
 
 Production deployment may use static web hosting because the application does not require a backend.
 

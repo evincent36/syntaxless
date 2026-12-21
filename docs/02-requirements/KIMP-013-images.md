@@ -2,7 +2,7 @@
 
 **Module:** Document Editing · **Depends on:** KIMP-005, KIMP-025 · **Status:** Agreed
 
-Repository docs reference images by relative path, such as `tree_view.png` next to the requirements. The browser can't load those paths directly, so KimeruMD reads the image from the workspace to display it.
+Repository docs reference images by relative path, such as `tree_view.png` next to the requirements. The browser can't load those paths directly, so Kimeru-MarkDown reads the image from the workspace to display it.
 
 ## High-level requirements
 
@@ -25,7 +25,7 @@ Repository docs reference images by relative path, such as `tree_view.png` next 
 
 ### HLR-IM-02: Insert and edit images
 
-- **DR-IM-02.1** The toolbar's Image button (KIMP-007) and the slash menu's Image item open KimeruMD's image dialog, with a Path or URL field and an Alt text field (OQ-04). Insert > Image reuses the dialog with the menu, KIMP-006.
+- **DR-IM-02.1** The toolbar's Image button (KIMP-007) and the slash menu's Image item open Kimeru-MarkDown's image dialog, with a Path or URL field and an Alt text field (OQ-04). Insert > Image reuses the dialog with the menu, KIMP-006.
   - **FR-IM-004** The Path field suggests the workspace's image files (`.png`, `.jpg`, `.jpeg`, `.gif`, `.svg`, `.webp`) as you type, and a chosen file is inserted as a path relative to the current file.
   - **FR-IM-005** New images are written `![alt](path)`.
 - **DR-IM-02.2** A selected image shows Edit and Remove buttons. Edit opens the image dialog with the image's path and alt text; Remove deletes the image; Edit > Delete block and its shortcut do the same (KIMP-041). The image file stays in the workspace.
@@ -45,7 +45,7 @@ Repository docs reference images by relative path, such as `tree_view.png` next 
 
 ## Verification
 
-Crepe's ImageBlock draws an image that is alone in its paragraph, with its caption button, and loads every image's `src` through its `proxyDomURL` option. Crepe's upload plugin catches pasted and dropped image files. KimeruMD adds the following:
+Crepe's ImageBlock draws an image that is alone in its paragraph, with its caption button, and loads every image's `src` through its `proxyDomURL` option. Crepe's upload plugin catches pasted and dropped image files. Kimeru-MarkDown adds the following:
 
 - **`document-management/workspace-images.ts`:** resolving an image path from the current file, listing the workspace's image files, reading an image (with its MIME type set from the extension, which SVGs need), and saving a pasted or dropped image into `images/` under a free name. The workspace provider offers these to the editor as an `images` service (`EditorImages`), so the editor never touches files itself.
 - **`document-editing/image-commands.ts`:** `insertImageCommand`, `updateImageCommand` and `removeImageCommand` (the menu, KIMP-006, reuses them); Edit and Remove buttons added to the image toolbar's DOM, as the table buttons are; Crepe's uploader replaced, so a file that can't be saved inserts nothing and a paste is told from a drop; and the missing-image placeholder.
@@ -77,4 +77,4 @@ Tests are in `KimeruMD-WebApp/`: `src/modules/document-management/workspace-imag
 - **OQ-01 Decided (2026-12-11):** pasted, dropped and uploaded images are saved in an `images/` folder next to the document, keeping their name (or a timestamp name for clipboard data), with `-1`, `-2` added when the name is taken.
 - **OQ-02 Decided (2026-12-11):** HTML `<img>` tags stay raw HTML.
 - **OQ-03 Decided (2026-12-11):** hide Crepe's resize handle; keep its caption button, which writes the image title.
-- **OQ-04 Decided (2026-12-11):** a KimeruMD image dialog (Path with workspace image suggestions, Alt text) is opened by the toolbar, the slash menu and Edit on a selected image, instead of Crepe's empty image block.
+- **OQ-04 Decided (2026-12-11):** a Kimeru-MarkDown image dialog (Path with workspace image suggestions, Alt text) is opened by the toolbar, the slash menu and Edit on a selected image, instead of Crepe's empty image block.

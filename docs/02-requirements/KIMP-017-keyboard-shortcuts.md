@@ -2,7 +2,7 @@
 
 **Module:** Document Editing · **Depends on:** KIMP-006 · **Status:** Agreed
 
-One shortcut map is shared by the menu, the toolbar tooltips, the help dialog and the editor's keymaps. The editing shortcuts are defined in `document-editing` (the editor's Milkdown keymaps are set from them), and `src/app/shortcuts.ts` adds the app's own and gives the whole map to the menu and the help dialog. KimeruMD runs in a browser tab, which reserves some shortcuts.
+One shortcut map is shared by the menu, the toolbar tooltips, the help dialog and the editor's keymaps. The editing shortcuts are defined in `document-editing` (the editor's Milkdown keymaps are set from them), and `src/app/shortcuts.ts` adds the app's own and gives the whole map to the menu and the help dialog. Kimeru-MarkDown runs in a browser tab, which reserves some shortcuts.
 
 ## High-level requirements
 
@@ -33,7 +33,7 @@ One shortcut map is shared by the menu, the toolbar tooltips, the help dialog an
 
 ### HLR-KS-02: Work within the browser's reserved shortcuts
 
-- **DR-KS-02.1** Shortcuts KimeruMD handles call `preventDefault`, so the browser's own action (for example "Save page" or "Open file") doesn't run.
+- **DR-KS-02.1** Shortcuts Kimeru-MarkDown handles call `preventDefault`, so the browser's own action (for example "Save page" or "Open file") doesn't run.
 - **DR-KS-02.2** Shortcuts the browser doesn't let a page override (`Ctrl+N`, `Ctrl+T`, `Ctrl+W`, `Ctrl+Tab`) aren't used.
 - **DR-KS-02.3** Shortcuts that also have a browser meaning (`Ctrl+P` print, `Ctrl+H` history, `Ctrl+F` find, `Alt+Left` back) are checked in Edge and Chrome during implementation. `Alt+Left` and `Alt+Right` work through the browser's own history (KIMP-035), so they don't need overriding.
 
@@ -45,11 +45,11 @@ One shortcut map is shared by the menu, the toolbar tooltips, the help dialog an
 ## Out of scope
 
 - Customising shortcuts.
-- macOS `Cmd` variants (KimeruMD is used on Windows). See OQ-01.
+- macOS `Cmd` variants (Kimeru-MarkDown is used on Windows). See OQ-01.
 
 ## Verification
 
-The map is `src/lib/shortcut.ts`'s `Shortcut` (keys written as Milkdown writes them, such as `Mod-Alt-x`), defined per module: `document-management/shortcuts.ts` (workspace and explorer), `document-editing/shortcuts.ts` (the editor; `configureShortcuts` sets Milkdown's keymaps from it, and KimeruMD's list and link keymaps use it) and `src/app/shortcuts.ts` (the app shell's, the merged map and the help dialog's groups). Labels are made from the keys, so a menu item, a tooltip and the dialog can't disagree with the binding. The app shell handles its shortcuts on `window` in the capture phase and calls `preventDefault`; editor shortcuts are Milkdown's keymaps, which do the same when they apply.
+The map is `src/lib/shortcut.ts`'s `Shortcut` (keys written as Milkdown writes them, such as `Mod-Alt-x`), defined per module: `document-management/shortcuts.ts` (workspace and explorer), `document-editing/shortcuts.ts` (the editor; `configureShortcuts` sets Milkdown's keymaps from it, and Kimeru-MarkDown's list and link keymaps use it) and `src/app/shortcuts.ts` (the app shell's, the merged map and the help dialog's groups). Labels are made from the keys, so a menu item, a tooltip and the dialog can't disagree with the binding. The app shell handles its shortcuts on `window` in the capture phase and calls `preventDefault`; editor shortcuts are Milkdown's keymaps, which do the same when they apply.
 
 Tests are in `KimeruMD-WebApp/`: `src/app/shortcuts.test.ts`, `src/modules/markdown-processing/menu-commands.test.ts`, `src/app/app-menu.test.tsx` and `tests/e2e/menu.spec.ts`. Each shortcut's own behaviour is tested by its feature (KIMP-003, 004, 008 to 016, 025, 033, 034).
 

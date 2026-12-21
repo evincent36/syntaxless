@@ -1,16 +1,16 @@
-# KimeruMD: Project Scope
+# Kimeru-MarkDown: Project Scope
 
-**KimeruMD** is a full-featured WYSIWYG Markdown editor that enables users to create, edit, and manage Markdown documents through an intuitive, word processor-like interface without requiring knowledge of Markdown syntax.
+**Kimeru-MarkDown** is a full-featured WYSIWYG Markdown editor that enables users to create, edit, and manage Markdown documents through an intuitive, word processor-like interface without requiring knowledge of Markdown syntax.
 
 <br />
 
 ## Primary use
 
-KimeruMD is a personal tool for maintaining the Markdown files in software repositories while working with an AI coding assistant (Claude Code): `CLAUDE.md`, the `docs/` tree, `.claude/rules/` and similar files. That shapes the priorities:
+Kimeru-MarkDown is a personal tool for maintaining the Markdown files in software repositories while working with an AI coding assistant (Claude Code): `CLAUDE.md`, the `docs/` tree, `.claude/rules/` and similar files. That shapes the priorities:
 
 - **Work on a folder, not a single file.** Open a repository folder and move between its Markdown files from an explorer panel.
-- **Expect files to change underneath.** Claude Code edits the same files while they are open, so KimeruMD must notice external changes and never silently overwrite them.
-- **Keep Git diffs clean.** Saving must never change content the user didn't edit. Blocks the user didn't edit keep their original text, and an edited block may be restyled to KimeruMD's fixed Markdown style, so a save changes only the edited blocks' lines ([ADR-0002](../03-design/decisions/ADR-0002-crepe-and-markdown-style.md)).
+- **Expect files to change underneath.** Claude Code edits the same files while they are open, so Kimeru-MarkDown must notice external changes and never silently overwrite them.
+- **Keep Git diffs clean.** Saving must never change content the user didn't edit. Blocks the user didn't edit keep their original text, and an edited block may be restyled to Kimeru-MarkDown's fixed Markdown style, so a save changes only the edited blocks' lines ([ADR-0002](../03-design/decisions/ADR-0002-crepe-and-markdown-style.md)).
 - **Respect the files' conventions.** YAML frontmatter, `@path` imports in `CLAUDE.md`, tables and fenced code blocks must survive editing unchanged.
 
 ## Problem
@@ -29,15 +29,15 @@ These limitations reduce productivity and make Markdown less accessible to users
 
 ## Solution
 
-KimeruMD provides a comprehensive WYSIWYG Markdown editing experience that combines the simplicity and familiarity of Microsoft Word with the flexibility and portability of Markdown.
+Kimeru-MarkDown provides a comprehensive WYSIWYG Markdown editing experience that combines the simplicity and familiarity of Microsoft Word with the flexibility and portability of Markdown.
 
 Users can create, open, edit, format, and save Markdown documents directly within a visual editing environment. A comprehensive menu system and formatting toolbar provide access to standard Markdown capabilities, including headings, paragraphs, lists, tables, hyperlinks, images, and code blocks.
 
-As users interact with the document, KimeruMD automatically generates and maintains the underlying Markdown syntax, eliminating the need to write or understand Markdown code.
+As users interact with the document, Kimeru-MarkDown automatically generates and maintains the underlying Markdown syntax, eliminating the need to write or understand Markdown code.
 
 The application prioritizes intuitive interaction, accurate Markdown generation, document compatibility, and content preservation.
 
-**The primary objective is to allow users to focus entirely on creating content while KimeruMD handles Markdown syntax automatically and transparently.**
+**The primary objective is to allow users to focus entirely on creating content while Kimeru-MarkDown handles Markdown syntax automatically and transparently.**
 
 ## Features
 

@@ -34,7 +34,7 @@ Provided by Crepe's CodeMirror feature, which highlights and edits code blocks w
 
 ## Verification
 
-Crepe's CodeMirror feature highlights each block with the language its loader finds by alias, and loads that language's support only when a block needs it. KimeruMD's language list (`document-editing/code-blocks.ts`, KIMP-014) adds the short names CodeMirror lacks (`md`, `ps1`, `pwsh`). Crepe's default One Dark theme is replaced by KimeruMD's highlight style (`document-editing/code-highlight.ts`), whose colours are CSS variables with light and dark values in `index.css`, and `index.css` puts the block on the app's muted surface.
+Crepe's CodeMirror feature highlights each block with the language its loader finds by alias, and loads that language's support only when a block needs it. Kimeru-MarkDown's language list (`document-editing/code-blocks.ts`, KIMP-014) adds the short names CodeMirror lacks (`md`, `ps1`, `pwsh`). Crepe's default One Dark theme is replaced by Kimeru-MarkDown's highlight style (`document-editing/code-highlight.ts`), whose colours are CSS variables with light and dark values in `index.css`, and `index.css` puts the block on the app's muted surface.
 
 | Requirement | How |
 |---|---|

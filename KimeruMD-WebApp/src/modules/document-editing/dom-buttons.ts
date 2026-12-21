@@ -1,7 +1,7 @@
 import { createElement, type ComponentType } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 
-// Helpers for the buttons KimeruMD adds to Crepe's toolbars (tables, images, code blocks and the
+// Helpers for the buttons Kimeru-MarkDown adds to Crepe's toolbars (tables, images, code blocks and the
 // block handle). Crepe has no way to add buttons to them, so they are added to its DOM.
 
 type IconComponent = ComponentType<{ size?: number; style?: object }>

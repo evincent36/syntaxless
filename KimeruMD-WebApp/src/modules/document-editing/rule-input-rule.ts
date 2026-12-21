@@ -33,7 +33,7 @@ export const ruleInputRule = $inputRule(
     }),
 )
 
-/** Replaces Milkdown's horizontal rule input rule with KimeruMD's. Call before the editor is created. */
+/** Replaces Milkdown's horizontal rule input rule with Kimeru-MarkDown's. Call before the editor is created. */
 export function replaceRuleInputRule(editor: Editor): Editor {
   void editor.remove(insertHrInputRule)
   return editor.use(ruleInputRule)

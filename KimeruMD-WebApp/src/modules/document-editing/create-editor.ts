@@ -41,7 +41,7 @@ import { showUnsupportedContent } from './unsupported-content'
 // (KIMP-005 DR-WY-03.1). Latex is off because `$` is common in shell text in repository docs, and
 // AI is out of scope (ADR-0002). Every feature that's on passes the round-trip tests (DR-WY-03.3).
 export const editorFeatures: Record<CrepeFeature, boolean> = {
-  // Off: KimeruMD's own formatting toolbar replaces it (KIMP-007, ADR-0004).
+  // Off: Kimeru-MarkDown's own formatting toolbar replaces it (KIMP-007, ADR-0004).
   [Crepe.Feature.TopBar]: false,
   [Crepe.Feature.Toolbar]: true,
   [Crepe.Feature.BlockEdit]: true,
@@ -81,7 +81,7 @@ export interface CreateEditorOptions extends ImageOptions {
   onCursorSection?: (index: number | null) => void
 }
 
-/** Builds the Crepe editor with KimeruMD's Markdown configuration. Call `create()` on the result. */
+/** Builds the Crepe editor with Kimeru-MarkDown's Markdown configuration. Call `create()` on the result. */
 export function createEditor({
   root,
   body,
@@ -92,7 +92,7 @@ export function createEditor({
   ...imageOptions
 }: CreateEditorOptions): Crepe {
   const { images } = imageOptions
-  // The slash menu's Image item opens KimeruMD's image dialog (KIMP-013 OQ-04).
+  // The slash menu's Image item opens Kimeru-MarkDown's image dialog (KIMP-013 OQ-04).
   const openImageDialog = (ctx: Ctx) => openInsertImageDialog(ctx, imageOptions)
   const crepe: Crepe = new Crepe({
     root,
@@ -104,7 +104,7 @@ export function createEditor({
         // Short names such as `ts` in the info string, common languages first (KIMP-014 FR-CB-002).
         languages: codeLanguages,
         renderLanguage,
-        // KimeruMD's highlighting, in the app's light or dark colours, not Crepe's One Dark
+        // Kimeru-MarkDown's highlighting, in the app's light or dark colours, not Crepe's One Dark
         // (KIMP-036 DR-SH-01.3).
         theme: codeHighlighting,
         // Find's highlights inside code blocks (KIMP-032 FR-FR-008).

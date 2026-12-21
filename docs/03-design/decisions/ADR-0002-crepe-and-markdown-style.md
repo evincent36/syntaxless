@@ -6,7 +6,7 @@
 
 ## Context
 
-KimeruMD needs a WYSIWYG editor with toolbars, tables, lists, links, images and code blocks, and must save files without disturbing Git diffs more than necessary (KIMP-028). Milkdown offers two routes: its ready-made **Crepe** editor, or its core presets with a custom UI. Milkdown also regenerates Markdown from its document model on save, so a file's original style (for example `*` bullets or padded tables) isn't automatically kept.
+Kimeru-MarkDown needs a WYSIWYG editor with toolbars, tables, lists, links, images and code blocks, and must save files without disturbing Git diffs more than necessary (KIMP-028). Milkdown offers two routes: its ready-made **Crepe** editor, or its core presets with a custom UI. Milkdown also regenerates Markdown from its document model on save, so a file's original style (for example `*` bullets or padded tables) isn't automatically kept.
 
 ## Decision
 

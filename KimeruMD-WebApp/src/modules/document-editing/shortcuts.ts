@@ -13,7 +13,7 @@ import { strikethroughKeymap } from '@milkdown/kit/preset/gfm'
 import type { Shortcut } from '@/lib/shortcut'
 
 // The editor's shortcuts, part of the shortcut map (KIMP-017 DR-KS-01.1). Each is defined here
-// once: Milkdown's keymaps and KimeruMD's own editor keymaps are set from it (DR-KS-01.2), and the
+// once: Milkdown's keymaps and Kimeru-MarkDown's own editor keymaps are set from it (DR-KS-01.2), and the
 // menu, the toolbars' tooltips and the help dialog show it.
 export const editingShortcuts = {
   undo: { keys: ['Mod-z'] },

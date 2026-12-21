@@ -218,7 +218,7 @@ describe('external and broken links (HLR-FL-03)', () => {
     await open(workspace, 'docs/guide.md')
     await follow(workspace, '../tree_view.png')
     expect(workspace().notice?.message).toBe(
-      "Can't open tree_view.png: only Markdown files open in KimeruMD.",
+      "Can't open tree_view.png: only Markdown files open in Kimeru-MarkDown.",
     )
     expect(workspace().file?.path).toBe('docs/guide.md')
   })

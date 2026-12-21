@@ -27,13 +27,13 @@ import { openLinkEditorCommand } from './link-commands'
 import { setBulletListCommand, setOrderedListCommand, setTaskListCommand } from './list-commands'
 
 // The editor commands the menu and the formatting toolbar run (KIMP-006 DR-MN-01.3, KIMP-007
-// DR-TB-01.3). Each is the command its shortcut runs, or the one Crepe's top bar ran before KimeruMD
+// DR-TB-01.3). Each is the command its shortcut runs, or the one Crepe's top bar ran before Kimeru-MarkDown
 // replaced it (ADR-0004), so the menu and toolbar have no editing logic of their own:
 // - marks, paragraph, headings, lists, code block and link: the shortcut's command;
 // - blockquote, table and horizontal rule: Milkdown's commands, as Crepe's top bar ran them (the
 //   blockquote toggles, so it can also take the cursor's block out of its blockquote);
-// - image: KimeruMD's image dialog (KIMP-013);
-// - delete block: KimeruMD's Delete block (KIMP-041).
+// - image: Kimeru-MarkDown's image dialog (KIMP-013);
+// - delete block: Kimeru-MarkDown's Delete block (KIMP-041).
 
 export type EditorCommandId =
   | 'undo'

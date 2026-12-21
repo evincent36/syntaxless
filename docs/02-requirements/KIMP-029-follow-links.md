@@ -23,7 +23,7 @@ Repository docs link to each other constantly (for example `[ADR-0001](../decisi
   - **FR-FL-001** Paths are resolved relative to the current file. Paths starting with `/` are resolved from the workspace root.
   - **FR-FL-002** URL-encoded characters (for example `%20`) are decoded.
   - **FR-FL-003** A link to a folder opens the folder's `README.md` if it has one; otherwise the folder is expanded and selected in the explorer (OQ-02).
-  - **FR-FL-004** A link to a workspace file that isn't Markdown shows "Can't open name: only Markdown files open in KimeruMD" and changes nothing (OQ-02).
+  - **FR-FL-004** A link to a workspace file that isn't Markdown shows "Can't open name: only Markdown files open in Kimeru-MarkDown" and changes nothing (OQ-02).
 - **DR-FL-01.3** `@path` references in `CLAUDE.md` follow the same rules (KIMP-027).
 - **DR-FL-01.4** Each followed link adds a navigation history entry, so `Alt+Left` returns to the previous file (KIMP-035).
 
@@ -60,7 +60,7 @@ Tests are in `KimeruMD-WebApp/`: `src/modules/document-management/link-target.te
 | FR-FL-004 | `follow-links-and-history.test.tsx` "a file that isn't Markdown says it can't be opened" |
 | DR-FL-01.3 | `follow-links.test.ts` "an @path import, without its @; not in code"; `follow-links-and-history.test.tsx` "follows @path imports from CLAUDE.md…"; `follow-links.spec.ts` "Ctrl+click on an @path import in CLAUDE.md opens it" |
 | DR-FL-01.4 | KIMP-035's tests: `follow-links-and-history.test.tsx` "goes back and forward through followed links…"; `follow-links.spec.ts` "Ctrl+click follows a link…; Alt+Left and Alt+Right…" |
-| DR-FL-01.5 | `follow-links.spec.ts` "the popover's Open button and its relative URL follow the link"; `links.spec.ts` "a relative URL in the popover is followed in KimeruMD, not in a browser tab" |
+| DR-FL-01.5 | `follow-links.spec.ts` "the popover's Open button and its relative URL follow the link"; `links.spec.ts` "a relative URL in the popover is followed in Kimeru-MarkDown, not in a browser tab" |
 | DR-FL-01.6 | `follow-links.test.ts` "fills a datalist for the URL field…"; `link-target.test.ts` "linkSuggestions"; `follow-links.spec.ts` "the URL field suggests workspace files" |
 | DR-FL-02.1 | `follow-links.test.ts` "scrolling to a heading puts the cursor there and leaves the document as it was"; `follow-links-and-history.test.tsx` "a heading in the current file scrolls there"; `follow-links.spec.ts` "Ctrl+click follows a link to its heading…" (the heading at the top), "a heading in the same file…" |
 | DR-FL-02.2 | `follow-links.test.ts` "anchors follow GitHub's rules", "repeated headings get -1, -2; case is ignored" |

@@ -6,9 +6,9 @@ paths:
   - "KimeruMD-WebApp/vite.config.ts"
 ---
 
-# KimeruMD frontend rules (React, Milkdown)
+# Kimeru-MarkDown frontend rules (React, Milkdown)
 
-KimeruMD is a client-side app with no backend. The approved libraries, the modules and the document-processing rules are in `docs/03-design/architecture/tech-stack.md`. Check it before adding a dependency.
+Kimeru-MarkDown is a client-side app with no backend. The approved libraries, the modules and the document-processing rules are in `docs/03-design/architecture/tech-stack.md`. Check it before adding a dependency.
 
 ## Commands
 

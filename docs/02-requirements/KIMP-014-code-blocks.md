@@ -37,7 +37,7 @@ Code blocks are everywhere in repository docs: commands, config, folder layouts 
 
 ## Verification
 
-Crepe's CodeMirror feature draws each code block as a CodeMirror editor with a language picker and a copy button, and Milkdown's commonmark preset provides the command the toolbar and `Ctrl+Alt+C` run, the slash menu item and the three-backtick input rule. KimeruMD adds the following:
+Crepe's CodeMirror feature draws each code block as a CodeMirror editor with a language picker and a copy button, and Milkdown's commonmark preset provides the command the toolbar and `Ctrl+Alt+C` run, the slash menu item and the three-backtick input rule. Kimeru-MarkDown adds the following:
 
 - **`markdown-processing/markdown-config.ts`:** a `meta` attribute on the code block, read from and written after the language, so an edited block keeps its whole info string (OQ-07).
 - **`document-editing/code-blocks.ts`:** CodeMirror's languages renamed to their short names, common ones first (the picker writes a language's name), the picker's `Name (id)` labels, Tab's indent unit, and a plugin that applies a typed language when Enter is pressed in the picker's search box. `create-editor.ts` passes these to Crepe's CodeMirror feature.
@@ -72,4 +72,4 @@ Tests are in `KimeruMD-WebApp/`: `src/modules/markdown-processing/code-blocks.te
 - **OQ-04 Decided (2026-12-11):** a language that isn't in the list can be typed in the picker and applied with Enter.
 - **OQ-05 Decided (2026-12-11):** `Tab` follows the block's indentation: a tab character if the block already uses tabs, otherwise 2 spaces.
 - **OQ-06 Decided (2026-12-11):** KIMP-036 (syntax highlighting) is built in the same session, with its own commit.
-- **OQ-07 (found 2026-12-11):** Milkdown's code block keeps only the language, so an edited block lost the rest of its info string (` title="a.ts"`). KimeruMD keeps it as a separate attribute.
+- **OQ-07 (found 2026-12-11):** Milkdown's code block keeps only the language, so an edited block lost the rest of its info string (` title="a.ts"`). Kimeru-MarkDown keeps it as a separate attribute.

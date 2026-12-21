@@ -1,4 +1,4 @@
-// The browser file APIs KimeruMD uses. Only document-management calls these.
+// The browser file APIs Kimeru-MarkDown uses. Only document-management calls these.
 
 const MARKDOWN_PICKER_TYPES: FilePickerAcceptType[] = [
   { description: 'Markdown files', accept: { 'text/markdown': ['.md', '.markdown'] } },

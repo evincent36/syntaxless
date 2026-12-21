@@ -2,7 +2,7 @@ import { Plugin, PluginKey } from '@milkdown/kit/prose/state'
 import { $prose } from '@milkdown/kit/utils'
 
 // Undo and redo (KIMP-016). The history itself, its typing groups and its shortcuts (`Ctrl+Z`,
-// `Ctrl+Y`, `Ctrl+Shift+Z`) are Milkdown's history plugin, which Crepe includes. KimeruMD only
+// `Ctrl+Y`, `Ctrl+Shift+Z`) are Milkdown's history plugin, which Crepe includes. Kimeru-MarkDown only
 // adds buttons for it (in the formatting toolbar, KIMP-007), so the commands are Milkdown's own.
 export { redoCommand, undoCommand } from '@milkdown/kit/plugin/history'
 

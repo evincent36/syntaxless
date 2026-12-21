@@ -6,7 +6,7 @@
 
 ## Context
 
-KimeruMD keeps nothing between sessions: no folder handles, current file or panel state, and no IndexedDB or localStorage (tech-stack.md, project-scope.md). KIMP-038 adds a theme choice (System, Light or Dark). If it isn't kept, a user who prefers Dark on a light OS has to pick it again in every new tab.
+Kimeru-MarkDown keeps nothing between sessions: no folder handles, current file or panel state, and no IndexedDB or localStorage (tech-stack.md, project-scope.md). KIMP-038 adds a theme choice (System, Light or Dark). If it isn't kept, a user who prefers Dark on a light OS has to pick it again in every new tab.
 
 ## Decision
 

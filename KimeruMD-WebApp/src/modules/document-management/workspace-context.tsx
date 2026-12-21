@@ -383,7 +383,7 @@ export function WorkspaceProvider({ editors, children }: WorkspaceProviderProps)
 
   // FR-OP-003: the tab title shows the folder name.
   useEffect(() => {
-    document.title = folder ? `${folder.name} - KimeruMD` : 'KimeruMD'
+    document.title = folder ? `${folder.name} - Kimeru-MarkDown` : 'Kimeru-MarkDown'
   }, [folder])
 
   /** Whether a tab's editor text differs from the copy last loaded or saved. */
@@ -738,7 +738,7 @@ export function WorkspaceProvider({ editors, children }: WorkspaceProviderProps)
     }
   }, [isKept, setTreeIfChanged])
 
-  /** Rescans now and waits for it: after KimeruMD itself creates, renames or deletes something. */
+  /** Rescans now and waits for it: after Kimeru-MarkDown itself creates, renames or deletes something. */
   const refreshTree = useCallback(async () => {
     const root = folderRef.current
     if (!root) return
@@ -898,7 +898,7 @@ export function WorkspaceProvider({ editors, children }: WorkspaceProviderProps)
         path = readme.path
       } else if (!isMarkdownName(path)) {
         // FR-FL-004.
-        tell(`Can't open ${nameOf(path)}: only Markdown files open in KimeruMD.`)
+        tell(`Can't open ${nameOf(path)}: only Markdown files open in Kimeru-MarkDown.`)
         return null
       }
       if (!(await showFile(path, { heading: target.fragment }))) tell(`Not found: ${path}`)
@@ -1038,7 +1038,7 @@ export function WorkspaceProvider({ editors, children }: WorkspaceProviderProps)
     } catch (error) {
       setNotice({
         kind: 'error',
-        message: `KimeruMD couldn't open the folder (${errorMessage(error)}). It needs permission to read and save the Markdown files in it.`,
+        message: `Kimeru-MarkDown couldn't open the folder (${errorMessage(error)}). It needs permission to read and save the Markdown files in it.`,
       })
       return
     }
@@ -1049,7 +1049,7 @@ export function WorkspaceProvider({ editors, children }: WorkspaceProviderProps)
         setNotice({
           kind: 'error',
           message:
-            'KimeruMD needs permission to read and save files in the folder, so it can show and save its Markdown files.',
+            'Kimeru-MarkDown needs permission to read and save files in the folder, so it can show and save its Markdown files.',
         })
         return
       }

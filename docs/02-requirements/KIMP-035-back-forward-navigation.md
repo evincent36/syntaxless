@@ -27,13 +27,13 @@ Following links between docs (KIMP-029) is only half useful without a way back. 
 - **DR-NV-02.1** `Alt+Left` goes back and `Alt+Right` goes forward, also from Back and Forward buttons at the left end of the formatting toolbar (OQ-04) and the View menu (Go back, Go forward).
 - **DR-NV-02.2** Going back or forward autosaves the active tab first (KIMP-031), then activates the target file's tab, or opens the file in the preview tab if it has none (KIMP-040). Either way the entry's position is restored.
 - **DR-NV-02.3** An entry for a file that no longer exists is skipped, with a brief notice.
-- **DR-NV-02.4** KimeruMD's Back (`Alt+Left`, the button and the menu) is disabled at the first entry, so it never leaves KimeruMD. The browser's own Back button can still leave the page from there (OQ-03).
+- **DR-NV-02.4** Kimeru-MarkDown's Back (`Alt+Left`, the button and the menu) is disabled at the first entry, so it never leaves Kimeru-MarkDown. The browser's own Back button can still leave the page from there (OQ-03).
 
 ## Design
 
 The history needs the tabs and the files, so it's in `document-management`:
 
-- `navigation-history.ts`: `NavigationHistory` holds the entries and the current one. `SessionNavigation` mirrors it in the browser's session history: each entry is a `pushState` entry whose state names the history and the entry's index, and the first replaces the page's own entry. Going back calls `history.back()`; every move, from KimeruMD's controls or the browser's, arrives as `popstate`. Entries of an earlier history (before a reload or another folder) carry another name and are ignored. The URL never changes.
+- `navigation-history.ts`: `NavigationHistory` holds the entries and the current one. `SessionNavigation` mirrors it in the browser's session history: each entry is a `pushState` entry whose state names the history and the entry's index, and the first replaces the page's own entry. Going back calls `history.back()`; every move, from Kimeru-MarkDown's controls or the browser's, arrives as `popstate`. Entries of an earlier history (before a reload or another folder) carry another name and are ignored. The URL never changes.
 - `workspace-context.tsx`: `setActive` adds an entry whenever the active tab's file changes, and, for tab cycling, only after the user settles (`SETTLE_DELAY_MS`, as the explorer). The current entry's file position is read from its editor before the tab changes or the preview tab's file is replaced. A move activates the file's tab and restores the position (`setViewState`), or opens it in the preview tab with the position applied when the editor is ready.
 - `navigation-buttons.tsx`: the toolbar's Back and Forward; `App.tsx` handles `Alt+Left` and `Alt+Right`, so the browser never gets them.
 
@@ -52,7 +52,7 @@ Tests are in `KimeruMD-WebApp/`: `src/modules/document-management/navigation-his
 | DR-NV-02.1 | `follow-links.spec.ts` "Ctrl+click follows…; Alt+Left and Alt+Right…", "the toolbar buttons…"; `app-menu.test.tsx` "lists each menu's items with their shortcuts" (View > Go back, Go forward) |
 | DR-NV-02.2 | `follow-links-and-history.test.tsx` "goes back and forward…" (the preview tab reopens the file), "switching to an open tab…" (its tab activated). Autosave before switching is the tabs' own (KIMP-040 DR-TS-04.1) |
 | DR-NV-02.3 | `follow-links-and-history.test.tsx` "a file that no longer exists is skipped, with a notice", "a deleted file with nothing beyond it leaves the user where they were" |
-| DR-NV-02.4 | `follow-links.spec.ts` "the toolbar buttons…" (Back disabled and `Alt+Left` staying in the app at the first entry). Checked manually in Edge on 2026-12-11: with a folder open and one file shown, `Alt+Left` stays in KimeruMD |
+| DR-NV-02.4 | `follow-links.spec.ts` "the toolbar buttons…" (Back disabled and `Alt+Left` staying in the app at the first entry). Checked manually in Edge on 2026-12-11: with a folder open and one file shown, `Alt+Left` stays in Kimeru-MarkDown |
 
 ## Out of scope
 
@@ -62,5 +62,5 @@ Tests are in `KimeruMD-WebApp/`: `src/modules/document-management/navigation-his
 
 - **OQ-01 Decided (2026-12-11):** one history for the whole window, as in VS Code, not one per tab. The browser's History API (DR-NV-01.2) gives the page a single history, so the browser's buttons can drive only one; followed links share the preview tab with explorer clicks (KIMP-040 OQ-04), so a per-tab history would mix them; and a window-wide history can reopen a closed file at its position, which KIMP-024 DR-SE-02.3 leaves to Back and Forward. The cost: there's no "back within this tab only", so with several tabs open, going back may switch tabs.
 - **OQ-02 Decided (2026-12-11):** cycling tabs with `Alt+PgDn` and `Alt+PgUp` adds only the tab the user settles on, as arrow-key browsing in the explorer does (FR-NV-002). Clicking a tab adds one entry.
-- **OQ-03 Decided (2026-12-11):** a page can't reliably stop the browser's own Back button from leaving it: browsers skip history entries a page adds without a click. So only KimeruMD's own Back stops at the first entry. Leaving loses nothing: autosave has saved the tabs and session restore (KIMP-039) reopens them.
+- **OQ-03 Decided (2026-12-11):** a page can't reliably stop the browser's own Back button from leaving it: browsers skip history entries a page adds without a click. So only Kimeru-MarkDown's own Back stops at the first entry. Leaving loses nothing: autosave has saved the tabs and session restore (KIMP-039) reopens them.
 - **OQ-04 Decided (2026-12-11):** the Back and Forward buttons go at the left end of the formatting toolbar, before Undo and Redo.

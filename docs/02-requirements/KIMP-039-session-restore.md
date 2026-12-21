@@ -2,7 +2,7 @@
 
 **Module:** Document Management · **Depends on:** KIMP-025, KIMP-031 · **Status:** Agreed
 
-KimeruMD comes back the way it was left: after the browser is refreshed, and after the tab or browser is closed and opened again. The user goes back to the same folder and file without picking them again.
+Kimeru-MarkDown comes back the way it was left: after the browser is refreshed, and after the tab or browser is closed and opened again. The user goes back to the same folder and file without picking them again.
 
 This narrows the "nothing kept between sessions" rule (tech-stack.md, ADR-0005) for workspace state: see [ADR-0006](../03-design/decisions/ADR-0006-remember-workspace.md).
 
@@ -19,7 +19,7 @@ This narrows the "nothing kept between sessions" rule (tech-stack.md, ADR-0005) 
 
 ### HLR-SR-01: Remember the workspace
 
-- **DR-SR-01.1** KimeruMD remembers, as it changes:
+- **DR-SR-01.1** Kimeru-MarkDown remembers, as it changes:
   - the open folder (its directory handle), or the open single file (its file handle);
   - the open tabs, by their paths in the folder, in order, with which is the preview tab and which is active (KIMP-040 DR-TS-05.1). Of single files, only the active one (DR-TS-05.2);
   - the explorer: open or collapsed, its width and its expanded folders; and the outline panel: open or collapsed and its width (KIMP-030 DR-OL-03.2).
@@ -29,20 +29,20 @@ This narrows the "nothing kept between sessions" rule (tech-stack.md, ADR-0005) 
 
 ### HLR-SR-02: Restore it on refresh and on reopening
 
-- **DR-SR-02.1** On start, if a workspace is remembered and the browser still grants access to it, KimeruMD opens it without asking: the folder, the explorer layout and the open tabs.
-  - **FR-SR-001** A browser refresh (F5, `Ctrl+R`) restores the workspace in this way: the browser keeps access until the last KimeruMD tab is closed (OQ-07).
+- **DR-SR-02.1** On start, if a workspace is remembered and the browser still grants access to it, Kimeru-MarkDown opens it without asking: the folder, the explorer layout and the open tabs.
+  - **FR-SR-001** A browser refresh (F5, `Ctrl+R`) restores the workspace in this way: the browser keeps access until the last Kimeru-MarkDown tab is closed (OQ-07).
 - **DR-SR-02.2** If the browser needs the user's permission again (usually after the browser was closed), the start screen offers "Reopen *name*" as its first action. One click asks for permission and restores the workspace. The browser requires that click: permission can't be asked for without one. In Chrome and Edge, that prompt offers "Allow on every visit", after which restores need no click (OQ-07).
   - **FR-SR-002** If permission is refused, the start screen stays as it is, and the remembered workspace is still offered next time.
 - **DR-SR-02.3** If the remembered folder or file no longer exists or can't be read, the start screen is shown with a brief notice, and the workspace is forgotten.
 - **DR-SR-02.4** A remembered tab whose file no longer exists is skipped. If none is left, the folder opens with no file selected.
 - **DR-SR-02.5** Opening another folder or file replaces the remembered workspace. A file opened by upload (browsers without the File System Access API) has no handle, so nothing is remembered.
-- **DR-SR-02.6** While KimeruMD checks for a remembered workspace on start, the start screen isn't shown, so it doesn't flash before a restore.
+- **DR-SR-02.6** While Kimeru-MarkDown checks for a remembered workspace on start, the start screen isn't shown, so it doesn't flash before a restore.
 
 ### HLR-SR-03: Never lose or overwrite content while restoring
 
-- **DR-SR-03.1** A restored file is read from disk, never from a stored copy, so changes Claude Code made while KimeruMD was closed are shown.
+- **DR-SR-03.1** A restored file is read from disk, never from a stored copy, so changes Claude Code made while Kimeru-MarkDown was closed are shown.
 - **DR-SR-03.2** Refreshing with unsaved edits keeps the current behaviour: the browser's "Leave site?" prompt (KIMP-031 DR-AS-02.3). Edits not saved before a refresh are lost, as they are today (OQ-03).
-- **DR-SR-03.3** If storage can't be read or written, KimeruMD starts as it does today, from the start screen, and nothing fails.
+- **DR-SR-03.3** If storage can't be read or written, Kimeru-MarkDown starts as it does today, from the start screen, and nothing fails.
 
 ### HLR-SR-04: Close the workspace
 
@@ -63,7 +63,7 @@ This narrows the "nothing kept between sessions" rule (tech-stack.md, ADR-0005) 
 - **OQ-04 Decided (2026-12-11):** only the last workspace.
 - **OQ-05 Decided (2026-12-11):** add File > Close folder, which forgets the workspace (HLR-SR-04).
 - **OQ-06 Decided (2026-12-11):** with two tabs on different folders, the last change wins. Acceptable for a personal tool.
-- **OQ-07 Decided (2026-12-11):** per the [Chrome docs](https://developer.chrome.com/blog/persistent-permissions-for-the-file-system-access-api), access lasts until the last tab of the origin is closed, so a refresh restores without a prompt. After that, `requestPermission()` on a stored handle needs a click, and Chrome 122+ offers "Allow on every visit" in that prompt. KimeruMD uses both: a silent restore when access is granted, the Reopen button otherwise.
+- **OQ-07 Decided (2026-12-11):** per the [Chrome docs](https://developer.chrome.com/blog/persistent-permissions-for-the-file-system-access-api), access lasts until the last tab of the origin is closed, so a refresh restores without a prompt. After that, `requestPermission()` on a stored handle needs a click, and Chrome 122+ offers "Allow on every visit" in that prompt. Kimeru-MarkDown uses both: a silent restore when access is granted, the Reopen button otherwise.
 
 ## Verification
 
@@ -76,7 +76,7 @@ Tests are in `KimeruMD-WebApp/`: `src/app/session-restore.test.tsx` (the whole a
 | DR-SR-01.3 | By design: `RememberedWorkspace` in `session-store.ts` has no text, cursor or filter fields, and its records are validated on load |
 | DR-SR-01.4 | `session-restore.spec.ts` (every reload restores from IndexedDB) |
 | DR-SR-02.1, FR-SR-001 | `session-restore.test.tsx` "reopens the folder, the current file and the explorer layout without asking", "restores a collapsed explorer", "reopens a single file on its own"; `session-restore.spec.ts` "a reload restores…" |
-| DR-SR-02.2 | `session-restore.test.tsx` "offers Reopen when the browser needs permission again…"; `session-restore.spec.ts` "when the browser asks again, Reopen restores…" (permission answers simulated). The browser's real prompt is checked manually in Edge: open a real folder, close every KimeruMD tab, open KimeruMD again, click Reopen, and check the prompt offers "Allow on every visit"; after choosing it, reopening again restores without a click |
+| DR-SR-02.2 | `session-restore.test.tsx` "offers Reopen when the browser needs permission again…"; `session-restore.spec.ts` "when the browser asks again, Reopen restores…" (permission answers simulated). The browser's real prompt is checked manually in Edge: open a real folder, close every Kimeru-MarkDown tab, open Kimeru-MarkDown again, click Reopen, and check the prompt offers "Allow on every visit"; after choosing it, reopening again restores without a click |
 | FR-SR-002 | `session-restore.test.tsx` "keeps the start screen and the remembered workspace when permission is refused"; `session-restore.spec.ts` "a refused permission keeps…" |
 | DR-SR-02.3 | `session-restore.test.tsx` "forgets a folder that no longer exists, with a notice" |
 | DR-SR-02.4 | `session-restore.test.tsx` "opens the folder with no file when the current file is gone" |

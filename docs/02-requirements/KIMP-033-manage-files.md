@@ -2,7 +2,7 @@
 
 **Module:** Document Management · **Depends on:** KIMP-025, KIMP-031 · **Status:** Agreed
 
-Reorganising docs means creating folders, renaming files and deleting old ones without leaving KimeruMD.
+Reorganising docs means creating folders, renaming files and deleting old ones without leaving Kimeru-MarkDown.
 
 ## High-level requirements
 

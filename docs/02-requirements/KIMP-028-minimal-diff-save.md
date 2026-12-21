@@ -4,7 +4,7 @@
 
 Milkdown rebuilds the Markdown from its document model when saving, so untouched lines could come back reformatted (see Known risks in [tech-stack.md](../03-design/architecture/tech-stack.md#known-risks)).
 
-**Decided ([ADR-0002](../03-design/decisions/ADR-0002-crepe-and-markdown-style.md), amended by the foundation spike):** KimeruMD uses Milkdown's `preserveSource`. A block the user didn't edit keeps its original text, so there's no first-save restyle. A block the user edits is rewritten, and may be restyled to KimeruMD's fixed style (KIMP-018). *Content* is never changed: see HLR-MD-01.
+**Decided ([ADR-0002](../03-design/decisions/ADR-0002-crepe-and-markdown-style.md), amended by the foundation spike):** Kimeru-MarkDown uses Milkdown's `preserveSource`. A block the user didn't edit keeps its original text, so there's no first-save restyle. A block the user edits is rewritten, and may be restyled to Kimeru-MarkDown's fixed style (KIMP-018). *Content* is never changed: see HLR-MD-01.
 
 ## High-level requirements
 
@@ -33,7 +33,7 @@ Milkdown rebuilds the Markdown from its document model when saving, so untouched
   - **FR-MD-002** For every fixture: once the serialiser has written it in its normal form, opening and saving it again gives exactly the same text.
 - **DR-MD-03.2** Editing a block changes only that block's lines, in any file, whatever its style.
   - **FR-MD-003** Tests edit every block of each fixture in turn, and check that the diff touches only that block's lines. A reference definition may also go once the edited link that used it is inline and nothing else refers to it.
-- **DR-MD-03.3** New blocks, and new content in an edited block, are written in KimeruMD's fixed style (KIMP-018).
+- **DR-MD-03.3** New blocks, and new content in an edited block, are written in Kimeru-MarkDown's fixed style (KIMP-018).
 
 ### HLR-MD-04: Prove it on real files and record the approach
 

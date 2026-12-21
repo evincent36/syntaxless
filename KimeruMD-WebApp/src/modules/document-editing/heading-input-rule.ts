@@ -13,7 +13,7 @@ export const headingInputRule = $inputRule((ctx) =>
   })),
 )
 
-/** Replaces Milkdown's heading input rule with KimeruMD's. Call before the editor is created. */
+/** Replaces Milkdown's heading input rule with Kimeru-MarkDown's. Call before the editor is created. */
 export function replaceHeadingInputRule(editor: Editor): Editor {
   void editor.remove(wrapInHeadingInputRule)
   return editor.use(headingInputRule)

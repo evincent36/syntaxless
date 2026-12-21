@@ -22,7 +22,7 @@ Generation (serialisation) turns the editor's document back into Markdown text f
 
 ### HLR-GN-02: Use consistent, conventional syntax for new content
 
-- **DR-GN-02.1** KimeruMD writes one fixed style ([ADR-0002](../03-design/decisions/ADR-0002-crepe-and-markdown-style.md)), for new content and for blocks the user edits. Blocks that weren't edited keep their original text (KIMP-028). Where Milkdown knows an element's original marker (bullets, numbering, emphasis), it keeps it, also in an edited block, and so does a marker the user types (for example `* ` starting a list):
+- **DR-GN-02.1** Kimeru-MarkDown writes one fixed style ([ADR-0002](../03-design/decisions/ADR-0002-crepe-and-markdown-style.md)), for new content and for blocks the user edits. Blocks that weren't edited keep their original text (KIMP-028). Where Milkdown knows an element's original marker (bullets, numbering, emphasis), it keeps it, also in an edited block, and so does a marker the user types (for example `* ` starting a list):
 
   | Element | Fixed style |
   |---|---|

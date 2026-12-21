@@ -6,7 +6,7 @@
 
 ## Context
 
-KimeruMD keeps nothing between sessions except the theme choice ([ADR-0005](ADR-0005-remember-theme-choice.md)). A refresh, or closing and reopening the browser, sends the user back to the start screen to pick the repository folder and file again. KIMP-039 asks for the workspace to come back after both.
+Kimeru-MarkDown keeps nothing between sessions except the theme choice ([ADR-0005](ADR-0005-remember-theme-choice.md)). A refresh, or closing and reopening the browser, sends the user back to the start screen to pick the repository folder and file again. KIMP-039 asks for the workspace to come back after both.
 
 Browsers let a page store File System Access handles in IndexedDB (not `localStorage`, which only holds strings). A stored handle keeps its access until the last tab of the origin is closed; after that, `requestPermission()` needs a click, and Chrome and Edge (122+) offer "Allow on every visit" in that prompt ([Chrome docs](https://developer.chrome.com/blog/persistent-permissions-for-the-file-system-access-api)).
 
@@ -30,6 +30,6 @@ Document text, unsaved edits and the cursor position are still never stored. A r
 
 - `document-management/session-store.ts` owns the IndexedDB record. Other modules reach it only through the workspace context.
 - A refresh restores silently. After the browser was closed, the start screen offers "Reopen *name*", because the permission prompt needs a click.
-- If IndexedDB is blocked or fails, KimeruMD starts from the start screen as before.
+- If IndexedDB is blocked or fails, Kimeru-MarkDown starts from the start screen as before.
 - File > Close folder is added, so the user can return to an empty start screen and forget the workspace.
 - With two tabs on different folders, the last change wins.

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- KimeruMD icon: the Markdown "M↓" mark. Same geometry as scripts/make-icon.ps1, which makes favicon.ico. -->
+  <!-- Kimeru-MarkDown icon: the Markdown "M↓" mark. Same geometry as scripts/make-icon.ps1, which makes favicon.ico. -->
   <rect x="2" y="2" width="60" height="60" rx="14" fill="#1f1e1d"/>
   <g fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
     <path d="M12 46V18l8.5 15L29 18v28" stroke="#faf9f5"/>

@@ -1,5 +1,5 @@
 // Tables in a real browser (KIMP-011): inserting from the toolbar, typing in cells, Tab, and
-// Crepe's row and column handles with KimeruMD's No alignment and Delete table buttons. Each
+// Crepe's row and column handles with Kimeru-MarkDown's No alignment and Delete table buttons. Each
 // change is saved and the file compared in full.
 
 import { expect, type Page, test } from '@playwright/test'
@@ -87,7 +87,7 @@ test('typing in a cell, a pipe, and Tab in the last cell (DR-TA-02.1, FR-TA-001,
 
 test('the column handle sets alignment, including none (DR-TA-02.3, OQ-04)', async ({ page }) => {
   let group = await openHandle(page, 'Kind', 'column')
-  // Crepe's buttons: left, centre, right; then KimeruMD's No alignment.
+  // Crepe's buttons: left, centre, right; then Kimeru-MarkDown's No alignment.
   await group.locator('button').nth(1).click()
   expect(await saved(page)).toBe(
     withTable(['| Name | Kind |', '| - | :-: |', '| alpha | one |', '| beta | two |']),

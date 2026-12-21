@@ -56,7 +56,7 @@ Tests are in `KimeruMD-WebApp/`: `src/modules/markdown-processing/find-replace.t
 
 | Requirement | How |
 |---|---|
-| DR-FR-01.1 | `find-replace.spec.ts` "Ctrl+F opens the bar with the selected text…", "Ctrl+F in a code block opens KimeruMD's find bar…"; `app-menu.test.tsx` "Edit > Find and Replace…", "Ctrl+F, Ctrl+H, F3 and Shift+F3 work the find bar…"; `find-bar.test.tsx` "opens with the focus in the search field…" |
+| DR-FR-01.1 | `find-replace.spec.ts` "Ctrl+F opens the bar with the selected text…", "Ctrl+F in a code block opens Kimeru-MarkDown's find bar…"; `app-menu.test.tsx` "Edit > Find and Replace…", "Ctrl+F, Ctrl+H, F3 and Shift+F3 work the find bar…"; `find-bar.test.tsx` "opens with the focus in the search field…" |
 | FR-FR-001 | `find-bar.test.tsx` "opens with the focus in the search field, and counts…", "shows the toggles, No results…"; `find-replace.spec.ts` "Ctrl+F opens the bar…", "Enter, F3 and Shift+F3 step through the matches, scrolling to them…" |
 | FR-FR-002 | `find-bar.test.tsx` "steps with Enter and Shift+Enter, wrapping round…"; `find-replace.spec.ts` "Enter, F3 and Shift+F3 step through the matches…" |
 | FR-FR-003 | `find-replace.test.ts` "matching": case, whole word, regular expression, invalid pattern; `find-bar.test.tsx` "shows the toggles, No results and an invalid regular expression" |

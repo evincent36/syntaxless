@@ -1,6 +1,6 @@
-# KimeruMD
+# Kimeru-MarkDown
 
-A WYSIWYG Markdown editor for personal use: the user edits formatted content and KimeruMD writes the Markdown. Its main job is maintaining the Markdown files in software repositories (`CLAUDE.md`, `docs/`, `.claude/rules/`) while Claude Code edits the same files. So it works on a whole folder, expects files to change on disk underneath it, and must save without disturbing lines the user didn't edit, keeping Git diffs clean.
+A WYSIWYG Markdown editor for personal use: the user edits formatted content and Kimeru-MarkDown writes the Markdown. Its main job is maintaining the Markdown files in software repositories (`CLAUDE.md`, `docs/`, `.claude/rules/`) while Claude Code edits the same files. So it works on a whole folder, expects files to change on disk underneath it, and must save without disturbing lines the user didn't edit, keeping Git diffs clean.
 
 It's a client-side web app built with React, TypeScript, Vite and Milkdown. There is no backend, database or API. Files are read and written through the browser's File System Access API (Edge or Chrome).
 
@@ -28,7 +28,7 @@ Context is cleared before each feature, so start here:
 
 - Organise code by module (`KimeruMD-WebApp/src/modules/<module>/`): Document Management, Document Editing and Markdown Processing.
 - Use Milkdown's existing capabilities before writing custom editing or Markdown processing. Add custom processing only for a documented requirement Milkdown can't meet.
-- Never lose or change document content the user didn't edit. Blocks the user didn't edit keep their original text (Milkdown's `preserveSource`, ADR-0002); an edited block is rewritten in KimeruMD's fixed Markdown style, so a save changes only the edited blocks' lines. Any change to parsing, serialisation or editing needs a round-trip test.
+- Never lose or change document content the user didn't edit. Blocks the user didn't edit keep their original text (Milkdown's `preserveSource`, ADR-0002); an edited block is rewritten in Kimeru-MarkDown's fixed Markdown style, so a save changes only the edited blocks' lines. Any change to parsing, serialisation or editing needs a round-trip test.
 - The editor is Milkdown Crepe: configure Crepe's features before writing custom editor code.
 - Never silently overwrite a file that changed on disk since it was loaded.
 - Don't add a backend, a database, CQRS, repositories, an event bus or other server-style patterns.

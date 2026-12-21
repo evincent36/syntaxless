@@ -414,7 +414,7 @@ export function AppMenu({
           {content(
             <>
               {app('Keyboard shortcuts', 'keyboardShortcuts', { shortcut: 'keyboardShortcuts' })}
-              {app('About KimeruMD', 'about')}
+              {app('About Kimeru-MarkDown', 'about')}
             </>,
           )}
         </MenubarMenu>

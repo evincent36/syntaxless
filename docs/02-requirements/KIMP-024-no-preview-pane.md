@@ -2,7 +2,7 @@
 
 **Module:** Document Editing · **Depends on:** KIMP-005 · **Status:** Agreed
 
-KimeruMD has one editing surface. What you see is what's saved, so there's no split source-and-preview view.
+Kimeru-MarkDown has one editing surface. What you see is what's saved, so there's no split source-and-preview view.
 
 ## High-level requirements
 

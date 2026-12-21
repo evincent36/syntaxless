@@ -23,7 +23,7 @@ The explorer is the left panel showing the workspace's Markdown files as a tree.
   - **FR-XP-002** `.git/` and `node_modules/` are never shown or scanned. `.gitignore` isn't read (OQ-02).
 - **DR-XP-01.3** Folders that contain no Markdown files at any depth are hidden.
   - **FR-XP-003** When a folder is opened, the workspace is scanned in the background for Markdown files. Until the scan finishes, folders are shown and a subtle progress indicator appears in the panel header.
-  - **FR-XP-004** Folders created in KimeruMD (KIMP-033) stay visible for the session even while empty.
+  - **FR-XP-004** Folders created in Kimeru-MarkDown (KIMP-033) stay visible for the session even while empty.
 - **DR-XP-01.4** Folders are listed first, then files, each sorted alphabetically (case-insensitive). Folders have a chevron and expand or collapse on click.
 - **DR-XP-01.5** The panel is on the left by default, can be resized by dragging its edge, and can be collapsed with a button in its header and `Ctrl+Shift+E` (and the View menu, once KIMP-006 adds it).
 
@@ -61,7 +61,7 @@ Tests are in `KimeruMD-WebApp/`: `src/modules/document-management/workspace-tree
 | DR-XP-01.2, FR-XP-001 | `workspace-tree.test.ts` "accepts .md and .markdown in any case", "shows only Markdown files, dot-folders that hold them" |
 | FR-XP-002 | `workspace-tree.test.ts` "never shows .git or node_modules"; `App.test.tsx` tree contents |
 | DR-XP-01.3, FR-XP-003 | `workspace-tree.test.ts` "no empty folders", "lists the top level before the scan". The progress spinner is checked manually: open a large repository and watch the header while it scans |
-| FR-XP-004 | Delivered and tested with KIMP-033 DR-MF-01.2 (folders created in KimeruMD) |
+| FR-XP-004 | Delivered and tested with KIMP-033 DR-MF-01.2 (folders created in Kimeru-MarkDown) |
 | DR-XP-01.4 | `workspace-tree.test.ts` sorting; `App.test.tsx` "expands and collapses folders on click" |
 | DR-XP-01.5 | `App.test.tsx` "collapses and shows the explorer", "resizes the explorer from its edge". The View menu entry comes with KIMP-006 |
 | DR-XP-02.1 | `App.test.tsx` "opens a clicked file", "saves the current file before switching"; `workspace.spec.ts` "switching files saves the edited file first". The timed autosave is KIMP-031 |

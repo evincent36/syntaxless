@@ -125,7 +125,7 @@ describe('Editor: WYSIWYG editing (KIMP-005)', () => {
     })
   })
 
-  it("doesn't show Crepe's top bar: KimeruMD's formatting toolbar replaces it (KIMP-007, ADR-0004)", async () => {
+  it("doesn't show Crepe's top bar: Kimeru-MarkDown's formatting toolbar replaces it (KIMP-007, ADR-0004)", async () => {
     const { view } = await renderEditor('Text\n')
     expect(view.container.querySelector('.milkdown-top-bar')).toBeNull()
   })

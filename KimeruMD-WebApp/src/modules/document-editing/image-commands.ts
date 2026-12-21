@@ -13,7 +13,7 @@ import { iconMarkup } from './dom-buttons'
 // caption button that writes the image title. This file adds what it doesn't have:
 // - Workspace images: the editor is given an `EditorImages` service by document-management, which
 //   reads relative paths from the folder, lists its image files and saves pasted images.
-// - KimeruMD's image dialog (image-dialog.tsx) for inserting and editing, opened by the toolbar's
+// - Kimeru-MarkDown's image dialog (image-dialog.tsx) for inserting and editing, opened by the toolbar's
 //   Image button, the slash menu's Image item and an Edit button on the image (DR-IM-02.1, DR-IM-02.2).
 // - Edit and Remove buttons on the image's toolbar. Crepe has no way to add buttons there, so
 //   they are added to its DOM, as the table buttons are.

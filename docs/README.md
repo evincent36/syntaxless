@@ -1,8 +1,8 @@
-# KimeruMD Documentation
+# Kimeru-MarkDown Documentation
 
 | I want to know… | Look in |
 |---|---|
-| Why KimeruMD exists, the feature list and each feature's status | [`01-product/project-scope.md`](01-product/project-scope.md) |
+| Why Kimeru-MarkDown exists, the feature list and each feature's status | [`01-product/project-scope.md`](01-product/project-scope.md) |
 | What a feature must do | `02-requirements/KIMP-nnn-short-name.md`, e.g. [KIMP-001](02-requirements/KIMP-001-create-document.md) |
 | What a term means | [`glossary.md`](glossary.md) |
 | The tech stack and architecture | [`03-design/architecture/tech-stack.md`](03-design/architecture/tech-stack.md) |

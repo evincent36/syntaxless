@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { cursorAt, press, replaceLines, typeText, withDocument } from './test-helpers'
 
 // Blockquotes and horizontal rules (KIMP-015): Milkdown's blockquote keymap and input rule,
-// KimeruMD's rule input rule (rule-input-rule.ts), and a save that changes only what was edited.
+// Kimeru-MarkDown's rule input rule (rule-input-rule.ts), and a save that changes only what was edited.
 
 const DOC = [
   'Intro paragraph.',
