@@ -1,5 +1,5 @@
 import { type KeyboardEvent, useRef, useState } from 'react'
-import { PanelRightClose } from 'lucide-react'
+import { X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import type { OutlineState } from './outline'
@@ -55,14 +55,17 @@ export function OutlinePanel({ outline, onSelect, onCollapse, collapseTitle }: O
     >
       <div className="flex h-12 shrink-0 items-center gap-1 pr-2 pl-4">
         <span className="min-w-0 flex-1 truncate text-base">Outline</span>
+        {/* As the close button of Word's Navigation pane: a thin cross in a square that greys on
+            hover. The collapsed strip's Show button and View > Outline bring the panel back. */}
         <Button
           variant="ghost"
-          size="icon-xs"
+          size="icon"
           aria-label="Collapse outline"
           title={collapseTitle}
           onClick={onCollapse}
+          className="size-8 rounded-[2px] text-foreground/80 hover:bg-accent hover:text-foreground"
         >
-          <PanelRightClose />
+          <X strokeWidth={1.5} className="size-5" />
         </Button>
       </div>
       {outline && headings.length === 0 && (
