@@ -20,8 +20,8 @@ import {
   FolderOpen,
   FolderSearch,
   Loader2,
-  PanelLeftClose,
   Pencil,
+  X,
   Search,
   Trash2,
 } from 'lucide-react'
@@ -610,7 +610,8 @@ export function Explorer({ onCollapse, request = null }: ExplorerProps) {
           <>
             <Button
               variant="ghost"
-              size="icon-xs"
+              size="icon"
+              className={HEADER_BUTTON}
               aria-label="New file"
               title="New file (Alt+N)"
               onClick={() => startCreate('file')}
@@ -619,7 +620,8 @@ export function Explorer({ onCollapse, request = null }: ExplorerProps) {
             </Button>
             <Button
               variant="ghost"
-              size="icon-xs"
+              size="icon"
+              className={HEADER_BUTTON}
               aria-label="New folder"
               title="New folder (Alt+Shift+N)"
               onClick={() => startCreate('folder')}
@@ -631,7 +633,8 @@ export function Explorer({ onCollapse, request = null }: ExplorerProps) {
         {folder && workspace.canOpenFolder && (
           <Button
             variant="ghost"
-            size="icon-xs"
+            size="icon"
+            className={HEADER_BUTTON}
             aria-label="Open another folder"
             title="Open another folder"
             onClick={() => void workspace.openFolder()}
@@ -641,12 +644,13 @@ export function Explorer({ onCollapse, request = null }: ExplorerProps) {
         )}
         <Button
           variant="ghost"
-          size="icon-xs"
+          size="icon"
+          className={HEADER_BUTTON}
           aria-label="Collapse explorer"
           title={`Collapse explorer (${shortcutLabel(workspaceShortcuts.toggleExplorer)})`}
           onClick={onCollapse}
         >
-          <PanelLeftClose />
+          <X strokeWidth={1.5} className="size-5" />
         </Button>
       </div>
 
@@ -848,6 +852,10 @@ export function Explorer({ onCollapse, request = null }: ExplorerProps) {
 }
 
 /** Pixels of indent per tree level. */
+/** The header's buttons, as Word's Navigation pane: squares that grey on hover. */
+const HEADER_BUTTON =
+  'size-8 rounded-[2px] text-foreground/80 hover:bg-accent hover:text-foreground'
+
 const INDENT = 16
 
 /**

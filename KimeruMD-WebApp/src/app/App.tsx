@@ -1,5 +1,5 @@
 import { type RefObject, useEffect, useMemo, useRef, useState } from 'react'
-import { PanelLeftOpen, TableOfContents } from 'lucide-react'
+import { FolderTree, TableOfContents } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   Editor,
@@ -311,14 +311,16 @@ function Shell({ editors }: { editors: RefObject<Map<number, EditorHandle>> }) {
           </>
         ) : (
           <div className="flex shrink-0 flex-col items-center border-r bg-pane p-1.5">
+            {/* Like the explorer's close button: a thin icon in a square that greys on hover. */}
             <Button
               variant="ghost"
-              size="icon-xs"
+              size="icon"
               aria-label="Show explorer"
               title={`Show explorer (${shortcutLabel(shortcuts.toggleExplorer)})`}
               onClick={() => setExplorerOpen(true)}
+              className="size-8 rounded-[2px] text-foreground/80 hover:bg-accent hover:text-foreground"
             >
-              <PanelLeftOpen />
+              <FolderTree strokeWidth={1.5} className="size-5" />
             </Button>
           </div>
         )}
