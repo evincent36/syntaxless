@@ -308,7 +308,8 @@
   --crepe-color-surface-low: var(--muted);
   --crepe-color-on-surface: var(--foreground);
   --crepe-color-on-surface-variant: var(--muted-foreground);
-  --crepe-color-outline: var(--ring);
+  /* A neutral grey in Crepe's theme: block handles, table borders, toolbar icons. */
+  --crepe-color-outline: var(--muted-foreground);
   --crepe-color-primary: var(--primary);
   --crepe-color-secondary: var(--secondary);
   --crepe-color-on-secondary: var(--secondary-foreground);
@@ -378,6 +379,19 @@
 .kimeru-editor .milkdown .ProseMirror h6 {
   font-size: 1.03125rem;
   color: var(--muted-foreground);
+}
+
+/* List numbers, bullets and task boxes in the text colour, as Word shows them. */
+.kimeru-editor .milkdown .milkdown-list-item-block li .label-wrapper {
+  color: var(--foreground);
+}
+.kimeru-editor .milkdown .milkdown-list-item-block li .label-wrapper svg {
+  fill: var(--foreground);
+}
+
+/* A blockquote's bar in neutral grey; Crepe draws it in the (blue) selection colour. */
+.kimeru-editor .milkdown .ProseMirror blockquote::before {
+  background: color-mix(in oklch, var(--muted-foreground) 45%, transparent);
 }
 
 /* Inline code as a quiet pill on the muted surface. */
