@@ -126,7 +126,7 @@ export function TabStrip({ request = null, onClickActivated }: TabStripProps) {
           ref={stripRef}
           role="tablist"
           aria-label="Open files"
-          className="flex h-9 shrink-0 overflow-x-auto border-b bg-sidebar"
+          className="flex h-9 shrink-0 gap-0.5 overflow-x-auto border-b bg-sidebar px-1.5"
         >
           {tabs.map((tab, index) => {
             const active = tab.id === activeTabId
@@ -159,14 +159,16 @@ export function TabStrip({ request = null, onClickActivated }: TabStripProps) {
                       void close([tab.id])
                     }}
                     onKeyDown={(event) => onKeyDown(event, tab, index)}
+                    // As Word's tabs (the Navigation pane's Headings and Pages): plain text, a light
+                    // hover, and the active tab in Word blue with a blue underline.
                     className={cn(
-                      'group/tab relative flex max-w-56 min-w-0 shrink-0 cursor-pointer items-center gap-1.5 border-r pr-1 pl-3 text-[13px] text-muted-foreground outline-none select-none hover:bg-sidebar-accent/60 focus-visible:ring-1 focus-visible:ring-sidebar-ring focus-visible:ring-inset',
+                      'group/tab relative flex max-w-56 min-w-0 shrink-0 cursor-pointer items-center gap-1.5 pr-1 pl-3 text-[13px] text-foreground/80 outline-none select-none hover:bg-accent focus-visible:ring-1 focus-visible:ring-sidebar-ring focus-visible:ring-inset',
                       active &&
-                        'bg-background text-foreground after:absolute after:inset-x-0 after:-bottom-px after:h-px after:bg-background',
+                        'text-primary after:absolute after:inset-x-3 after:bottom-0 after:h-[3px] after:rounded-full after:bg-primary',
                     )}
                   >
                     <MarkdownIcon className="size-3.5 shrink-0 text-file-markdown" />
-                    <span className={cn('truncate', tab.preview && 'italic')}>{tab.name}</span>
+                    <span className={cn('truncate', tab.preview && 'pr-0.5 italic')}>{tab.name}</span>
                     {tab.warning && (
                       <TriangleAlert
                         role="img"
@@ -183,7 +185,7 @@ export function TabStrip({ request = null, onClickActivated }: TabStripProps) {
                         event.stopPropagation()
                         void close([tab.id])
                       }}
-                      className="relative flex size-5 shrink-0 items-center justify-center rounded-sm hover:bg-sidebar-accent"
+                      className="relative flex size-5 shrink-0 items-center justify-center rounded-[2px] text-foreground/80 hover:bg-sidebar-accent"
                     >
                       {/* FR-TS-003: a dot while edits are unsaved; the close cross on hover. */}
                       {tab.edited && (
