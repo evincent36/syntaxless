@@ -13,7 +13,7 @@
 
 ### HLR-HD-01: Show and edit headings and paragraphs
 
-- **DR-HD-01.1** Headings level 1 to 6 are shown with distinct sizes. Paragraphs are shown as body text.
+- **DR-HD-01.1** Headings level 1 to 6 are shown with distinct sizes. Paragraphs are shown as body text. Headings follow Word's built-in heading styles (regular weight in dark blue, Aptos, Heading 4 and 6 italic, Heading 6 grey), except that levels 4 to 6 stay a little larger than body text.
 - **DR-HD-01.2** Hard line breaks inside a paragraph (two trailing spaces or a backslash) are shown as line breaks and kept on save.
   - **FR-HD-001** Shift+Enter inserts a hard line break.
 - **DR-HD-01.3** Headings are written in ATX style (`## Heading`). Setext headings and closing `#`s in an existing file may be normalised when the heading is edited (KIMP-018, KIMP-028). Heading text is never changed.
