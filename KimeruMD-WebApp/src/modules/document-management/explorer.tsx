@@ -567,7 +567,6 @@ export function Explorer({ onCollapse, request = null }: ExplorerProps) {
   /** The row where a new file or folder's name is typed, at the top of its folder. */
   const newItemRow = (depth: number): ReactNode => {
     const isFile = editing?.mode === 'new-file'
-    const Icon = isFile ? MarkdownIcon : Folder
     return (
       <div
         key="new-item"
@@ -578,12 +577,12 @@ export function Explorer({ onCollapse, request = null }: ExplorerProps) {
         className="relative flex min-h-[30px] items-start gap-2 py-0.5 pr-2 text-sm"
       >
         <IndentGuides depth={depth} />
-        <Icon
-          className={cn(
-            'mt-2 size-4 shrink-0',
-            isFile ? 'text-file-markdown' : 'text-muted-foreground',
-          )}
-        />
+        <span aria-hidden className="mt-2 size-4 shrink-0" />
+        {isFile ? (
+          <MarkdownIcon className="mt-2 shrink-0 text-file-markdown" />
+        ) : (
+          <FolderIcon open={false} className="mt-2" />
+        )}
         {nameInput(isFile ? 'New file name' : 'New folder name')}
       </div>
     )
@@ -752,13 +751,20 @@ export function Explorer({ onCollapse, request = null }: ExplorerProps) {
                       >
                         <IndentGuides depth={row.depth} />
                         {isFolder ? (
-                          open ? (
-                            <ChevronDown className="size-4 shrink-0 text-muted-foreground" />
-                          ) : (
-                            <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
-                          )
+                          <>
+                            {open ? (
+                              <ChevronDown className="size-4 shrink-0 text-muted-foreground" />
+                            ) : (
+                              <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
+                            )}
+                            <FolderIcon open={open} />
+                          </>
                         ) : (
-                          <MarkdownIcon className="shrink-0 text-file-markdown" />
+                          <>
+                            {/* Where a folder has its chevron, so icons line up at each level. */}
+                            <span aria-hidden className="size-4 shrink-0" />
+                            <MarkdownIcon className="shrink-0 text-file-markdown" />
+                          </>
                         )}
                         {renaming ? (
                           nameInput('New name')
@@ -843,6 +849,14 @@ export function Explorer({ onCollapse, request = null }: ExplorerProps) {
 
 /** Pixels of indent per tree level. */
 const INDENT = 16
+
+/** A folder, amber as Windows shows them: open while the folder is expanded. */
+function FolderIcon({ open, className }: { open: boolean; className?: string }) {
+  const Icon = open ? FolderOpen : Folder
+  return (
+    <Icon aria-hidden className={cn('size-4 shrink-0 fill-folder-fill text-folder', className)} />
+  )
+}
 
 /** Faint vertical lines down each level a row is nested in, as in the Claude Code explorer. */
 function IndentGuides({ depth }: { depth: number }) {

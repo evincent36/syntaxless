@@ -9,6 +9,8 @@
   --font-sans: 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, sans-serif;
   --font-mono: 'Cascadia Mono', 'Cascadia Code', Consolas, Menlo, ui-monospace, monospace;
   --color-file-markdown: var(--file-markdown);
+  --color-folder: var(--folder);
+  --color-folder-fill: var(--folder-fill);
   --color-canvas: var(--canvas);
   --color-pane: var(--pane);
   --color-pane-selected: var(--pane-selected);
@@ -99,6 +101,9 @@
   --ribbon: #ffffff;
   --ribbon-shadow: 0 1px 2px rgb(0 0 0 / 12%);
   --file-markdown: #185abd;
+  /* Folders in the explorer: amber, as Windows shows them. */
+  --folder: #d4922a;
+  --folder-fill: #f8d775;
 
   /* Code block highlighting (KIMP-036 DR-SH-01.3). */
   --code-keyword: #8a3ffc;
@@ -151,6 +156,8 @@
   --ribbon: #2b2b2b;
   --ribbon-shadow: 0 1px 2px rgb(0 0 0 / 50%);
   --file-markdown: #479ef5;
+  --folder: #e0a640;
+  --folder-fill: #8a6a2c;
 
   --code-keyword: #c4a2ff;
   --code-string: #9fd08a;
