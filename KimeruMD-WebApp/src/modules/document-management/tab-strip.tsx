@@ -4,7 +4,7 @@
 // asks before closing (DR-TS-03.2).
 
 import { type DragEvent, type KeyboardEvent, useRef, useState } from 'react'
-import { FileText, TriangleAlert, X } from 'lucide-react'
+import { TriangleAlert, X } from 'lucide-react'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -23,6 +23,7 @@ import {
   ContextMenuTrigger,
 } from '@/components/ui/context-menu'
 import { shortcutLabel } from '@/lib/shortcut'
+import { MarkdownIcon } from './markdown-icon'
 import { cn } from '@/lib/utils'
 import { workspaceShortcuts } from './shortcuts'
 import {
@@ -164,7 +165,7 @@ export function TabStrip({ request = null, onClickActivated }: TabStripProps) {
                         'bg-background text-foreground after:absolute after:inset-x-0 after:-bottom-px after:h-px after:bg-background',
                     )}
                   >
-                    <FileText className="size-3.5 shrink-0 text-file-markdown" />
+                    <MarkdownIcon className="size-3.5 shrink-0 text-file-markdown" />
                     <span className={cn('truncate', tab.preview && 'italic')}>{tab.name}</span>
                     {tab.warning && (
                       <TriangleAlert

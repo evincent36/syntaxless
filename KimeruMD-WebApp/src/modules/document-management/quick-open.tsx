@@ -1,10 +1,10 @@
 import { type KeyboardEvent, useEffect, useMemo, useRef, useState } from 'react'
-import { FileText } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { EXPLORER_TREE_ID } from './explorer'
 import { emptyQueryPaths, type QuickOpenMatch, searchPaths } from './quick-open-match'
 import { useWorkspace } from './workspace'
+import { MarkdownIcon } from './markdown-icon'
 import type { TreeNode } from './workspace-tree'
 
 // Quick open (KIMP-034): find a workspace file by name and open it.
@@ -203,7 +203,7 @@ function ResultRow({ id, top, position, count, match, active, onPoint, onChoose 
         active && 'bg-accent text-accent-foreground',
       )}
     >
-      <FileText className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+      <MarkdownIcon className="shrink-0 text-file-markdown" />
       <span className="shrink-0 truncate">
         <Highlighted text={path} from={nameStart} to={path.length} positions={positions} />
       </span>
