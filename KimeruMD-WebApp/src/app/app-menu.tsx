@@ -20,6 +20,10 @@ import { type ExplorerRequest, useWorkspace } from '@/modules/document-managemen
 import { type ShortcutName, shortcuts } from './shortcuts'
 import { type ThemePreference, themePreferences } from './theme'
 
+// The menus look like Word's ribbon tabs: plain text, a light hover, and a blue underline under
+// the open one.
+const RIBBON_TAB =
+  'relative h-8 rounded-[4px] px-2.5 py-0 text-[15px] font-normal hover:bg-accent aria-expanded:bg-transparent aria-expanded:hover:bg-accent after:absolute after:inset-x-2.5 after:bottom-0.5 after:h-[3px] after:rounded-full after:bg-primary after:opacity-0 aria-expanded:after:opacity-100'
 const themeLabels: Record<ThemePreference, string> = {
   system: 'System',
   light: 'Light',
@@ -250,7 +254,7 @@ export function AppMenu({
       <Menubar
         ref={menuBarRef}
         aria-label="Menu bar"
-        className="h-9 rounded-none border-x-0 border-t-0 bg-sidebar px-1.5 shadow-none"
+        className="h-10 gap-1 rounded-none border-0 bg-sidebar px-1.5 shadow-none"
         onValueChange={(value) => {
           if (value) setEditor(editorRef.current?.commandState() ?? null)
         }}
@@ -263,7 +267,7 @@ export function AppMenu({
         }}
       >
         <MenubarMenu value="file">
-          <MenubarTrigger>File</MenubarTrigger>
+          <MenubarTrigger className={RIBBON_TAB}>File</MenubarTrigger>
           {content(
             <>
               {app('New file', 'newFile', {
@@ -296,7 +300,7 @@ export function AppMenu({
         </MenubarMenu>
 
         <MenubarMenu value="edit">
-          <MenubarTrigger>Edit</MenubarTrigger>
+          <MenubarTrigger className={RIBBON_TAB}>Edit</MenubarTrigger>
           {content(
             <>
               {command('Undo', 'undo', 'undo')}
@@ -321,7 +325,7 @@ export function AppMenu({
         </MenubarMenu>
 
         <MenubarMenu value="format">
-          <MenubarTrigger>Format</MenubarTrigger>
+          <MenubarTrigger className={RIBBON_TAB}>Format</MenubarTrigger>
           {content(
             <>
               {command('Bold', 'bold', 'bold')}
@@ -343,7 +347,7 @@ export function AppMenu({
         </MenubarMenu>
 
         <MenubarMenu value="insert">
-          <MenubarTrigger>Insert</MenubarTrigger>
+          <MenubarTrigger className={RIBBON_TAB}>Insert</MenubarTrigger>
           {content(
             <>
               {command('Link…', 'link', 'link')}
@@ -360,7 +364,7 @@ export function AppMenu({
         </MenubarMenu>
 
         <MenubarMenu value="view">
-          <MenubarTrigger>View</MenubarTrigger>
+          <MenubarTrigger className={RIBBON_TAB}>View</MenubarTrigger>
           {content(
             <>
               {app('Explorer', 'toggleExplorer', {
@@ -410,7 +414,7 @@ export function AppMenu({
         </MenubarMenu>
 
         <MenubarMenu value="help">
-          <MenubarTrigger>Help</MenubarTrigger>
+          <MenubarTrigger className={RIBBON_TAB}>Help</MenubarTrigger>
           {content(
             <>
               {app('Keyboard shortcuts', 'keyboardShortcuts', { shortcut: 'keyboardShortcuts' })}
