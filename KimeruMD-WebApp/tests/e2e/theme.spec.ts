@@ -4,8 +4,8 @@
 import { expect, type Page, test } from '@playwright/test'
 
 const html = (page: Page) => page.locator('html')
-const DARK_BACKGROUND = 'rgb(38, 38, 36)' // --background in the dark theme
-const LIGHT_BACKGROUND = 'rgb(250, 249, 245)'
+const DARK_BACKGROUND = 'rgb(41, 41, 41)' // --background in the dark theme
+const LIGHT_BACKGROUND = 'rgb(255, 255, 255)'
 
 test.use({ colorScheme: 'dark' })
 

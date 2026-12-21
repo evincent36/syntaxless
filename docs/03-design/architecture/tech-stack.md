@@ -15,7 +15,7 @@ The application follows a modular frontend architecture, prioritizing simplicity
 - **Editor Engine:** ProseMirror (provided through Milkdown)
 - **Markdown Processing:** Remark ecosystem (provided through Milkdown)
 - **UI Components:** shadcn/ui (the packages a shadcn component installs are approved along with it)
-- **Styling:** Tailwind CSS. The look follows the Claude Code desktop app: warm neutral colours as CSS variables in `src/index.css`, light or dark from View > Theme, System (the OS setting) by default (KIMP-038), and the system UI font
+- **Styling:** Tailwind CSS. The colours follow Microsoft Word (grey chrome around a white page, Word blue as the primary colour, and Word's dark mode for the dark theme) as CSS variables in `src/index.css`, light or dark from View > Theme, System (the OS setting) by default (KIMP-038), and the system UI font
 - **Icons:** Lucide React
 - **State Management:** React state and hooks
 - **Unit Testing:** Vitest
