@@ -38,7 +38,7 @@ export function NavigationButtons() {
       disabled={!enabled}
       onMouseDown={keepFocus}
       onClick={run}
-      className="rounded-md text-muted-foreground hover:text-foreground"
+      className="rounded-[4px] text-foreground/80 hover:bg-accent hover:text-foreground"
     >
       <Icon aria-hidden />
     </Button>

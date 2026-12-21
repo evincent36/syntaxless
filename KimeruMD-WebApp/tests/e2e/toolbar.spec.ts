@@ -75,9 +75,9 @@ test.describe('with a file open', () => {
     await expect(properties).toBeVisible()
     const bar = await toolbar(page).boundingBox()
     expect(bar!.y + bar!.height).toBeLessThanOrEqual((await properties.boundingBox())!.y)
-    // Across the window, from the left edge, not only over the editor column.
-    expect(bar!.x).toBeLessThanOrEqual(1)
-    expect(bar!.width).toBeGreaterThanOrEqual(page.viewportSize()!.width - 1)
+    // Across the window, not only over the editor column: a card inset 6px, as Word's ribbon.
+    expect(bar!.x).toBeLessThanOrEqual(7)
+    expect(bar!.width).toBeGreaterThanOrEqual(page.viewportSize()!.width - 13)
   })
 
   test('a click keeps the focus and the selection in the editor (FR-TB-002, DR-TB-03.1)', async ({

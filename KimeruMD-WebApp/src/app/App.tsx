@@ -310,7 +310,7 @@ function Shell({ editors }: { editors: RefObject<Map<number, EditorHandle>> }) {
             />
           </>
         ) : (
-          <div className="flex shrink-0 flex-col items-center border-r bg-sidebar p-1.5">
+          <div className="flex shrink-0 flex-col items-center border-r bg-pane p-1.5">
             <Button
               variant="ghost"
               size="icon-xs"
@@ -413,7 +413,7 @@ function Shell({ editors }: { editors: RefObject<Map<number, EditorHandle>> }) {
             </div>
           </>
         ) : (
-          <div className="flex shrink-0 flex-col items-center border-l bg-sidebar p-1.5">
+          <div className="flex shrink-0 flex-col items-center border-l bg-pane p-1.5">
             <Button
               variant="ghost"
               size="icon-xs"

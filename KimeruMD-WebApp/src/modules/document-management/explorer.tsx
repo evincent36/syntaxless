@@ -16,7 +16,6 @@ import {
   ChevronDown,
   ChevronRight,
   FilePlus,
-  FileText,
   Folder,
   FolderOpen,
   FolderPlus,
@@ -36,6 +35,7 @@ import {
   ContextMenuTrigger,
 } from '@/components/ui/context-menu'
 import { Input } from '@/components/ui/input'
+import { MarkdownIcon } from './markdown-icon'
 import { shortcutLabel } from '@/lib/shortcut'
 import { cn } from '@/lib/utils'
 import { ConfirmDialog, type Confirmation, NameInput } from './explorer-editing'
@@ -567,7 +567,7 @@ export function Explorer({ onCollapse, request = null }: ExplorerProps) {
   /** The row where a new file or folder's name is typed, at the top of its folder. */
   const newItemRow = (depth: number): ReactNode => {
     const isFile = editing?.mode === 'new-file'
-    const Icon = isFile ? FileText : Folder
+    const Icon = isFile ? MarkdownIcon : Folder
     return (
       <div
         key="new-item"
@@ -594,10 +594,10 @@ export function Explorer({ onCollapse, request = null }: ExplorerProps) {
   return (
     <aside
       aria-label="Explorer"
-      className="flex h-full min-h-0 flex-col bg-sidebar text-sidebar-foreground"
+      className="flex h-full min-h-0 flex-col bg-pane text-sidebar-foreground"
     >
-      <div className="flex h-10 shrink-0 items-center gap-1 pr-2 pl-4">
-        <span className="min-w-0 flex-1 truncate text-[13px]" data-testid="explorer-title">
+      <div className="flex h-12 shrink-0 items-center gap-1 pr-2 pl-4">
+        <span className="min-w-0 flex-1 truncate text-base" data-testid="explorer-title">
           {title}
         </span>
         {scanning && (
@@ -669,8 +669,8 @@ export function Explorer({ onCollapse, request = null }: ExplorerProps) {
         </div>
       ) : (
         <>
-          <div className="relative shrink-0 px-2 pb-2">
-            <Search className="pointer-events-none absolute top-[calc(50%-4px)] left-5 size-4 -translate-y-1/2 text-muted-foreground" />
+          <div className="relative shrink-0 px-4 pb-3">
+            <Search className="pointer-events-none absolute top-[calc(50%-6px)] right-6 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               ref={filterRef}
               value={filter}
@@ -678,7 +678,7 @@ export function Explorer({ onCollapse, request = null }: ExplorerProps) {
               onKeyDown={onFilterKeyDown}
               placeholder="Filter files"
               aria-label="Filter files"
-              className="h-9 rounded-lg border-transparent bg-muted pl-9 text-sm shadow-none placeholder:text-muted-foreground focus-visible:border-ring dark:bg-muted"
+              className="h-8 rounded-[2px] border-input bg-background pr-8 pl-2.5 text-sm shadow-none placeholder:text-muted-foreground focus-visible:border-ring dark:bg-background"
             />
           </div>
           <ContextMenu>
@@ -742,10 +742,10 @@ export function Explorer({ onCollapse, request = null }: ExplorerProps) {
                         }}
                         style={{ paddingLeft: `${row.depth * INDENT + 8}px` }}
                         className={cn(
-                          'relative flex min-h-[30px] cursor-pointer items-center gap-2 rounded-lg pr-2 text-sm select-none hover:bg-sidebar-accent/60',
-                          current && 'bg-sidebar-accent text-sidebar-accent-foreground',
+                          'relative flex min-h-[30px] cursor-pointer items-center gap-2 rounded-[2px] pr-2 text-sm select-none hover:bg-accent',
+                          current && 'bg-pane-selected text-foreground hover:bg-pane-selected',
                           // FR-MV-001: the folder a drop moves into.
-                          target && 'bg-sidebar-accent/80 ring-1 ring-sidebar-ring ring-inset',
+                          target && 'bg-pane-selected ring-1 ring-sidebar-ring ring-inset',
                           index === cursorIndex &&
                             'group-focus-visible:ring-1 group-focus-visible:ring-sidebar-ring group-focus-visible:ring-inset',
                         )}
@@ -758,7 +758,7 @@ export function Explorer({ onCollapse, request = null }: ExplorerProps) {
                             <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
                           )
                         ) : (
-                          <FileText className="size-4 shrink-0 text-file-markdown" />
+                          <MarkdownIcon className="shrink-0 text-file-markdown" />
                         )}
                         {renaming ? (
                           nameInput('New name')

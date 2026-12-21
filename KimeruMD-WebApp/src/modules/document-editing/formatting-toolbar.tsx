@@ -114,74 +114,77 @@ export function FormattingToolbar({ state, onRun, leading }: FormattingToolbarPr
       disabled={!enabled(id)}
       onMouseDown={keepFocus}
       onClick={() => onRun(id)}
-      className="rounded-md text-muted-foreground hover:text-foreground aria-pressed:bg-accent aria-pressed:text-accent-foreground"
+      className="rounded-[4px] text-foreground/80 hover:bg-accent hover:text-foreground aria-pressed:bg-sidebar-accent aria-pressed:text-foreground aria-pressed:ring-1 aria-pressed:ring-input aria-pressed:ring-inset"
     >
       <Icon aria-hidden />
     </Button>
   )
 
   const [history, ...formatting] = buttonGroups
+  // A white card on the grey chrome, as Word's ribbon.
   return (
-    <div
-      role="toolbar"
-      aria-label="Formatting"
-      className="flex shrink-0 flex-wrap items-center gap-y-0.5 border-b bg-sidebar px-2 py-1"
-    >
-      {leading && (
+    <div className="shrink-0 bg-sidebar px-1.5 pb-1.5">
+      <div
+        role="toolbar"
+        aria-label="Formatting"
+        className="flex flex-wrap items-center gap-y-0.5 rounded-lg bg-ribbon px-2 py-1 shadow-[var(--ribbon-shadow)]"
+      >
+        {leading && (
+          <div className="flex items-center">
+            <div className="flex items-center gap-0.5">{leading}</div>
+            <Divider />
+          </div>
+        )}
+        <div className="flex items-center gap-0.5">{history.map(button)}</div>
         <div className="flex items-center">
-          <div className="flex items-center gap-0.5">{leading}</div>
           <Divider />
+          <Select
+            value={blockType}
+            disabled={!blockTypes.some(({ id }) => enabled(id))}
+            onValueChange={(id) => (chosen.current = id as EditorCommandId)}
+          >
+            <SelectTrigger
+              size="sm"
+              aria-label="Block type"
+              title="Block type"
+              className="w-32 rounded-[2px] border-input bg-background shadow-none dark:bg-background dark:hover:bg-background"
+            >
+              <SelectValue placeholder="Block type" />
+            </SelectTrigger>
+            <SelectContent
+              position="popper"
+              align="start"
+              onCloseAutoFocus={(event) => {
+                // Without a choice (Escape), the focus goes back to the dropdown's button.
+                const id = chosen.current
+                if (!id) return
+                chosen.current = null
+                event.preventDefault()
+                onRun(id)
+              }}
+            >
+              {blockTypes.map(({ id, label }) => (
+                <SelectItem
+                  key={id}
+                  value={id}
+                  // The current type stays enabled: the list opens with the focus on it, and
+                  // choosing it changes nothing.
+                  disabled={id !== blockType && !enabled(id)}
+                  title={tooltip(id, label)}
+                >
+                  {label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
-      )}
-      <div className="flex items-center gap-0.5">{history.map(button)}</div>
-      <div className="flex items-center">
-        <Divider />
-        <Select
-          value={blockType}
-          disabled={!blockTypes.some(({ id }) => enabled(id))}
-          onValueChange={(id) => (chosen.current = id as EditorCommandId)}
-        >
-          <SelectTrigger
-            size="sm"
-            aria-label="Block type"
-            title="Block type"
-            className="w-32 rounded-md border-transparent bg-transparent shadow-none hover:bg-accent dark:bg-transparent dark:hover:bg-accent"
-          >
-            <SelectValue placeholder="Block type" />
-          </SelectTrigger>
-          <SelectContent
-            position="popper"
-            align="start"
-            onCloseAutoFocus={(event) => {
-              // Without a choice (Escape), the focus goes back to the dropdown's button.
-              const id = chosen.current
-              if (!id) return
-              chosen.current = null
-              event.preventDefault()
-              onRun(id)
-            }}
-          >
-            {blockTypes.map(({ id, label }) => (
-              <SelectItem
-                key={id}
-                value={id}
-                // The current type stays enabled: the list opens with the focus on it, and
-                // choosing it changes nothing.
-                disabled={id !== blockType && !enabled(id)}
-                title={tooltip(id, label)}
-              >
-                {label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        {formatting.map((group) => (
+          <div key={group[0].id} className="flex items-center gap-0.5">
+            <Divider />
+            {group.map(button)}
+          </div>
+        ))}
       </div>
-      {formatting.map((group) => (
-        <div key={group[0].id} className="flex items-center gap-0.5">
-          <Divider />
-          {group.map(button)}
-        </div>
-      ))}
     </div>
   )
 }

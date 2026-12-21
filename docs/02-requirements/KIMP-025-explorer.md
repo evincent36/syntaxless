@@ -2,7 +2,7 @@
 
 **Module:** Document Management · **Depends on:** KIMP-002 · **Status:** Agreed
 
-The explorer is the left panel showing the workspace's Markdown files as a tree. It should look like the file panel in the Claude Code desktop app: see [tree_view.png](tree_view.png). Clicking a file, or settling on it with the arrow keys, opens it in the preview tab above the editor (KIMP-040); the tree highlights the active tab's file.
+The explorer is the left panel showing the workspace's Markdown files as a tree. Its tree follows the file panel in the Claude Code desktop app ([tree_view.png](tree_view.png)), styled like Word's Navigation pane: a near-white pane, a bordered search box, square-cornered rows with a light-blue selected row, and the Markdown mark as each file's icon. Clicking a file, or settling on it with the arrow keys, opens it in the preview tab above the editor (KIMP-040); the tree highlights the active tab's file.
 
 ## High-level requirements
 

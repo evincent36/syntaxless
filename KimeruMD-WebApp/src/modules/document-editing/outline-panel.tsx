@@ -51,10 +51,10 @@ export function OutlinePanel({ outline, onSelect, onCollapse, collapseTitle }: O
   return (
     <aside
       aria-label="Outline"
-      className="flex h-full min-h-0 flex-col bg-sidebar text-sidebar-foreground"
+      className="flex h-full min-h-0 flex-col bg-pane text-sidebar-foreground"
     >
-      <div className="flex h-10 shrink-0 items-center gap-1 pr-2 pl-4">
-        <span className="min-w-0 flex-1 truncate text-[13px]">Outline</span>
+      <div className="flex h-12 shrink-0 items-center gap-1 pr-2 pl-4">
+        <span className="min-w-0 flex-1 truncate text-base">Outline</span>
         <Button
           variant="ghost"
           size="icon-xs"
@@ -83,10 +83,8 @@ export function OutlinePanel({ outline, onSelect, onCollapse, collapseTitle }: O
                   onClick={() => onSelect(index)}
                   style={{ paddingLeft: 8 + (heading.level - topLevel) * 12 }}
                   className={cn(
-                    'block w-full cursor-pointer truncate rounded-lg py-1 pr-2 text-left text-sm outline-none select-none hover:bg-sidebar-accent/60 focus-visible:ring-2 focus-visible:ring-ring',
-                    index === current
-                      ? 'bg-sidebar-accent text-sidebar-accent-foreground'
-                      : 'text-muted-foreground',
+                    'block w-full cursor-pointer truncate rounded-[2px] py-1 pr-2 text-left text-sm text-foreground outline-none select-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring',
+                    index === current && 'bg-pane-selected hover:bg-pane-selected',
                   )}
                 >
                   {heading.text || ' '}
