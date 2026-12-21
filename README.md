@@ -23,6 +23,12 @@ npm run test       # unit and component tests
 npm run test:e2e   # Playwright
 ```
 
+### Starting from the desktop
+
+On Windows, double-click `Start-KimeruMD.cmd` in the repository root, or a desktop shortcut to it. It installs dependencies on the first run, starts the dev server on port 5173 in a minimised "KimeruMD server" window if it isn't already running, and opens KimeruMD in its own Edge window. Close the "KimeruMD server" window to stop the app.
+
+To make the shortcut, right-click `Start-KimeruMD.cmd` and choose **Show more options > Send to > Desktop (create shortcut)**. In the shortcut's properties, set **Run** to **Minimized** to hide the console window.
+
 ## Contributing
 
 See [`docs/04-development/workflow.md`](docs/04-development/workflow.md) for the branch, PR and CI workflow and the definition of done.
