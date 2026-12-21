@@ -27,7 +27,7 @@ npm run test:e2e   # Playwright
 
 On Windows, double-click `Start-KimeruMD.cmd` in the repository root, or a desktop shortcut to it. It installs dependencies on the first run, starts the dev server on port 5173 in a minimised "KimeruMD server" window if it isn't already running, and opens KimeruMD in its own Edge window. Close the "KimeruMD server" window to stop the app.
 
-To make the shortcut, right-click `Start-KimeruMD.cmd` and choose **Show more options > Send to > Desktop (create shortcut)**. In the shortcut's properties, set **Run** to **Minimized** to hide the console window.
+To make the shortcut, right-click `Start-KimeruMD.cmd` and choose **Show more options > Send to > Desktop (create shortcut)**. In the shortcut's properties, set **Run** to **Minimized** to hide the console window, and use **Change Icon** to pick `KimeruMD-WebApp/public/favicon.ico`. That file is made from `favicon.svg` by `KimeruMD-WebApp/scripts/make-icon.ps1`: change both together.
 
 ## Contributing
 
