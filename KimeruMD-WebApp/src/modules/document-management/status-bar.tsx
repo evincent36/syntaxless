@@ -20,8 +20,10 @@ export function StatusBar() {
   } = useWorkspace()
   const label = saveStatusLabels[status]
 
+  // As Word's status bar: the chrome's grey with no rule above, small dark-grey text, and flat
+  // buttons that grey on hover.
   return (
-    <footer className="flex h-7 shrink-0 items-center gap-3 border-t bg-sidebar px-3 text-xs text-muted-foreground">
+    <footer className="flex h-7 shrink-0 items-center gap-5 bg-sidebar px-3 text-xs text-foreground/75">
       <span className="min-w-0 flex-1 truncate" data-testid="file-path">
         {file?.path ?? ''}
       </span>
@@ -42,7 +44,12 @@ export function StatusBar() {
         </span>
       )}
       {file && accessNeeded && (
-        <Button variant="outline" size="xs" onClick={() => void grantAccess()}>
+        <Button
+          variant="ghost"
+          size="xs"
+          className="rounded-[2px] font-normal text-primary hover:bg-accent"
+          onClick={() => void grantAccess()}
+        >
           Grant access
         </Button>
       )}
@@ -50,6 +57,7 @@ export function StatusBar() {
         <Button
           variant="ghost"
           size="xs"
+          className="-mx-1.5 rounded-[2px] px-1.5 font-normal text-inherit hover:bg-accent"
           title={`Save a copy (${shortcutLabel(workspaceShortcuts.saveACopy)})`}
           onClick={() => void saveACopy()}
         >
