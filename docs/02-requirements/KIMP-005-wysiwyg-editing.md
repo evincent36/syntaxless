@@ -66,7 +66,7 @@ Tests are in `KimeruMD-WebApp/`: `src/modules/document-editing/editor.test.tsx` 
 | FR-WY-002 | `editor.test.tsx` "shows unsupported content as its text, never hidden" (HTML blocks, comments, inline HTML, `$` text). The labelled raw blocks are tested with KIMP-023 HLR-UC-02 |
 | DR-WY-01.2 | `round-trip.test.ts` "editing one block" (every edit is in the model and saves); `editing.spec.ts` tests save each edit and compare the file |
 | DR-WY-01.3 | `App.test.tsx` "shows an empty state in the editor area until a file is selected"; the start screen by KIMP-002's "offers Open folder and Open file…" |
-| DR-WY-02.1 | `editing.spec.ts` "typing, Enter and Backspace across blocks change only those lines", "a word selected with the mouse is replaced by typing", "cut removes the selection and puts it on the clipboard". An emptied paragraph is saved as `<br />`: [issue #1](https://github.com/evincent36/Kimeru-md/issues/1) |
+| DR-WY-02.1 | `editing.spec.ts` "typing, Enter and Backspace across blocks change only those lines", "a word selected with the mouse is replaced by typing", "cut removes the selection and puts it on the clipboard". An empty paragraph saves nothing (KIMP-018 DR-GN-02.4) |
 | FR-WY-003 | `editing.spec.ts` "pasting from another app keeps formatting; Ctrl+Shift+V pastes plain text" |
 | FR-WY-004 | `editing.spec.ts` "copying puts Markdown and HTML on the clipboard", "copying unformatted text inside one paragraph gives just the text" |
 | DR-WY-02.2 | `editing.spec.ts` "Markdown typed as text converts as you type" (`## `, `- `) |

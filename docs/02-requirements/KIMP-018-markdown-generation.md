@@ -39,6 +39,9 @@ Generation (serialisation) turns the editor's document back into Markdown text f
 
 - **DR-GN-02.2** The fixed style is configured in one place in `markdown-processing`, and is covered by a test that generates every element.
 - **DR-GN-02.3** Paragraph text isn't wrapped at a fixed width. Lines stay as the user typed them.
+- **DR-GN-02.4** An empty paragraph is saved as nothing: only the usual blank line between the blocks around it, never a `<br />`. So it's gone when the file is next opened. An empty list item or blockquote keeps its marker. A `<br />` the user wrote in the file is kept as raw HTML (KIMP-023).
+  - Markdown has no empty task: one left empty is saved as `- [ ]`, which reads back as a bullet with the text `[ ]`, as on GitHub.
+  - Two lists with only an empty paragraph between them would join, so the second is written with another marker (`*`).
 
 ## Out of scope
 
@@ -53,9 +56,11 @@ Tests are in `KimeruMD-WebApp/src/modules/markdown-processing/` unless another f
 |---|---|
 | DR-GN-01.1, FR-GN-001 | `round-trip.test.ts` "parses back to the same document" (normal form) and "editing one block" (the generated Markdown parses back to the edited document) |
 | DR-GN-01.2 | `round-trip.test.ts` "escapes only where needed, and never inside code"; `markdown-style.test.ts` (`\*literal\*`) |
-| DR-GN-01.3 | By design: `markdown-config.ts` configures Milkdown's serialiser. The one custom rule (`keep-literals.ts`) is tested in `keep-literals.test.ts` |
+| DR-GN-01.3 | By design: `markdown-config.ts` configures Milkdown's serialiser. The custom rules are `keep-literals.ts`, tested in `keep-literals.test.ts`, and leaving out empty paragraphs (DR-GN-02.4) |
+| DR-GN-02.4 | `empty-paragraphs.test.ts`; `editing.spec.ts` "an empty paragraph left between two blocks saves nothing" |
 | DR-GN-02.1, DR-GN-02.2, DR-GN-02.3 | `markdown-style.test.ts` writes every element of new content and checks the output |
 
 ## Open questions
 
 - **OQ-01 Decided (2026-12-09):** use fixed styles, not the file's existing style.
+- **OQ-02 Decided (2026-12-10):** on save, an empty paragraph writes nothing ([issue #1](https://github.com/evincent36/Kimeru-md/issues/1)).

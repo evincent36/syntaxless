@@ -59,6 +59,22 @@ test('typing, Enter and Backspace across blocks change only those lines (DR-WY-0
   expect(await saved(page)).toBe(DOC.replace('Second paragraph.', 'Inserted.Second paragraph.'))
 })
 
+test('an empty paragraph left between two blocks saves nothing (KIMP-018 DR-GN-02.4)', async ({
+  page,
+}) => {
+  await paragraph(page, 'First paragraph.').click()
+  await page.keyboard.press('End')
+  await page.keyboard.press('Enter')
+  await page.keyboard.press('Enter')
+  expect(await saved(page)).toBe(DOC)
+  // They're still there to type in.
+  await page.keyboard.type('Typed.')
+  await expect(paragraph(page, 'Typed.')).toBeVisible()
+  await expect
+    .poll(async () => (await readFile(page, 'notes.md')).text)
+    .toBe(DOC.replace('First paragraph.\n', 'First paragraph.\n\nTyped.\n'))
+})
+
 test('a word selected with the mouse is replaced by typing (DR-WY-02.1)', async ({ page }) => {
   // Double-click the middle of the word "Last".
   const word = await paragraph(page, 'Last paragraph.').evaluate((p) => {

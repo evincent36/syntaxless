@@ -1,6 +1,17 @@
 import { type Editor, preserveSourceCtx, remarkStringifyOptionsCtx } from '@milkdown/kit/core'
-import { codeBlockSchema } from '@milkdown/kit/preset/commonmark'
-import { remarkGFMPlugin, tableCellSchema, tableHeaderSchema } from '@milkdown/kit/preset/gfm'
+import {
+  blockquoteSchema,
+  codeBlockSchema,
+  paragraphSchema,
+  remarkPreserveEmptyLinePlugin,
+} from '@milkdown/kit/preset/commonmark'
+import type { Node } from '@milkdown/kit/prose/model'
+import {
+  extendListItemSchemaForTask,
+  remarkGFMPlugin,
+  tableCellSchema,
+  tableHeaderSchema,
+} from '@milkdown/kit/preset/gfm'
 import { keepLiterals } from './keep-literals'
 
 // The one place that configures how Kimeru-MarkDown reads and writes Markdown (KIMP-018 DR-GN-02.2).
@@ -112,10 +123,67 @@ function keepInfoString(editor: Editor) {
   )
 }
 
+/**
+ * An empty paragraph is saved as nothing (KIMP-018 DR-GN-02.4). Milkdown writes it as `<br />`, and
+ * reads a `<br />` alone in a paragraph as an empty one; without its plugin it does neither, so a
+ * `<br />` in the file stays the user's HTML (KIMP-023). The empty paragraph itself is left out too,
+ * or it would add blank lines between its neighbours. The exception is a list item or a
+ * blockquote with nothing in it: remark throws on one with no blocks, so it keeps one empty
+ * paragraph, and is written as a bare `-` or `>`.
+ */
+function dropEmptyParagraphs(editor: Editor) {
+  void editor.remove(remarkPreserveEmptyLinePlugin)
+  const isEmptyParagraph = (node: Node) => node.type.name === 'paragraph' && !node.content.size
+  /** The one paragraph written for the empty list item or blockquote being written. */
+  let kept: Node | null = null
+  for (const schema of [extendListItemSchemaForTask, blockquoteSchema]) {
+    editor.config((ctx) =>
+      ctx.update(schema.key, (prev) => (schemaCtx) => {
+        const spec = prev(schemaCtx)
+        return {
+          ...spec,
+          toMarkdown: {
+            match: spec.toMarkdown.match,
+            runner: (state, node, ...rest) => {
+              if (!node.children.every(isEmptyParagraph)) {
+                spec.toMarkdown.runner(state, node, ...rest)
+                return
+              }
+              kept = node.firstChild
+              try {
+                spec.toMarkdown.runner(state, node.cut(0, node.firstChild!.nodeSize), ...rest)
+              } finally {
+                kept = null
+              }
+            },
+          },
+        }
+      }),
+    )
+  }
+  editor.config((ctx) =>
+    ctx.update(paragraphSchema.key, (prev) => (schemaCtx) => {
+      const spec = prev(schemaCtx)
+      return {
+        ...spec,
+        toMarkdown: {
+          match: spec.toMarkdown.match,
+          runner: (state, node, ...rest) => {
+            // The task list's writer reads `children`, which Milkdown leaves out when there are none.
+            if (node === kept) state.openNode('paragraph', undefined, { children: [] }).closeNode()
+            else if (!isEmptyParagraph(node)) spec.toMarkdown.runner(state, node, ...rest)
+          },
+        },
+      }
+    }),
+  )
+}
+
 /** Applies Kimeru-MarkDown's Markdown configuration to a Milkdown editor before it's created. */
 export function configureMarkdown(editor: Editor): Editor {
   noAlignmentByDefault(editor)
   keepInfoString(editor)
+  dropEmptyParagraphs(editor)
   return editor.config((ctx) => {
     ctx.set(preserveSourceCtx, true)
     ctx.update(remarkGFMPlugin.options.key, (prev) => ({ ...prev, ...tableStyle }))
