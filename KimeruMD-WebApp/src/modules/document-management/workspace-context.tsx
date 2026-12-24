@@ -1673,14 +1673,20 @@ export function WorkspaceProvider({ editors, children }: WorkspaceProviderProps)
         const fileName = nameOf(filePath)
         try {
           const handle = await (await parentFolder(root, filePath)).getFileHandle(fileName)
-          // A copy (when move isn't available) has a new modified time, but the same text.
-          const lastModified = tab.saved ? (await readDiskFile(handle)).lastModified : 0
+          // A copy (when move isn't available) has a new modified time, but the same text. If the
+          // text differs, another tool changed the file before the move: the old time stays, so the
+          // next check or save sees the change (KIMP-026) instead of overwriting it.
+          const disk = tab.saved ? await readDiskFile(handle) : null
+          const sameText = !!disk && decodeMarkdownFile(disk.bytes).text === tab.saved?.text
           updateTab(id, (current) => ({
             path: filePath,
             name: fileName,
             handle,
             file: current.file && { ...current.file, path: filePath, name: fileName, handle },
-            saved: current.saved && { ...current.saved, lastModified },
+            saved:
+              current.saved && disk && sameText
+                ? { ...current.saved, lastModified: disk.lastModified }
+                : current.saved,
           }))
         } catch (error) {
           setNotice({

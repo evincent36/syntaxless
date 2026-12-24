@@ -312,6 +312,20 @@ describe('rename (KIMP-033 HLR-MF-02)', () => {
     expect(fs.has('.claude/rules/frontend.md')).toBe(false)
   })
 
+  it('notices a change another tool made just before the rename (DR-MF-02.2, KIMP-026 DR-EC-02.1)', async () => {
+    const fs = await openWorkspace()
+    await openFile('CLAUDE.md', 'Claude')
+    fireEvent.keyDown(tree(), { key: 'F2' })
+    // Before the next check of the disk sees it.
+    fs.writeExternally('CLAUDE.md', '# Changed by another tool\n')
+    typeName('New name', 'AGENTS.md')
+    await waitFor(() => expect(item('AGENTS.md')).toHaveAttribute('aria-current', 'page'))
+    await waitFor(() => expect(editorText()).toContain('Changed by another tool'), {
+      timeout: CHECK_INTERVAL_MS + 2000,
+    })
+    expect(fs.read('AGENTS.md')).toBe('# Changed by another tool\n')
+  })
+
   it('renames the folder holding the current file, by copying when move() fails (DR-MF-02.2, DR-MF-02.3)', async () => {
     const fs = await openWorkspace()
     fs.moveSupport = 'files'

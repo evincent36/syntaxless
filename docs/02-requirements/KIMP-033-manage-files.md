@@ -50,7 +50,7 @@ Tests are in `KimeruMD-WebApp/`: `src/app/manage-files.test.tsx` (the whole app,
 | DR-MF-02.1 | `manage-files.test.tsx` "renames with F2 and Enter, and cancels with Escape", "renames from the context menu" |
 | FR-MF-001 | `manage-files.test.tsx` "asks before a Markdown file loses its extension" (cancel and confirm) |
 | FR-MF-002 | `manage-files.test.tsx` "rejects a name that exists, ignoring case, and changes nothing" |
-| DR-MF-02.2 | `manage-files.test.tsx` "saves the current file first, and keeps it open under its new name", "renames the folder holding the current file"; `manage-files.spec.ts` "F2 renames the current file, which stays open" |
+| DR-MF-02.2 | `manage-files.test.tsx` "saves the current file first, and keeps it open under its new name", "renames the folder holding the current file", "notices a change another tool made just before the rename"; `manage-files.spec.ts` "F2 renames the current file, which stays open" |
 | DR-MF-02.3 | `manage-files.test.ts` renaming with `move()` and by copy and delete (bytes kept exactly, case-only renames, folders when `move()` works only on files); `manage-files.spec.ts` "renames a folder with its non-Markdown files" |
 | FR-MF-003 | `manage-files.test.ts` "keeps the original and reports the partial copy"; `manage-files.test.tsx` "reports a partial folder copy and keeps the original" |
 | DR-MF-03.1 | `manage-files.test.tsx` "asks first, naming the file and warning there is no Recycle Bin"; `manage-files.spec.ts` "Delete asks…" |
