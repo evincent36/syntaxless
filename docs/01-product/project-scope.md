@@ -124,7 +124,7 @@ The Crepe round-trip spike isn't part of setup: it belongs to the Foundation fea
 
 The explorer panel is on the left, the editor in the middle and the outline panel on the right. Both panels can be collapsed. Open files are in tabs above the editor ([ADR-0007](../03-design/decisions/ADR-0007-open-files-in-tabs.md), KIMP-040): clicking a file in the explorer opens it in a reusable preview tab, and editing it or double-clicking keeps it open in a tab of its own.
 
-The explorer should look like the file panel in the Claude Code desktop app: see [`tree_view.png`](../02-requirements/tree_view.png). Its Git status badges (such as `M`) are out of scope, because a browser app can't read Git status.
+The explorer follows the file panel in the Claude Code desktop app, styled like Word's Navigation pane: [`tree_view.png`](../02-requirements/tree_view.png) shows how it looks in Kimeru-MarkDown. The desktop app's Git status badges (such as `M`) are out of scope, because a browser app can't read Git status.
 
 ## Future considerations
 

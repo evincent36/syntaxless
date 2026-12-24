@@ -7,7 +7,7 @@
 - If a check fails, don't commit: fix the failure or report it. "Commit without checks" skips them for a quick checkpoint, and the report says so.
 - While coding, run only a type check (`npx tsc --noEmit`). Leave the wider tests for the commit.
 - Every report says what ran and what didn't. Nothing unrun is described as verified.
-- Deferred work goes in a GitHub issue once the repo is on GitHub, or the feature's open questions until then.
+- Deferred work goes in a GitHub issue, or the feature's open questions.
 
 ## Definition of done
 

@@ -8,7 +8,7 @@
 
 The end-to-end tests start their own dev server on port 5174, so they don't use or depend on a dev server running on 5173 for normal work.
 
-Once the repo is on GitHub, CI (`.github/workflows/ci.yml`) runs every suite on each push to `main` and each pull request. Changes that only touch `docs/**` or `*.md` files don't trigger it.
+CI (`.github/workflows/ci.yml`) runs every suite on each push to `main` and each pull request. Changes that only touch `docs/**` or `*.md` files don't trigger it.
 
 ## Choosing what to run at commit
 
