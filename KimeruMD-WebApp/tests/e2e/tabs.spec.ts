@@ -1,4 +1,4 @@
-// Tabs (KIMP-040) in real Chromium: what jsdom can't show. The shortcuts reach Kimeru-MarkDown and not the
+// Tabs (KIMP-040) in real Chromium: what jsdom can't show. The shortcuts reach Syntaxless and not the
 // browser, hidden tabs keep their scroll and cursor, tabs drag with the mouse, and a reload brings
 // the tabs back from IndexedDB. Undo history per tab is in undo-redo.spec.ts.
 

@@ -38,7 +38,7 @@ Some blocks are hard to remove. A Mermaid block opens showing only its diagram (
 
 ## Verification
 
-Milkdown's block plugin selects the block under the handle when the handle is pressed, and ProseMirror's `deleteRange` removes parents a deletion empties. Kimeru-MarkDown adds the following:
+Milkdown's block plugin selects the block under the handle when the handle is pressed, and ProseMirror's `deleteRange` removes parents a deletion empties. Syntaxless adds the following:
 
 - **`document-editing/block-commands.ts`:** `deletableBlock` (which block, DR-DB-01.1), `deleteBlockCommand` (the menu reuses it through `editor-commands.ts`), its keymap from the shortcut map, and the two buttons. The buttons are added to Crepe's DOM, like the table and image buttons. A `MutationObserver` keeps each button in place, because Crepe draws these toolbars with Vue, which changes them without an editor transaction: the handle's first showing, and the preview toggle appearing once a diagram is drawn.
 - **`document-editing/dom-buttons.ts`:** the Lucide icon markup and the observer helper, shared with the table and image buttons.

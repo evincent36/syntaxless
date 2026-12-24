@@ -39,7 +39,7 @@ Reorganising a `docs/` tree means moving files between folders. KIMP-033 can cre
 
 ## Verification
 
-The explorer uses the browser's HTML drag and drop, as the tab strip does (KIMP-040 FR-TS-004), so no library is added. Kimeru-MarkDown adds the following:
+The explorer uses the browser's HTML drag and drop, as the tab strip does (KIMP-040 FR-TS-004), so no library is added. Syntaxless adds the following:
 
 - **`document-management/explorer.tsx`:** draggable rows; the drop target (a folder, a file's folder, or the top); the highlight; expanding a folder held under the drag; and the confirmation. A row puts only its own data type on the drag (`EXPLORER_DRAG_TYPE`), so the tree ignores other drags, and the editor ignores a row.
 - **`document-management/workspace-tree.ts`:** `canMoveInto`, the rule for which drops are allowed (FR-MV-001).
@@ -74,6 +74,6 @@ Tests are in `KimeruMD-WebApp/`:
 ## Open questions
 
 - **OQ-01 Decided (2026-12-12):** links aren't updated. The files' bytes move unchanged, so the move shows in Git as a rename. The confirmation warns that links aren't updated.
-- **OQ-02 Decided (2026-12-12):** every drop asks for confirmation, because a move can't be undone in Kimeru-MarkDown and drags are easy to make by accident.
+- **OQ-02 Decided (2026-12-12):** every drop asks for confirmation, because a move can't be undone in Syntaxless and drags are easy to make by accident.
 - **OQ-03 Decided (2026-12-12):** a name already used in the target folder refuses the move.
 - **OQ-04 Decided (2026-12-12):** dragging only. A keyboard way to move items may come later.

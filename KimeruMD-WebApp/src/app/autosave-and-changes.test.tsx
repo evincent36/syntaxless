@@ -219,20 +219,20 @@ describe('external changes (KIMP-026)', () => {
     const { fs, banner } = await conflict()
     fireEvent.click(banner.getByRole('button', { name: 'Save mine as a copy' }))
     await waitFor(() => expect(editorText()).toContain('Theirs'))
-    const copy = '.claude/rules/frontend.kimeru-conflict.md'
+    const copy = '.claude/rules/frontend.syntaxless-conflict.md'
     expect(fs.read(copy)).toBe(RULES.replace('paths:\n  - "src/**"', 'paths: []'))
     expect(fs.read(RULES_PATH)).toBe('# Theirs\n')
     expect(screen.getByText(`Your version was saved as ${copy}.`)).toBeInTheDocument()
-    await waitFor(() => expect(item('frontend.kimeru-conflict.md')).toBeInTheDocument())
+    await waitFor(() => expect(item('frontend.syntaxless-conflict.md')).toBeInTheDocument())
   })
 
   it('numbers a second conflict copy (FR-EC-008)', async () => {
     const { fs, banner } = await conflict()
-    fs.writeExternally('.claude/rules/frontend.kimeru-conflict.md', 'older copy')
+    fs.writeExternally('.claude/rules/frontend.syntaxless-conflict.md', 'older copy')
     fireEvent.click(banner.getByRole('button', { name: 'Save mine as a copy' }))
     await waitFor(() => expect(editorText()).toContain('Theirs'))
-    expect(fs.read('.claude/rules/frontend.kimeru-conflict-2.md')).toContain('paths: []')
-    expect(fs.read('.claude/rules/frontend.kimeru-conflict.md')).toBe('older copy')
+    expect(fs.read('.claude/rules/frontend.syntaxless-conflict-2.md')).toContain('paths: []')
+    expect(fs.read('.claude/rules/frontend.syntaxless-conflict.md')).toBe('older copy')
   })
 
   async function deleted() {

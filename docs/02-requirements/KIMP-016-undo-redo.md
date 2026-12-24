@@ -2,7 +2,7 @@
 
 **Module:** Document Editing · **Depends on:** KIMP-005, KIMP-026, KIMP-031 · **Status:** Agreed
 
-Undo and redo come from Milkdown's history plugin, which Crepe already includes. Kimeru-MarkDown adds the Undo and Redo buttons and keeps the history consistent with autosave, file switching and reloads.
+Undo and redo come from Milkdown's history plugin, which Crepe already includes. Syntaxless adds the Undo and Redo buttons and keeps the history consistent with autosave, file switching and reloads.
 
 ## High-level requirements
 

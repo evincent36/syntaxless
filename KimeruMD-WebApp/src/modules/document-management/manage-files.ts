@@ -189,7 +189,7 @@ export async function renameEntry(
   if (handle.name.toLowerCase() === newName.toLowerCase()) {
     // A change of case only. On Windows both names are the same entry, so copying `a.md` to `A.md`
     // and deleting `a.md` would delete the file. Go through a temporary name instead.
-    const temporary = `${handle.name}.kimeru-rename`
+    const temporary = `${handle.name}.syntaxless-rename`
     await moveStep(dir, handle, dir, temporary)
     const renamed = (await getEntry(dir, temporary, handle.kind)) as typeof handle
     await moveStep(dir, renamed, dir, newName)

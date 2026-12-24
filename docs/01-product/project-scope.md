@@ -1,16 +1,16 @@
-# Kimeru-MarkDown: Project Scope
+# Syntaxless: Project Scope
 
-**Kimeru-MarkDown** is a full-featured WYSIWYG Markdown editor that enables users to create, edit, and manage Markdown documents through an intuitive, word processor-like interface without requiring knowledge of Markdown syntax.
+**Syntaxless** is a full-featured WYSIWYG Markdown editor that enables users to create, edit, and manage Markdown documents through an intuitive, word processor-like interface without requiring knowledge of Markdown syntax.
 
 <br />
 
 ## Primary use
 
-Kimeru-MarkDown is a personal tool for maintaining the Markdown files in software repositories while working with an AI coding assistant (Claude Code): `CLAUDE.md`, the `docs/` tree, `.claude/rules/` and similar files. That shapes the priorities:
+Syntaxless is a personal tool for maintaining the Markdown files in software repositories while working with an AI coding assistant (Claude Code): `CLAUDE.md`, the `docs/` tree, `.claude/rules/` and similar files. That shapes the priorities:
 
 - **Work on a folder, not a single file.** Open a repository folder and move between its Markdown files from an explorer panel.
-- **Expect files to change underneath.** Claude Code edits the same files while they are open, so Kimeru-MarkDown must notice external changes and never silently overwrite them.
-- **Keep Git diffs clean.** Saving must never change content the user didn't edit. Blocks the user didn't edit keep their original text, and an edited block may be restyled to Kimeru-MarkDown's fixed Markdown style, so a save changes only the edited blocks' lines ([ADR-0002](../03-design/decisions/ADR-0002-crepe-and-markdown-style.md)).
+- **Expect files to change underneath.** Claude Code edits the same files while they are open, so Syntaxless must notice external changes and never silently overwrite them.
+- **Keep Git diffs clean.** Saving must never change content the user didn't edit. Blocks the user didn't edit keep their original text, and an edited block may be restyled to Syntaxless's fixed Markdown style, so a save changes only the edited blocks' lines ([ADR-0002](../03-design/decisions/ADR-0002-crepe-and-markdown-style.md)).
 - **Respect the files' conventions.** YAML frontmatter, `@path` imports in `CLAUDE.md`, tables and fenced code blocks must survive editing unchanged.
 
 ## Problem
@@ -29,15 +29,15 @@ These limitations reduce productivity and make Markdown less accessible to users
 
 ## Solution
 
-Kimeru-MarkDown provides a comprehensive WYSIWYG Markdown editing experience that combines the simplicity and familiarity of Microsoft Word with the flexibility and portability of Markdown.
+Syntaxless provides a comprehensive WYSIWYG Markdown editing experience that combines the simplicity and familiarity of Microsoft Word with the flexibility and portability of Markdown.
 
 Users can create, open, edit, format, and save Markdown documents directly within a visual editing environment. A comprehensive menu system and formatting toolbar provide access to standard Markdown capabilities, including headings, paragraphs, lists, tables, hyperlinks, images, and code blocks.
 
-As users interact with the document, Kimeru-MarkDown automatically generates and maintains the underlying Markdown syntax, eliminating the need to write or understand Markdown code.
+As users interact with the document, Syntaxless automatically generates and maintains the underlying Markdown syntax, eliminating the need to write or understand Markdown code.
 
 The application prioritizes intuitive interaction, accurate Markdown generation, document compatibility, and content preservation.
 
-**The primary objective is to allow users to focus entirely on creating content while Kimeru-MarkDown handles Markdown syntax automatically and transparently.**
+**The primary objective is to allow users to focus entirely on creating content while Syntaxless handles Markdown syntax automatically and transparently.**
 
 ## Features
 
@@ -124,7 +124,7 @@ The Crepe round-trip spike isn't part of setup: it belongs to the Foundation fea
 
 The explorer panel is on the left, the editor in the middle and the outline panel on the right. Both panels can be collapsed. Open files are in tabs above the editor ([ADR-0007](../03-design/decisions/ADR-0007-open-files-in-tabs.md), KIMP-040): clicking a file in the explorer opens it in a reusable preview tab, and editing it or double-clicking keeps it open in a tab of its own.
 
-The explorer follows the file panel in the Claude Code desktop app, styled like Word's Navigation pane: [`tree_view.png`](../02-requirements/tree_view.png) shows how it looks in Kimeru-MarkDown. The desktop app's Git status badges (such as `M`) are out of scope, because a browser app can't read Git status.
+The explorer follows the file panel in the Claude Code desktop app, styled like Word's Navigation pane: [`tree_view.png`](../02-requirements/tree_view.png) shows how it looks in Syntaxless. The desktop app's Git status badges (such as `M`) are out of scope, because a browser app can't read Git status.
 
 ## Future considerations
 

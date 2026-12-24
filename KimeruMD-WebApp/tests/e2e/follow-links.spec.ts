@@ -159,7 +159,7 @@ test('the toolbar buttons and the browser’s own Back and Forward move through 
 }) => {
   await treeItem(page, 'CLAUDE.md').click()
   await expect(activeEditor(page)).toContainText('Claude')
-  // Nothing to go back to: Kimeru-MarkDown's Back is disabled, and Alt+Left stays in the app.
+  // Nothing to go back to: Syntaxless's Back is disabled, and Alt+Left stays in the app.
   await expect(toolbarButton(page, 'Go back')).toBeDisabled()
   await page.keyboard.press('Alt+ArrowLeft')
   await expect(activeEditor(page)).toContainText('Claude')

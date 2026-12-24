@@ -1,4 +1,4 @@
-# ADR-0004: Kimeru-MarkDown's own formatting toolbar instead of Crepe's TopBar
+# ADR-0004: Syntaxless's own formatting toolbar instead of Crepe's TopBar
 
 **Status:** Accepted
 **Carried out:** 2026-12-11 (KIMP-007)
@@ -22,11 +22,11 @@ KIMP-006 had already built the shared command set the menu runs (`document-editi
 | Crepe's TopBar, on, inside the editor | Crepe's TopBar **off**. A React toolbar in `document-editing`, built with shadcn and Lucide, under the menu bar across the window | Labels, tooltips with shortcuts, disabled and pressed states, keyboard use, and one place for Undo, Redo, Back and Forward |
 | TopBar items with their own commands | Each button runs `runEditorCommand`, and reads its state from `editorCommandState`, like the menu | The toolbar, menu and shortcuts can't drift apart |
 
-Crepe's floating Toolbar stays: it supports labels and shortcuts, and is configured. The rest of ADR-0002 is unchanged: Crepe is still the editor, and no editing or Markdown code is rebuilt. Only the toolbar's chrome is Kimeru-MarkDown's.
+Crepe's floating Toolbar stays: it supports labels and shortcuts, and is configured. The rest of ADR-0002 is unchanged: Crepe is still the editor, and no editing or Markdown code is rebuilt. Only the toolbar's chrome is Syntaxless's.
 
 ## Consequences
 
-- Kimeru-MarkDown owns the toolbar's look, so it matches the menu bar instead of Crepe's theme.
+- Syntaxless owns the toolbar's look, so it matches the menu bar instead of Crepe's theme.
 - The editor reports its command state on every change, for the toolbar.
 - The Undo and Redo buttons move from a slot in Crepe's TopBar into the toolbar (KIMP-016), and are disabled rather than hidden when the file is read-only.
 - A new Crepe TopBar item isn't picked up automatically. A new formatting command gets a toolbar button by adding it to the toolbar's list.

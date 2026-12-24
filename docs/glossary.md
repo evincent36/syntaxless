@@ -6,7 +6,7 @@ The terms used in the code, the UI and the docs. Each term has one meaning. Add 
 |---|---|
 | Document | A single Markdown file being edited. It is saved as a `.md` file in UTF-8. |
 | Round-trip | Opening Markdown, editing it and saving it again. A correct round-trip changes only what the user edited. |
-| Workspace | The folder opened in Kimeru-MarkDown, with its current file and save status. |
+| Workspace | The folder opened in Syntaxless, with its current file and save status. |
 | Explorer | The left panel showing the workspace's files and folders as a tree. |
 | Current file | Before tabs: the one file shown in the editor. With tabs (KIMP-040) it means the active tab's file. |
 | Quick open | The `Ctrl+P` dialog that finds a workspace file by typing part of its name or path, and opens it. |
@@ -19,15 +19,15 @@ The terms used in the code, the UI and the docs. Each term has one meaning. Add 
 | Save status | The current file's state in the status bar: Saved, Unsaved changes, Saving…, Save failed, Changed on disk or Read-only. |
 | Save a copy | Writing the current file's Markdown to a new file, chosen in the browser's save dialog or downloaded. The open file is unaffected. |
 | Autosave | Saving a tab's file after a pause in its editing, and before switching or closing the tab. |
-| External change | A change made to a file on disk by another tool, such as Claude Code, since Kimeru-MarkDown last loaded or saved it. |
-| Fixed style | The one Markdown style Kimeru-MarkDown writes (`-` bullets, `**bold**`, compact tables and so on), defined in KIMP-018. |
+| External change | A change made to a file on disk by another tool, such as Claude Code, since Syntaxless last loaded or saved it. |
+| Fixed style | The one Markdown style Syntaxless writes (`-` bullets, `**bold**`, compact tables and so on), defined in KIMP-018. |
 | Preserved source | Milkdown's `preserveSource`: a block the user didn't edit is saved with its original text. Only edited blocks are rewritten (ADR-0002). |
 | Clean save | A save that changes only the lines of the blocks the user edited, so `git diff` shows nothing else. |
 | Frontmatter | The YAML block between `---` lines at the very top of a file, as in `.claude/rules/*.md`. |
 | Properties block | The collapsible block at the top of the editor where a file's frontmatter is shown and edited as text. |
 | `@path` import | A Claude Code reference such as `@docs/x.md` that pulls another file into `CLAUDE.md`. Saved exactly as written. |
 | Conflict | The current file changed on disk while it had unsaved edits, or no longer exists. Nothing is written until the user chooses in the banner above the editor (KIMP-026). |
-| Conflict copy | The user's version saved next to the original as `name.kimeru-conflict.md` when resolving a conflict. |
+| Conflict copy | The user's version saved next to the original as `name.syntaxless-conflict.md` when resolving a conflict. |
 | Info string | The text after a code block's opening fence: its language and anything after it, as in ```` ```ts title="a.ts" ````. Saved exactly as written. |
 | Block handle | The `+` and drag handle that appear to the left of the block under the pointer (Crepe's BlockEdit feature). |
 | Delete block | The command that removes the whole block the selection is in: a table, an image, a code block or Mermaid diagram, a rule, a paragraph and so on (KIMP-041). |

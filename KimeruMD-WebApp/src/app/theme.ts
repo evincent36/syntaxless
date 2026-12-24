@@ -1,5 +1,5 @@
 // The theme (KIMP-038): System, Light or Dark, chosen in View > Theme. The choice is the one value
-// Kimeru-MarkDown keeps between sessions (ADR-0005). The script in `index.html` applies it before the
+// Syntaxless keeps between sessions (ADR-0005). The script in `index.html` applies it before the
 // first paint with the same key and rules; keep the two in step.
 import { useEffect, useState } from 'react'
 

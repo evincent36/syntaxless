@@ -6,7 +6,7 @@
 
 ## Context
 
-Kimeru-MarkDown was designed to show one file at a time: the one with focus in the explorer, with no tabs (`.claude/rules/frontend.md`, the project scope's Layout, KIMP-025). Switching files saves the file being left and rebuilds the editor, so its undo history and position are lost. Maintaining a repository's docs often means moving between a few files, such as `CLAUDE.md`, a requirements file and a rules file, and the user wants them open together in tabs.
+Syntaxless was designed to show one file at a time: the one with focus in the explorer, with no tabs (`.claude/rules/frontend.md`, the project scope's Layout, KIMP-025). Switching files saves the file being left and rebuilds the editor, so its undo history and position are lost. Maintaining a repository's docs often means moving between a few files, such as `CLAUDE.md`, a requirements file and a rules file, and the user wants them open together in tabs.
 
 ## Decision
 

@@ -40,7 +40,7 @@ GFM tables are used heavily in repository docs (feature lists, ADR indexes, test
 
 ## Verification
 
-Milkdown's GFM preset provides the table commands (insert, add and delete rows and columns, alignment, moving rows and columns), `Tab` and `Shift+Tab` between cells, `Enter` leaving the table and the `|3x2| ` input rule. Remark escapes a typed `|`. Crepe's table block draws the row and column handles that call these commands, and its slash menu inserts a 3 × 3 table, as Kimeru-MarkDown's toolbar does. Kimeru-MarkDown adds the following:
+Milkdown's GFM preset provides the table commands (insert, add and delete rows and columns, alignment, moving rows and columns), `Tab` and `Shift+Tab` between cells, `Enter` leaving the table and the `|3x2| ` input rule. Remark escapes a typed `|`. Crepe's table block draws the row and column handles that call these commands, and its slash menu inserts a 3 × 3 table, as Syntaxless's toolbar does. Syntaxless adds the following:
 
 - **`document-editing/table-commands.ts`:** `Tab` in the last cell adds a row, which takes its columns' alignment, and moves into it (Milkdown's `Tab` does nothing there). It also defines `deleteTableCommand`, and adds the No alignment and Delete table buttons to Crepe's handle toolbars. Crepe has no way to add buttons there, so a small ProseMirror plugin appends them to the toolbars' DOM. No alignment is on the column handle; Delete table is on both handles, because the header row's handle has no toolbar.
 - **`markdown-processing/markdown-config.ts`:** new header and body cells have no alignment (`null` instead of Milkdown's `left`), so new tables, rows and columns are written `| - |` (FR-TA-003). Cells read from a file keep their column's alignment.

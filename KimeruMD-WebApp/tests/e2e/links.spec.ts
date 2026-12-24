@@ -147,7 +147,7 @@ test('Remove link in the popover keeps the text (FR-LK-003)', async ({ page }) =
   expect(await saved(page)).toBe(DOC.replace('[the site](https://example.com)', 'the site'))
 })
 
-test('a relative URL in the popover is followed in Kimeru-MarkDown, not in a browser tab (FR-LK-004, KIMP-029)', async ({
+test('a relative URL in the popover is followed in Syntaxless, not in a browser tab (FR-LK-004, KIMP-029)', async ({
   page,
 }) => {
   await link(page, 'the docs').click()

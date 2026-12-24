@@ -14,7 +14,7 @@ import {
 } from '@milkdown/kit/preset/gfm'
 import { keepLiterals } from './keep-literals'
 
-// The one place that configures how Kimeru-MarkDown reads and writes Markdown (KIMP-018 DR-GN-02.2).
+// The one place that configures how Syntaxless reads and writes Markdown (KIMP-018 DR-GN-02.2).
 //
 // preserveSource (ADR-0002): a block the user didn't edit is written back with its original text,
 // so the file keeps its bytes, line endings, final newline and BOM. An edited or new block is
@@ -179,7 +179,7 @@ function dropEmptyParagraphs(editor: Editor) {
   )
 }
 
-/** Applies Kimeru-MarkDown's Markdown configuration to a Milkdown editor before it's created. */
+/** Applies Syntaxless's Markdown configuration to a Milkdown editor before it's created. */
 export function configureMarkdown(editor: Editor): Editor {
   noAlignmentByDefault(editor)
   keepInfoString(editor)

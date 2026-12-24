@@ -168,7 +168,9 @@ export function TabStrip({ request = null, onClickActivated }: TabStripProps) {
                     )}
                   >
                     <MarkdownIcon className="size-3.5 shrink-0 text-file-markdown" />
-                    <span className={cn('truncate', tab.preview && 'pr-0.5 italic')}>{tab.name}</span>
+                    <span className={cn('truncate', tab.preview && 'pr-0.5 italic')}>
+                      {tab.name}
+                    </span>
                     {tab.warning && (
                       <TriangleAlert
                         role="img"

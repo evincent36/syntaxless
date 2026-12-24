@@ -33,4 +33,4 @@ Repository docs often contain Mermaid diagrams in ` ```mermaid ` code blocks, wh
 
 ## Open questions
 
-- **OQ-01 Decided (2026-12-11):** Mermaid blocks open showing only the diagram (Crepe's `previewOnlyByDefault`). The toggle shows the source with the diagram below it. Amended the same day: a block created in the editor starts showing its source, because otherwise the source disappeared at the first pause while typing a new diagram. Crepe has no per-block option, so Kimeru-MarkDown decides when each block is first set up: a block that appears with the cursor in it is one being written.
+- **OQ-01 Decided (2026-12-11):** Mermaid blocks open showing only the diagram (Crepe's `previewOnlyByDefault`). The toggle shows the source with the diagram below it. Amended the same day: a block created in the editor starts showing its source, because otherwise the source disappeared at the first pause while typing a new diagram. Crepe has no per-block option, so Syntaxless decides when each block is first set up: a block that appears with the cursor in it is one being written.

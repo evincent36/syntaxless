@@ -111,7 +111,7 @@ test('Escape closes the bar, clears the highlights and selects the current match
   ).toHaveText('The alpha idea, and beta.')
 })
 
-test('Ctrl+F in a code block opens Kimeru-MarkDown’s find bar, not CodeMirror’s (DR-FR-01.1)', async ({
+test('Ctrl+F in a code block opens Syntaxless’s find bar, not CodeMirror’s (DR-FR-01.1)', async ({
   page,
 }) => {
   await page.locator('.cm-content').click()

@@ -4,7 +4,7 @@
 
 With tabs (KIMP-040), every open tab is checked: an unedited tab reloads and an edited one gets a conflict, shown on its tab and in the banner when it's active (DR-TS-04.2). **Close** in the banner of a deleted file closes its tab.
 
-Claude Code edits the same files Kimeru-MarkDown has open. Kimeru-MarkDown must notice, show the new content when that's safe, and never silently overwrite the other tool's work. Browsers have no reliable file-watching API, so Kimeru-MarkDown checks files itself.
+Claude Code edits the same files Syntaxless has open. Syntaxless must notice, show the new content when that's safe, and never silently overwrite the other tool's work. Browsers have no reliable file-watching API, so Syntaxless checks files itself.
 
 ## High-level requirements
 
@@ -19,14 +19,14 @@ Claude Code edits the same files Kimeru-MarkDown has open. Kimeru-MarkDown must 
 
 ### HLR-EC-01: Detect external changes to the current file
 
-- **DR-EC-01.1** Kimeru-MarkDown checks the current file's modified time against the copy it last loaded or saved.
+- **DR-EC-01.1** Syntaxless checks the current file's modified time against the copy it last loaded or saved.
   - **FR-EC-001** Checks run every 2 seconds while the window is visible, when the window regains focus, and before every save (OQ-01). The explorer tree is rescanned on the same schedule (DR-EC-04.2).
   - **FR-EC-002** If the modified time changed, the content is compared too, so touching a file without changing it isn't treated as a change.
 - **DR-EC-01.2** Checks don't run while the window is hidden, to save resources.
 
 ### HLR-EC-02: Reload when there's no conflict
 
-- **DR-EC-02.1** If the file changed on disk and the user has no unsaved edits, Kimeru-MarkDown reloads it automatically.
+- **DR-EC-02.1** If the file changed on disk and the user has no unsaved edits, Syntaxless reloads it automatically.
   - **FR-EC-003** The cursor stays in the same block where possible and the scroll position is kept.
   - **FR-EC-004** A brief notice in the status bar says "Reloaded: changed on disk".
   - **FR-EC-005** The reload clears undo history (KIMP-016) and doesn't trigger autosave (KIMP-020).
@@ -37,7 +37,7 @@ Claude Code edits the same files Kimeru-MarkDown has open. Kimeru-MarkDown must 
 - **DR-EC-03.2** A banner above the editor offers:
   - **FR-EC-006** **Reload from disk:** discard my unsaved edits and load the file as it is on disk.
   - **FR-EC-007** **Keep mine:** overwrite the file with my version.
-  - **FR-EC-008** **Save mine as a copy:** write my version to a new file next to the original (for example `name.kimeru-conflict.md`) and reload the original from disk.
+  - **FR-EC-008** **Save mine as a copy:** write my version to a new file next to the original (for example `name.syntaxless-conflict.md`) and reload the original from disk.
 - **DR-EC-03.3** Nothing is written until the user chooses. Switching to another file while in conflict asks the same question first.
 
 ### HLR-EC-04: Handle deleted and renamed files

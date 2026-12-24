@@ -18,7 +18,7 @@ import { cursorAt, press, replaceLines, selectText, typeText, withDocument } fro
 import type { OpenDocument } from './test-helpers'
 
 // Tables (KIMP-011): Milkdown's GFM table commands and keys, called as Crepe's table handles call
-// them, Kimeru-MarkDown's additions (document-editing/table-commands.ts: Tab in the last cell, Delete
+// them, Syntaxless's additions (document-editing/table-commands.ts: Tab in the last cell, Delete
 // table; markdown-config.ts: no alignment for new cells), and a save that changes only the edited
 // table's lines.
 

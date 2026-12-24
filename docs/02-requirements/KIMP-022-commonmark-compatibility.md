@@ -2,7 +2,7 @@
 
 **Module:** Markdown Processing · **Depends on:** KIMP-019 · **Status:** Agreed
 
-Kimeru-MarkDown's files are read by GitHub, VS Code and Claude Code, so it follows CommonMark plus GitHub Flavored Markdown (GFM), which all three understand.
+Syntaxless's files are read by GitHub, VS Code and Claude Code, so it follows CommonMark plus GitHub Flavored Markdown (GFM), which all three understand.
 
 ## High-level requirements
 

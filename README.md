@@ -1,10 +1,10 @@
-# Kimeru-MarkDown
+# Syntaxless
 
-A WYSIWYG Markdown editor for the docs in your Git repositories. Edit formatted text as in a word processor, and Kimeru-MarkDown writes the Markdown, changing only the lines you edited.
+**Edit Markdown without seeing the Markdown.** You edit formatted text as in a word processor, and Syntaxless writes the Markdown, changing only the lines you edited.
 
-![Kimeru-MarkDown with a repository folder open: the explorer on the left, a document with a diagram and a table in the middle, and its outline on the right](docs/images/screenshot.png)
+![Syntaxless with a repository folder open: the explorer on the left, a document with a diagram and a table in the middle, and its outline on the right](docs/images/screenshot.png)
 
-I built it to maintain files such as `CLAUDE.md`, `docs/` and `.claude/rules/` while Claude Code edits the same files.
+I built it so I wouldn't have to deal with the noise of the syntax. I use it to maintain files such as `CLAUDE.md`, `docs/` and `.claude/rules/` while Claude Code edits the same files.
 
 - **Clean Git diffs.** Blocks you don't edit keep their original text. An edited block is rewritten in one fixed Markdown style.
 - **Made for files that change underneath you.** Files changed on disk by another tool reload by themselves. If you also have unsaved edits, you choose which version to keep.
@@ -24,8 +24,8 @@ A document that links to an image on the web loads it from that site, as any Mar
 You need Node.js LTS and npm.
 
 ```bash
-git clone https://github.com/evincent36/Kimeru-md.git
-cd Kimeru-md/KimeruMD-WebApp
+git clone https://github.com/evincent36/syntaxless.git
+cd syntaxless/KimeruMD-WebApp
 npm install
 npm run dev        # then open http://localhost:5173
 npm run test       # unit and component tests
@@ -34,11 +34,11 @@ npm run test:e2e   # Playwright
 
 ### Starting from the desktop
 
-On Windows, double-click `Start-Kimeru-MarkDown.cmd` in the repository root, or a desktop shortcut to it. It installs dependencies on the first run, and if the app isn't already running it builds it and serves the build (`vite preview`) on port 5173 in a minimised "Kimeru-MarkDown server" window. Then it opens Kimeru-MarkDown in its own Edge window. Close the "Kimeru-MarkDown server" window to stop the app.
+On Windows, double-click `Start-Syntaxless.cmd` in the repository root, or a desktop shortcut to it. It installs dependencies on the first run, and if the app isn't already running it builds it and serves the build (`vite preview`) on port 5173 in a minimised "Syntaxless server" window. Then it opens Syntaxless in its own Edge window. Close the "Syntaxless server" window to stop the app.
 
 It serves a build rather than running the dev server, so the open editor doesn't reload while the app's code is being changed, and the e2e tests can still start their own dev server (Vite allows one per project). Code changes show at the next launch. If the build fails, the last good build opens.
 
-To make the shortcut, right-click `Start-Kimeru-MarkDown.cmd` and choose **Show more options > Send to > Desktop (create shortcut)**. In the shortcut's properties, set **Run** to **Minimized** to hide the console window, and use **Change Icon** to pick `KimeruMD-WebApp/public/favicon.ico`. That file is made from `favicon.svg` by `KimeruMD-WebApp/scripts/make-icon.ps1`: change both together.
+To make the shortcut, right-click `Start-Syntaxless.cmd` and choose **Show more options > Send to > Desktop (create shortcut)**. In the shortcut's properties, set **Run** to **Minimized** to hide the console window, and use **Change Icon** to pick `KimeruMD-WebApp/public/favicon.ico`. That file is made from `favicon.svg` by `KimeruMD-WebApp/scripts/make-icon.ps1`: change both together.
 
 ## Repository layout
 

@@ -18,7 +18,7 @@ A choice of light or dark look. The default follows the OS, as the Claude Code d
 - **DR-TH-01.1** View > Theme lists System, Light and Dark as radio items, with the current choice checked. There's no keyboard shortcut; the menu is reachable from the keyboard (KIMP-006).
   - **FR-TH-001** System is the default. Choosing an item changes the theme at once, and the focus goes back to the editor.
   - **FR-TH-002** While the choice is System, the theme follows the OS light or dark setting, including when it changes with the app open.
-  - **FR-TH-003** The choice is remembered between sessions, in `localStorage` (ADR-0005). It's the only thing Kimeru-MarkDown keeps between sessions.
+  - **FR-TH-003** The choice is remembered between sessions, in `localStorage` (ADR-0005). It's the only thing Syntaxless keeps between sessions.
 - **DR-TH-01.2** The whole app follows the theme: panels, menus, dialogs, the editor, code block highlighting (KIMP-036) and, once built, Mermaid diagrams (KIMP-037).
 
 ### HLR-TH-02: Keep the choice without a flash or a failure

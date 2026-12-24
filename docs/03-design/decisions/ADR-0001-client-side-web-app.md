@@ -6,7 +6,7 @@
 
 ## Context
 
-Kimeru-MarkDown is a WYSIWYG Markdown editor for personal use. The repository was scaffolded from a .NET Vertical Slice template (ASP.NET Core API, EF Core, Dapper, Aspire, DDD), but the product has no server-side needs: documents are local `.md` files and all editing happens on the client. The hardest part of the product is reliable visual editing with lossless Markdown round-trips, so the choice of editor engine matters more than the choice of platform.
+Syntaxless is a WYSIWYG Markdown editor for personal use. The repository was scaffolded from a .NET Vertical Slice template (ASP.NET Core API, EF Core, Dapper, Aspire, DDD), but the product has no server-side needs: documents are local `.md` files and all editing happens on the client. The hardest part of the product is reliable visual editing with lossless Markdown round-trips, so the choice of editor engine matters more than the choice of platform.
 
 ## Decision
 

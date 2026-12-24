@@ -12,7 +12,7 @@ import {
 } from './test-helpers'
 import type { OpenDocument } from './test-helpers'
 
-// Lists (KIMP-010): Milkdown's list keymap and input rules, Kimeru-MarkDown's list-type commands and
+// Lists (KIMP-010): Milkdown's list keymap and input rules, Syntaxless's list-type commands and
 // keys (list-commands.ts), and a save that changes only the edited list.
 
 const DOC = [

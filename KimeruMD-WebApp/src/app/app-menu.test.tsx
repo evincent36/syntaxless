@@ -134,7 +134,7 @@ describe('the menus (HLR-MN-01)', () => {
         'Go forwardAlt+Right',
         'Theme',
       ],
-      Help: ['Keyboard shortcutsCtrl+/', 'About Kimeru-MarkDown'],
+      Help: ['Keyboard shortcutsCtrl+/', 'About Syntaxless'],
     }
     for (const [menuName, items] of Object.entries(contents)) {
       const menu = openMenu(menuName)
@@ -279,10 +279,10 @@ describe('menu items run the shared commands (DR-MN-01.3)', () => {
     )
   })
 
-  it('Help > About shows what Kimeru-MarkDown is', async () => {
+  it('Help > About shows what Syntaxless is', async () => {
     render(<App />)
     await choose('Help', /^About/)
-    expect(await screen.findByRole('dialog', { name: 'Kimeru-MarkDown' })).toBeInTheDocument()
+    expect(await screen.findByRole('dialog', { name: 'Syntaxless' })).toBeInTheDocument()
   })
 })
 

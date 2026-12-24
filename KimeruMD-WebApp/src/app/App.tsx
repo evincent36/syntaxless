@@ -208,7 +208,7 @@ function Shell({ editors }: { editors: RefObject<Map<number, EditorHandle>> }) {
         event.preventDefault()
         switchTab(-1)
       } else if (matchesShortcut(event, shortcuts.goBack)) {
-        // KIMP-035 DR-NV-02.1, DR-NV-02.4: Kimeru-MarkDown's Back, which stops at the first entry,
+        // KIMP-035 DR-NV-02.1, DR-NV-02.4: Syntaxless's Back, which stops at the first entry,
         // instead of the browser's, which would leave the page.
         event.preventDefault()
         goBack()
@@ -231,7 +231,7 @@ function Shell({ editors }: { editors: RefObject<Map<number, EditorHandle>> }) {
         editorRef.current &&
         (matchesShortcut(event, shortcuts.find) || matchesShortcut(event, shortcuts.replace))
       ) {
-        // KIMP-032: Kimeru-MarkDown's find bar, never the browser's find or its History page, and not a
+        // KIMP-032: Syntaxless's find bar, never the browser's find or its History page, and not a
         // code block's own CodeMirror search panel.
         event.preventDefault()
         event.stopPropagation()

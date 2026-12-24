@@ -48,7 +48,7 @@ export class NavigationHistory {
   }
 }
 
-/** What Kimeru-MarkDown keeps in each of its browser history entries. */
+/** What Syntaxless keeps in each of its browser history entries. */
 interface EntryState {
   kimeruHistory: string
   index: number
@@ -86,7 +86,7 @@ export class SessionNavigation {
 
   /**
    * An entry for the file now shown. The first one takes over the page's current browser entry, so
-   * going back from it leaves the history as it was before Kimeru-MarkDown's entries.
+   * going back from it leaves the history as it was before Syntaxless's entries.
    */
   visit(path: string) {
     if (!this.history.visit(path)) return

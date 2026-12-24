@@ -142,7 +142,7 @@ describe('restoring the workspace (KIMP-039 HLR-SR-02)', () => {
     )
   })
 
-  it('reads the restored file from disk, with changes made while Kimeru-MarkDown was closed (DR-SR-03.1)', async () => {
+  it('reads the restored file from disk, with changes made while Syntaxless was closed (DR-SR-03.1)', async () => {
     const fs = new FakeFileSystem('repo', repoTree())
     remember(fs, 'README.md')
     fs.writeExternally('README.md', '# Changed by Claude Code\n')

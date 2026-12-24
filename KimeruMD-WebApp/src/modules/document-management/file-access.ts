@@ -1,4 +1,4 @@
-// The browser file APIs Kimeru-MarkDown uses. Only document-management calls these.
+// The browser file APIs Syntaxless uses. Only document-management calls these.
 
 const MARKDOWN_PICKER_TYPES: FilePickerAcceptType[] = [
   { description: 'Markdown files', accept: { 'text/markdown': ['.md', '.markdown'] } },
@@ -49,7 +49,7 @@ export function joinPath(parent: string, name: string): string {
   return parent ? `${parent}/${name}` : name
 }
 
-/** `name.kimeru-conflict.md`, or `name.kimeru-conflict-2.md` and so on if that exists (FR-EC-008). */
+/** `name.syntaxless-conflict.md`, or `name.syntaxless-conflict-2.md` and so on if that exists (FR-EC-008). */
 export async function conflictCopyName(
   dir: FileSystemDirectoryHandle,
   name: string,
@@ -58,7 +58,7 @@ export async function conflictCopyName(
   const base = dot > 0 ? name.slice(0, dot) : name
   const extension = dot > 0 ? name.slice(dot) : ''
   for (let number = 1; ; number++) {
-    const candidate = `${base}.kimeru-conflict${number > 1 ? `-${number}` : ''}${extension}`
+    const candidate = `${base}.syntaxless-conflict${number > 1 ? `-${number}` : ''}${extension}`
     try {
       await dir.getFileHandle(candidate)
     } catch (error) {

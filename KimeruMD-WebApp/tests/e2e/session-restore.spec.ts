@@ -68,7 +68,7 @@ test('a reload keeps the explorer collapsed', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Show explorer' })).toBeVisible()
 })
 
-test('a restored file shows changes made on disk while Kimeru-MarkDown was away (DR-SR-03.1)', async ({
+test('a restored file shows changes made on disk while Syntaxless was away (DR-SR-03.1)', async ({
   page,
 }) => {
   await openNotes(page)

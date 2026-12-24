@@ -64,7 +64,7 @@ function button(ctx: Ctx, label: string, svg: string, run: () => void) {
   return element
 }
 
-/** Adds Kimeru-MarkDown's buttons to the handle toolbars of every table in the editor that lacks them. */
+/** Adds Syntaxless's buttons to the handle toolbars of every table in the editor that lacks them. */
 function addButtons(ctx: Ctx, view: EditorView) {
   const commands = ctx.get(commandsCtx)
   const deleteTableButton = () =>

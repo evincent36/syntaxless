@@ -2,7 +2,7 @@
 
 **Module:** Markdown Processing · **Depends on:** KIMP-019, KIMP-022 · **Status:** Agreed
 
-Anything Kimeru-MarkDown can't show as formatted content must still survive editing, and the user must be able to see that it's there.
+Anything Syntaxless can't show as formatted content must still survive editing, and the user must be able to see that it's there.
 
 ## High-level requirements
 

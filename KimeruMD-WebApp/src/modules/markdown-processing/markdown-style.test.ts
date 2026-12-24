@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { withDocument } from './test-helpers'
 
 // KIMP-018 DR-GN-02.1 / 02.2 / 02.3, KIMP-028 DR-MD-03.3: new content, which has no source text
-// and no original markers, is written in Kimeru-MarkDown's fixed style.
+// and no original markers, is written in Syntaxless's fixed style.
 
 const text = (value: string, marks?: { type: string; attrs?: object }[]) => ({
   type: 'text',

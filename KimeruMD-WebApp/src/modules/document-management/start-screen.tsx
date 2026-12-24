@@ -26,7 +26,7 @@ export function StartScreen() {
   return (
     <div className="flex h-full flex-col items-center justify-center gap-6 p-8 text-center">
       <div className="space-y-1">
-        <h1 className="text-2xl font-semibold">Kimeru-MarkDown</h1>
+        <h1 className="text-2xl font-semibold">Syntaxless</h1>
         <p className="text-sm text-muted-foreground">
           Open a repository folder to edit its Markdown files.
         </p>

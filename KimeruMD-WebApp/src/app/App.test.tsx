@@ -84,7 +84,7 @@ describe('opening a folder (KIMP-002 HLR-OP-01, KIMP-025 HLR-XP-01)', () => {
     expect(window.showDirectoryPicker).toHaveBeenCalledWith({ mode: 'readwrite' })
     expect(itemNames()).toEqual(['.claude', 'docs', 'CLAUDE.md', 'README.md'])
     expect(screen.getByTestId('explorer-title')).toHaveTextContent('Kimeru-md')
-    expect(document.title).toBe('Kimeru-md - Kimeru-MarkDown')
+    expect(document.title).toBe('Kimeru-md - Syntaxless')
   })
 
   it('shows an empty state in the editor area until a file is selected (KIMP-005 DR-WY-01.3)', async () => {
@@ -130,7 +130,7 @@ describe('opening a folder (KIMP-002 HLR-OP-01, KIMP-025 HLR-XP-01)', () => {
     await waitFor(() => expect(itemNames()).toEqual(['other.md']))
     expect(fs.read('.claude/rules/frontend.md')).toContain('paths: []')
     expect(document.querySelector('[data-active] .ProseMirror')).toBeNull()
-    expect(document.title).toBe('other - Kimeru-MarkDown')
+    expect(document.title).toBe('other - Syntaxless')
   })
 })
 

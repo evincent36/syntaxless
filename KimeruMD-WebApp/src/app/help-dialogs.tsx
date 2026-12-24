@@ -56,10 +56,10 @@ export function AboutDialog({ open, onOpenChange }: HelpDialogProps) {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Kimeru-MarkDown</DialogTitle>
+          <DialogTitle>Syntaxless</DialogTitle>
           <DialogDescription>
             A WYSIWYG Markdown editor for the Markdown files in a repository. You edit formatted
-            text; Kimeru-MarkDown writes the Markdown, changing only the lines you edited.
+            text; Syntaxless writes the Markdown, changing only the lines you edited.
           </DialogDescription>
         </DialogHeader>
         <p className="text-sm text-muted-foreground">

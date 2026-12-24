@@ -10,7 +10,7 @@ The editor is the middle panel. It shows the current file fully formatted and le
 |---|---|
 | HLR-WY-01 | Show the current file formatted, and edit it in place |
 | HLR-WY-02 | Behave like a familiar text editor |
-| HLR-WY-03 | Configure Crepe for Kimeru-MarkDown |
+| HLR-WY-03 | Configure Crepe for Syntaxless |
 
 ## Detailed and functional requirements
 
@@ -30,7 +30,7 @@ The editor is the middle panel. It shows the current file fully formatted and le
 - **DR-WY-02.2** Markdown typed as text converts as you type (for example `## ` starts a heading, `- ` starts a list).
 - **DR-WY-02.3** The editing column has a readable maximum width and scrolls independently of the side panels.
 
-### HLR-WY-03: Configure Crepe for Kimeru-MarkDown
+### HLR-WY-03: Configure Crepe for Syntaxless
 
 - **DR-WY-03.1** Crepe features are set as follows. Check the current feature list and options with Context7 when implementing.
 

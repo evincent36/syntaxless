@@ -6,9 +6,9 @@ paths:
   - "KimeruMD-WebApp/vite.config.ts"
 ---
 
-# Kimeru-MarkDown frontend rules (React, Milkdown)
+# Syntaxless frontend rules (React, Milkdown)
 
-Kimeru-MarkDown is a client-side app with no backend. The approved libraries, the modules and the document-processing rules are in `docs/03-design/architecture/tech-stack.md`. Check it before adding a dependency.
+Syntaxless is a client-side app with no backend. The approved libraries, the modules and the document-processing rules are in `docs/03-design/architecture/tech-stack.md`. Check it before adding a dependency.
 
 ## Commands
 

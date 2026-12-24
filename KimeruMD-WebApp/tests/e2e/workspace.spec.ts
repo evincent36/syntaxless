@@ -45,7 +45,7 @@ async function openRules(page: Page) {
 
 test('shows the Markdown tree and opens a file', async ({ page }) => {
   await expect(page.getByRole('treeitem')).toHaveText(['.claude', 'docs', 'CLAUDE.md'])
-  await expect(page).toHaveTitle('repo - Kimeru-MarkDown')
+  await expect(page).toHaveTitle('repo - Syntaxless')
   await treeItem(page, 'CLAUDE.md').click()
   await expect(activeEditor(page)).toContainText('Claude')
   await expect(page.getByTestId('file-path')).toHaveText('CLAUDE.md')

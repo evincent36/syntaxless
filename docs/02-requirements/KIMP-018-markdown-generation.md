@@ -22,7 +22,7 @@ Generation (serialisation) turns the editor's document back into Markdown text f
 
 ### HLR-GN-02: Use consistent, conventional syntax for new content
 
-- **DR-GN-02.1** Kimeru-MarkDown writes one fixed style ([ADR-0002](../03-design/decisions/ADR-0002-crepe-and-markdown-style.md)), for new content and for blocks the user edits. Blocks that weren't edited keep their original text (KIMP-028). Where Milkdown knows an element's original marker (bullets, numbering, emphasis), it keeps it, also in an edited block, and so does a marker the user types (for example `* ` starting a list):
+- **DR-GN-02.1** Syntaxless writes one fixed style ([ADR-0002](../03-design/decisions/ADR-0002-crepe-and-markdown-style.md)), for new content and for blocks the user edits. Blocks that weren't edited keep their original text (KIMP-028). Where Milkdown knows an element's original marker (bullets, numbering, emphasis), it keeps it, also in an edited block, and so does a marker the user types (for example `* ` starting a list):
 
   | Element | Fixed style |
   |---|---|
@@ -63,4 +63,4 @@ Tests are in `KimeruMD-WebApp/src/modules/markdown-processing/` unless another f
 ## Open questions
 
 - **OQ-01 Decided (2026-12-09):** use fixed styles, not the file's existing style.
-- **OQ-02 Decided (2026-12-10):** on save, an empty paragraph writes nothing ([issue #1](https://github.com/evincent36/Kimeru-md/issues/1)).
+- **OQ-02 Decided (2026-12-10):** on save, an empty paragraph writes nothing.

@@ -1,9 +1,9 @@
 // The remembered workspace (KIMP-039, ADR-0006): the last folder or file handle, the open tabs
 // (KIMP-040) and the explorer layout, kept in IndexedDB so a refresh or a new visit can restore them. This
-// module owns the database; nothing else in Kimeru-MarkDown touches IndexedDB. Document text is never
+// module owns the database; nothing else in Syntaxless touches IndexedDB. Document text is never
 // stored here: a restored file is always read from disk (DR-SR-03.1).
 //
-// Every function fails quietly: if storage is blocked or broken, Kimeru-MarkDown starts from the start
+// Every function fails quietly: if storage is blocked or broken, Syntaxless starts from the start
 // screen as before (DR-SR-03.3).
 
 const DB_NAME = 'kimerumd'

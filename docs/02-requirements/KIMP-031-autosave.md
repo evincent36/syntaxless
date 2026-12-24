@@ -16,7 +16,7 @@ Files save themselves, so switching files never asks "Save changes?". Every auto
 
 ### HLR-AS-01: Save automatically after editing pauses
 
-- **DR-AS-01.1** After an edit, Kimeru-MarkDown saves once there's been no further edit for 1 second (OQ-01).
+- **DR-AS-01.1** After an edit, Syntaxless saves once there's been no further edit for 1 second (OQ-01).
 - **DR-AS-01.2** Autosaving doesn't move the cursor, interrupt typing or change the undo history.
 - **DR-AS-01.3** The status bar shows the save status (KIMP-003): "Unsaved changes" while waiting, "Saving…", then "Saved".
 

@@ -43,7 +43,7 @@ Several files can be open at once, each in a tab above the editor. Each tab keep
 
 - **DR-TS-04.1** Each tab autosaves after a pause in its own editing (KIMP-031). Switching away from a tab saves its edits.
 - **DR-TS-04.2** The external-change check (KIMP-026) covers every open tab. An unedited tab that changed on disk reloads, keeping its position; an edited one gets a conflict, shown on its tab and in the banner when it's active.
-- **DR-TS-04.3** Before the page closes, Kimeru-MarkDown warns if any tab has unsaved edits, and saves edited tabs when the window loses focus or is hidden.
+- **DR-TS-04.3** Before the page closes, Syntaxless warns if any tab has unsaved edits, and saves edited tabs when the window loses focus or is hidden.
 - **DR-TS-04.4** Renaming a file or folder (KIMP-033) keeps the affected tabs open under their new paths, without reloading them. Deleting one closes its tabs.
 
 ### HLR-TS-05: Restore the open tabs
@@ -81,7 +81,7 @@ Tests are in `KimeruMD-WebApp/`: `src/app/tabs.test.tsx` and `src/app/session-re
 | FR-TS-003 | `tabs.test.tsx` "shows a dot while edits are unsaved, and the path on hover", "shows a warning icon on a read-only tab"; the conflict icon in "reloads an unedited tab that changed on disk, and gives an edited one a conflict" |
 | FR-TS-004 | `tabs.test.tsx` "reorders tabs by dragging"; `tabs.spec.ts` "a tab drags to a new place" |
 | DR-TS-01.2 | `tabs.test.tsx` "the explorer and the status bar follow the active tab"; the menu, toolbar and find act on the active editor through one handle in `App.tsx`, covered by the existing menu, toolbar and find tests |
-| DR-TS-01.3 | `tabs.test.tsx` "Alt+PgDn and Alt+PgUp go to the next and previous tab…", "the tab strip works from the keyboard…"; `tabs.spec.ts` "Alt+PgDn, Alt+PgUp and Alt+W work the tabs, not the browser"; `app-menu.test.tsx` "lists each menu’s items…". Edge's own shortcuts are checked manually (OQ-01, KIMP-017 DR-KS-02.3): in Edge, with three tabs open and the cursor in the editor, `Alt+PgDn` and `Alt+PgUp` switch Kimeru-MarkDown's tabs and `Alt+W` closes one, while the browser's tabs and menus don't react |
+| DR-TS-01.3 | `tabs.test.tsx` "Alt+PgDn and Alt+PgUp go to the next and previous tab…", "the tab strip works from the keyboard…"; `tabs.spec.ts` "Alt+PgDn, Alt+PgUp and Alt+W work the tabs, not the browser"; `app-menu.test.tsx` "lists each menu’s items…". Edge's own shortcuts are checked manually (OQ-01, KIMP-017 DR-KS-02.3): in Edge, with three tabs open and the cursor in the editor, `Alt+PgDn` and `Alt+PgUp` switch Syntaxless's tabs and `Alt+W` closes one, while the browser's tabs and menus don't react |
 | DR-TS-01.4 | `tabs.test.tsx` "a newly opened tab starts at the top; an open tab keeps its scroll"; `tabs.spec.ts` "switching tabs keeps…" |
 | DR-TS-02.1 | `tabs.test.tsx` "a click opens the file in one reusable preview tab, in italics", "settling on a file with the arrow keys previews it too" |
 | DR-TS-02.2 | `tabs.test.tsx` "becomes permanent when its file is edited", "becomes permanent on a double-click in the explorer or on the tab" |

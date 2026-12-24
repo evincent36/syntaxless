@@ -8,7 +8,7 @@ import { type OpenDocument, withDocument } from './test-helpers'
 // suggestions, and scrolling to a heading. Following never changes the document.
 
 const DOC = [
-  '# Kimeru-MarkDown',
+  '# Syntaxless',
   '',
   'See [the ADR](../decisions/ADR-0001.md#context "ADR") and **[bold](https://x.com) link**.',
   '',
