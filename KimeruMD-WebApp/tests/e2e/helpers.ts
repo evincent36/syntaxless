@@ -36,6 +36,21 @@ export async function readFile(
   }, path)
 }
 
+/**
+ * Presses Ctrl+S and waits until the save is done. Just after typing, the status still says Saved
+ * from the last save, so two frames pass first, for the app to show Saving.
+ */
+export async function save(page: Page) {
+  await page.keyboard.press('Control+s')
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(resolve))),
+      ),
+  )
+  await expect(page.getByTestId('save-status')).toHaveText('Saved')
+}
+
 /** Opens the app with the files in a folder named `repo`, and opens that folder. */
 export async function openWorkspace(page: Page, files: Record<string, string>) {
   await page.addInitScript(() => {

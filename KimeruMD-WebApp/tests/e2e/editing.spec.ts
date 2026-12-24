@@ -2,7 +2,7 @@
 // the clipboard, and the editor column. Each edit is saved and checked against the file's lines.
 
 import { expect, type Page, test } from '@playwright/test'
-import { activeEditor, activePanel, openWorkspace, readFile, treeItem } from './helpers.ts'
+import { activeEditor, activePanel, openWorkspace, readFile, treeItem, save } from './helpers.ts'
 
 const DOC = [
   '# Notes',
@@ -31,8 +31,7 @@ test.beforeEach(async ({ page, context }) => {
 })
 
 async function saved(page: Page) {
-  await page.keyboard.press('Control+s')
-  await expect(page.getByTestId('save-status')).toHaveText('Saved')
+  await save(page)
   return (await readFile(page, 'notes.md')).text
 }
 

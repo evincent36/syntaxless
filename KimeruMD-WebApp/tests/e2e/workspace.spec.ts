@@ -4,7 +4,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { expect, type Page, test } from '@playwright/test'
-import { activeEditor, openWorkspace, readFile, seed, treeItem } from './helpers.ts'
+import { activeEditor, openWorkspace, readFile, seed, treeItem, save } from './helpers.ts'
 
 const RULES = [
   '---',
@@ -57,8 +57,7 @@ test('Ctrl+S saves an edit and changes only the edited line', async ({ page }) =
   await page.keyboard.press('End')
   await page.keyboard.type(' Edited.')
   await expect(page.getByTestId('save-status')).toHaveText('Unsaved changes')
-  await page.keyboard.press('Control+s')
-  await expect(page.getByTestId('save-status')).toHaveText('Saved')
+  await save(page)
   const { text } = await readFile(page, '.claude/rules/frontend.md')
   expect(text).toBe(RULES.replace('Last paragraph.', 'Last paragraph. Edited.'))
 })
@@ -131,8 +130,7 @@ test.describe("this repository's Markdown files", () => {
     for (const filePath of paths) before.set(filePath, await readFile(page, filePath))
     for (const filePath of paths) {
       await open(page, filePath)
-      await page.keyboard.press('Control+s')
-      await expect(page.getByTestId('save-status')).toHaveText('Saved')
+      await save(page)
     }
     await page.getByLabel('Filter files').fill('')
     for (const filePath of paths)
@@ -153,8 +151,7 @@ test.describe("this repository's Markdown files", () => {
       await paragraph.click()
       await page.keyboard.press('End')
       await page.keyboard.type(' EDITED')
-      await page.keyboard.press('Control+s')
-      await expect(page.getByTestId('save-status')).toHaveText('Saved')
+      await save(page)
       const before = repoFiles[filePath].split('\n')
       const after = (await readFile(page, filePath)).text.split('\n')
       let first = 0

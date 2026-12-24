@@ -4,7 +4,7 @@
 // behaviour in jsdom in document-editing/find-bar.test.tsx.
 
 import { expect, type Page, test } from '@playwright/test'
-import { activeEditor, openWorkspace, readFile, treeItem } from './helpers.ts'
+import { activeEditor, openWorkspace, readFile, treeItem, save } from './helpers.ts'
 
 const filler = Array.from({ length: 40 }, (_, i) => `Filler paragraph ${i + 1}.`)
 
@@ -41,8 +41,7 @@ test.beforeEach(async ({ page }) => {
 })
 
 async function saved(page: Page) {
-  await page.keyboard.press('Control+s')
-  await expect(page.getByTestId('save-status')).toHaveText('Saved')
+  await save(page)
   return (await readFile(page, 'notes.md')).text
 }
 

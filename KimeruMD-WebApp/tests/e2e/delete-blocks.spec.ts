@@ -4,7 +4,7 @@
 // and one blank line leave it.
 
 import { expect, type Locator, type Page, test } from '@playwright/test'
-import { activeEditor, openWorkspace, readFile, treeItem } from './helpers.ts'
+import { activeEditor, openWorkspace, readFile, treeItem, save } from './helpers.ts'
 
 const BLOCKS = {
   intro: ['Intro paragraph.'],
@@ -26,8 +26,7 @@ const codeBlock = (page: Page, index: number) =>
   page.locator('[data-active] .milkdown-code-block').nth(index)
 
 async function saved(page: Page) {
-  await page.keyboard.press('Control+s')
-  await expect(page.getByTestId('save-status')).toHaveText('Saved')
+  await save(page)
   return (await readFile(page, 'notes.md')).text
 }
 
@@ -35,6 +34,9 @@ test.beforeEach(async ({ page }) => {
   await openWorkspace(page, { 'notes.md': DOC })
   await treeItem(page, 'notes.md').click()
   await expect(activeEditor(page)).toContainText('Last paragraph.')
+  // The diagram draws late and pushes the blocks below it down. The block handle then follows to
+  // whichever block is under the pointer, so a test that had already pointed deletes the wrong one.
+  await expect(codeBlock(page, 0).locator('.preview .kimeru-mermaid-light svg')).toBeVisible()
 })
 
 test('a Mermaid block showing only its diagram is deleted by its Delete button (DR-DB-02.3)', async ({

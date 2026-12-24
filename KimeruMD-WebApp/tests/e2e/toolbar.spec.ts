@@ -4,7 +4,7 @@
 // commands are in document-editing/formatting-toolbar.test.tsx.
 
 import { expect, type Page, test } from '@playwright/test'
-import { activeEditor, openWorkspace, readFile, toolbarButton, treeItem } from './helpers.ts'
+import { activeEditor, openWorkspace, readFile, toolbarButton, treeItem, save } from './helpers.ts'
 
 const DOC = ['# Notes', '', 'Some **bold** words here.', '', 'Last paragraph.', ''].join('\n')
 const RULES = '---\npaths: []\n---\n\n# Rules\n'
@@ -16,8 +16,7 @@ const paragraph = (page: Page, text: string) =>
   page.locator('[data-active] .ProseMirror p', { hasText: text })
 
 async function saved(page: Page, path = 'notes.md') {
-  await page.keyboard.press('Control+s')
-  await expect(page.getByTestId('save-status')).toHaveText('Saved')
+  await save(page)
   return (await readFile(page, path)).text
 }
 
@@ -138,7 +137,7 @@ test.describe('with a file open', () => {
     await page.keyboard.press('Escape')
     await expect(page.getByRole('listbox')).toHaveCount(0)
     await expect(blockType(page)).toHaveText('Paragraph')
-    await page.keyboard.press('Control+s')
+    await save(page)
     expect((await readFile(page, 'notes.md')).text).toBe(DOC)
   })
 

@@ -3,7 +3,7 @@
 // round-trips are in markdown-processing/menu-commands.test.ts.
 
 import { expect, type Page, test } from '@playwright/test'
-import { activeEditor, openWorkspace, readFile, treeItem } from './helpers.ts'
+import { activeEditor, openWorkspace, readFile, treeItem, save } from './helpers.ts'
 
 const DOC = ['# Notes', '', 'Plain words here.', '', 'Last paragraph.', ''].join('\n')
 
@@ -20,8 +20,7 @@ test.beforeEach(async ({ page }) => {
 })
 
 async function saved(page: Page) {
-  await page.keyboard.press('Control+s')
-  await expect(page.getByTestId('save-status')).toHaveText('Saved')
+  await save(page)
   return (await readFile(page, 'notes.md')).text
 }
 

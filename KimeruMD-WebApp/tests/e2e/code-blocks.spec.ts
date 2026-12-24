@@ -3,7 +3,7 @@
 // button and highlighting. Each change is saved and the file compared in full.
 
 import { expect, type Page, test } from '@playwright/test'
-import { activeEditor, openWorkspace, readFile, toolbarButton, treeItem } from './helpers.ts'
+import { activeEditor, openWorkspace, readFile, toolbarButton, treeItem, save } from './helpers.ts'
 
 const META = ['```ts title="a.ts"', 'const a: number = 1', '```']
 const MAKE = ['```make', 'all:', '\techo a', 'echo b', '```']
@@ -36,8 +36,7 @@ test.beforeEach(async ({ page, context }) => {
 })
 
 async function saved(page: Page) {
-  await page.keyboard.press('Control+s')
-  await expect(page.getByTestId('save-status')).toHaveText('Saved')
+  await save(page)
   return (await readFile(page, 'notes.md')).text
 }
 

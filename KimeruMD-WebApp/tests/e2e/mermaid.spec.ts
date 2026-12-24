@@ -3,7 +3,7 @@
 // the library loaded only for files that need it. Saves are compared with the file in full.
 
 import { expect, type Page, test } from '@playwright/test'
-import { activeEditor, openWorkspace, readFile, toolbarButton, treeItem } from './helpers.ts'
+import { activeEditor, openWorkspace, readFile, toolbarButton, treeItem, save } from './helpers.ts'
 
 const FLOW = ['```mermaid', 'graph TD', '  Start --> Finish', '```']
 const BROKEN = ['```mermaid', 'graph TD', '  A -- B -->', '```']
@@ -96,7 +96,7 @@ test('the toggle shows the source; editing it redraws after a pause and saves on
   await expect(diagram(page, 0)).toBeVisible()
 
   // Toggling changes nothing in the file.
-  await page.keyboard.press('Control+s')
+  await save(page)
   expect((await readFile(page, 'diagrams.md')).text).toBe(DOC)
 
   await block(page, 0).locator('.cm-line', { hasText: 'Start --> Finish' }).click()
@@ -106,8 +106,7 @@ test('the toggle shows the source; editing it redraws after a pause and saves on
   // The previous diagram stays until the pause, then the new one is drawn.
   await expect(diagram(page, 0)).toContainText('Again')
 
-  await page.keyboard.press('Control+s')
-  await expect(page.getByTestId('save-status')).toHaveText('Saved')
+  await save(page)
   expect((await readFile(page, 'diagrams.md')).text).toBe(
     DOC.replace('  Start --> Finish\n', '  Start --> Finish\n  Finish --> Again\n'),
   )
@@ -148,8 +147,7 @@ async function endOfLastParagraph(page: Page) {
 
 /** Saves and returns the file's text. */
 async function saved(page: Page) {
-  await page.keyboard.press('Control+s')
-  await expect(page.getByTestId('save-status')).toHaveText('Saved')
+  await save(page)
   return (await readFile(page, 'diagrams.md')).text
 }
 

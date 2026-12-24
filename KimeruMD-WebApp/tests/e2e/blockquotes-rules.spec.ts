@@ -2,7 +2,7 @@
 // typing `> ` and `---`, and leaving a quote with Enter. Each change is saved and checked.
 
 import { expect, type Page, test } from '@playwright/test'
-import { activeEditor, openWorkspace, readFile, treeItem } from './helpers.ts'
+import { activeEditor, openWorkspace, readFile, treeItem, save } from './helpers.ts'
 
 const DOC = ['Intro paragraph.', '', '> Quoted.', '', '---', '', 'Last paragraph.', ''].join('\n')
 
@@ -17,8 +17,7 @@ test.beforeEach(async ({ page }) => {
 })
 
 async function saved(page: Page) {
-  await page.keyboard.press('Control+s')
-  await expect(page.getByTestId('save-status')).toHaveText('Saved')
+  await save(page)
   return (await readFile(page, 'notes.md')).text
 }
 
