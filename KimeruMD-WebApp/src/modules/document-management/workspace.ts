@@ -55,6 +55,8 @@ export interface OpenFile {
   loadId: number
   /** Not valid UTF-8: opened read-only and never saved (FR-OP-010). */
   notUtf8: boolean
+  /** Can't be edited: not valid UTF-8, or in a folder opened read-only (FR-OP-015). */
+  readOnly: boolean
   /** The cursor and scroll position to restore: set when the file is reloaded from disk. */
   viewState: EditorViewState | null
   /** The heading to scroll to once shown: a followed link's fragment (KIMP-029 DR-FL-02.1). */
@@ -125,6 +127,8 @@ export interface PendingLargeFile {
 
 export interface Workspace {
   folder: FileSystemDirectoryHandle | null
+  /** The folder is open read-only: nothing in it can be edited, created, renamed or deleted. */
+  folderReadOnly: boolean
   tree: TreeNode[]
   scanning: boolean
   /** The open tabs, in order (KIMP-040). */
@@ -183,6 +187,9 @@ export interface Workspace {
   /** Whether New file works with no folder open: it needs the browser's save dialog (HLR-CD-02). */
   canCreateSingleFile: boolean
   openFolder: () => Promise<void>
+  /** Whether the browser can open a folder read-only (KIMP-002 HLR-OP-04). */
+  canOpenReadOnlyFolder: boolean
+  openReadOnlyFolder: () => Promise<void>
   openFile: () => Promise<void>
   openUploadedFile: (file: File) => Promise<void>
   /** Opens a workspace file, or activates its tab. Permanent unless asked for the preview tab. */

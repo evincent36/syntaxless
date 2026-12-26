@@ -7,6 +7,7 @@ The terms used in the code, the UI and the docs. Each term has one meaning. Add 
 | Document | A single Markdown file being edited. It is saved as a `.md` file in UTF-8. |
 | Round-trip | Opening Markdown, editing it and saving it again. A correct round-trip changes only what the user edited. |
 | Workspace | The folder opened in Syntaxless, with its current file and save status. |
+| Read-only folder | A workspace opened through the browser's folder upload, because the browser won't open it for editing (KIMP-002 HLR-OP-04). It shows the files as they were when it was opened. |
 | Explorer | The left panel showing the workspace's files and folders as a tree. |
 | Current file | Before tabs: the one file shown in the editor. With tabs (KIMP-040) it means the active tab's file. |
 | Quick open | The `Ctrl+P` dialog that finds a workspace file by typing part of its name or path, and opens it. |

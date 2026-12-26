@@ -2,7 +2,7 @@
 // workspace when the browser needs a click to grant access again (KIMP-039 DR-SR-02.2).
 
 import { useRef } from 'react'
-import { FileText, FolderOpen } from 'lucide-react'
+import { FileText, FolderLock, FolderOpen } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useWorkspace } from './workspace'
 
@@ -11,6 +11,8 @@ export function StartScreen() {
     canOpenFolder,
     canPickFile,
     openFolder,
+    canOpenReadOnlyFolder,
+    openReadOnlyFolder,
     openFile,
     openUploadedFile,
     restoring,
@@ -53,6 +55,12 @@ export function StartScreen() {
           <FileText data-icon="inline-start" />
           Open file
         </Button>
+        {canOpenReadOnlyFolder && (
+          <Button variant="outline" onClick={() => void openReadOnlyFolder()}>
+            <FolderLock data-icon="inline-start" />
+            Open read-only folder
+          </Button>
+        )}
         <input
           ref={uploadRef}
           type="file"
@@ -70,6 +78,13 @@ export function StartScreen() {
         Folder access needs Edge or Chrome. In other browsers you can open a single file, but it
         can&rsquo;t be saved in place.
       </p>
+      {canOpenReadOnlyFolder && (
+        <p className="max-w-sm text-xs text-muted-foreground">
+          The browser won&rsquo;t open some folders for editing, such as .claude in your home
+          folder. Open those read-only. The browser calls it an upload, but the files stay on this
+          computer.
+        </p>
+      )}
     </div>
   )
 }

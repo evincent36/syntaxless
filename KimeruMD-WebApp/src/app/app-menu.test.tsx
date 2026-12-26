@@ -85,6 +85,7 @@ describe('the menus (HLR-MN-01)', () => {
         'New fileAlt+N',
         'New folderAlt+Shift+N',
         'Open folder…Ctrl+O',
+        'Open read-only folder…',
         'Open file…',
         'Quick open…Ctrl+P',
         'Close tabAlt+W',

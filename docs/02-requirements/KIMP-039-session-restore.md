@@ -35,7 +35,7 @@ This narrows the "nothing kept between sessions" rule (tech-stack.md, ADR-0005) 
   - **FR-SR-002** If permission is refused, the start screen stays as it is, and the remembered workspace is still offered next time.
 - **DR-SR-02.3** If the remembered folder or file no longer exists or can't be read, the start screen is shown with a brief notice, and the workspace is forgotten.
 - **DR-SR-02.4** A remembered tab whose file no longer exists is skipped. If none is left, the folder opens with no file selected.
-- **DR-SR-02.5** Opening another folder or file replaces the remembered workspace. A file opened by upload (browsers without the File System Access API) has no handle, so nothing is remembered.
+- **DR-SR-02.5** Opening another folder or file replaces the remembered workspace. A file opened by upload (browsers without the File System Access API) has no handle, so nothing is remembered. The same goes for a folder opened read-only (KIMP-002 HLR-OP-04).
 - **DR-SR-02.6** While Syntaxless checks for a remembered workspace on start, the start screen isn't shown, so it doesn't flash before a restore.
 
 ### HLR-SR-03: Never lose or overwrite content while restoring

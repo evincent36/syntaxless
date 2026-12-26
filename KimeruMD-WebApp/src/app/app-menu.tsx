@@ -59,6 +59,7 @@ type MenuAction =
         | 'newFile'
         | 'newFolder'
         | 'openFolder'
+        | 'openReadOnlyFolder'
         | 'openFile'
         | 'quickOpen'
         | 'close'
@@ -135,7 +136,7 @@ export function AppMenu({
   onThemeChange,
 }: AppMenuProps) {
   const workspace = useWorkspace()
-  const { file, folder, tabs } = workspace
+  const { file, folder, folderReadOnly, tabs } = workspace
   const [editor, setEditor] = useState<EditorCommandState | null>(null)
   const uploadRef = useRef<HTMLInputElement>(null)
   const chosen = useRef<MenuAction | null>(null)
@@ -162,6 +163,8 @@ export function AppMenu({
         return onExplorerRequest({ kind: 'folder' })
       case 'openFolder':
         return void workspace.openFolder()
+      case 'openReadOnlyFolder':
+        return void workspace.openReadOnlyFolder()
       case 'openFile':
         return workspace.canPickFile ? void workspace.openFile() : uploadRef.current?.click()
       case 'quickOpen':
@@ -217,8 +220,8 @@ export function AppMenu({
     perform(action)
   }
 
-  const readOnly = !!file?.notUtf8
-  const inFolder = !!(folder && file?.handle)
+  const readOnly = !!file?.readOnly
+  const inFolder = !!(folder && !folderReadOnly && file?.handle)
   const canPaste = !!editor && !readOnly && canReadClipboard()
 
   /** An item for an editor command, enabled and checked as the editor says. */
@@ -272,13 +275,19 @@ export function AppMenu({
             <>
               {app('New file', 'newFile', {
                 shortcut: 'newFile',
-                enabled: !!folder || workspace.canCreateSingleFile,
+                enabled: folder ? !folderReadOnly : workspace.canCreateSingleFile,
               })}
-              {app('New folder', 'newFolder', { shortcut: 'newFolder', enabled: !!folder })}
+              {app('New folder', 'newFolder', {
+                shortcut: 'newFolder',
+                enabled: !!folder && !folderReadOnly,
+              })}
               <MenubarSeparator />
               {app('Open folder…', 'openFolder', {
                 shortcut: 'openFolder',
                 enabled: workspace.canOpenFolder,
+              })}
+              {app('Open read-only folder…', 'openReadOnlyFolder', {
+                enabled: workspace.canOpenReadOnlyFolder,
               })}
               {app('Open file…', 'openFile')}
               {app('Quick open…', 'quickOpen', { shortcut: 'quickOpen', enabled: !!folder })}

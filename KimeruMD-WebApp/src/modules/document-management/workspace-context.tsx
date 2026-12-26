@@ -30,11 +30,13 @@ import {
   parentPath,
   pickCopyLocation,
   pickFolder,
+  pickFolderFiles,
   pickMarkdownFile,
   pickNewMarkdownFile,
   readDiskFile,
   supportsFileHandles,
   supportsFolderAccess,
+  supportsReadOnlyFolder,
   supportsSaveFilePicker,
   writeDiskFile,
 } from './file-access'
@@ -59,6 +61,7 @@ import {
   renameEntry,
   withMarkdownExtension,
 } from './manage-files'
+import { isReadOnlyHandle, readOnlyFolder } from './read-only-folder'
 import { type SavedCopy, saveFile } from './save-file'
 import { SETTLE_DELAY_MS } from './explorer'
 import { readmeOf, resolveLink } from './link-target'
@@ -401,7 +404,7 @@ export function WorkspaceProvider({ editors, children }: WorkspaceProviderProps)
       clearTimer(id)
       const tab = tabOf(id)
       // Files that can't be saved (read-only, or no file handle) never block leaving them.
-      if (!tab?.file || !tab.saved || !tab.handle || tab.file.notUtf8) return true
+      if (!tab?.file || !tab.saved || !tab.handle || tab.file.readOnly) return true
       // KIMP-026 DR-EC-03.3: nothing is written while the user hasn't chosen.
       if (tab.conflict) return !hasEdits(id)
       // The text is always compared, because the editor reports edits after a short delay.
@@ -478,6 +481,7 @@ export function WorkspaceProvider({ editors, children }: WorkspaceProviderProps)
       place: LoadPlace = {},
     ): number => {
       const { text, isUtf8 } = decodeMarkdownFile(bytes)
+      const inReadOnlyFolder = isReadOnlyHandle(target.handle)
       // The preview tab's file is about to be replaced: remember where the user left it.
       if (place.tabId === undefined) rememberPlace()
       loadIdRef.current += 1
@@ -488,12 +492,17 @@ export function WorkspaceProvider({ editors, children }: WorkspaceProviderProps)
           loadedText: text,
           loadId: loadIdRef.current,
           notUtf8: !isUtf8,
+          readOnly: !isUtf8 || inReadOnlyFolder,
           viewState: place.viewState ?? null,
           heading: place.heading ?? null,
         },
         saved: { text, lastModified },
-        status: isUtf8 && target.handle ? 'saved' : 'read-only',
-        statusDetail: target.handle ? null : 'this browser can’t save in place',
+        status: isUtf8 && target.handle && !inReadOnlyFolder ? 'saved' : 'read-only',
+        statusDetail: inReadOnlyFolder
+          ? 'the folder was opened read-only'
+          : target.handle
+            ? null
+            : 'this browser can’t save in place',
         accessNeeded: false,
         conflict: null,
       }
@@ -561,7 +570,9 @@ export function WorkspaceProvider({ editors, children }: WorkspaceProviderProps)
         if (place.tabId !== undefined && isNotFound(error)) return 'missing'
         setNotice({
           kind: 'error',
-          message: `Couldn't open ${target.path}: ${errorMessage(error)}.`,
+          message: isReadOnlyHandle(target.handle)
+            ? `Couldn't open ${target.path}: it changed since the folder was opened. Open the folder again to see it.`
+            : `Couldn't open ${target.path}: ${errorMessage(error)}.`,
         })
         return 'failed'
       }
@@ -688,6 +699,12 @@ export function WorkspaceProvider({ editors, children }: WorkspaceProviderProps)
       try {
         disk = await readDiskFile(tab.handle)
       } catch (error) {
+        // FR-OP-016: a read-only folder's files are as they were when it was opened.
+        if (isReadOnlyHandle(tab.handle)) {
+          if (stillShown())
+            updateTab(id, { statusDetail: 'changed on disk, open the folder again to see it' })
+          return
+        }
         // DR-EC-04.1: deleted or renamed by another tool. Other errors (such as lost access)
         // show up when saving.
         if (isNotFound(error) && stillShown()) {
@@ -1057,6 +1074,18 @@ export function WorkspaceProvider({ editors, children }: WorkspaceProviderProps)
     })
   }, [run, openFolderHandle])
 
+  /** KIMP-002 HLR-OP-04: opens a folder the browser won't open for editing, to read its files. */
+  const openReadOnlyFolder = useCallback(async () => {
+    const files = await pickFolderFiles()
+    if (!files) return
+    const picked = readOnlyFolder(files)
+    if (!picked) {
+      setNotice({ kind: 'info', message: 'That folder has no files to show.' })
+      return
+    }
+    await run(() => openFolderHandle(picked))
+  }, [run, openFolderHandle])
+
   /**
    * Opens files on their own (HLR-OP-03). A folder workspace is left first, closing its tabs;
    * single files already open stay in their tabs (KIMP-040 DR-TS-05.2).
@@ -1228,7 +1257,10 @@ export function WorkspaceProvider({ editors, children }: WorkspaceProviderProps)
     const root = folderRef.current
     const active = tabOf(activeIdRef.current)
     const explorer = layoutRef.current
-    if (root) {
+    if (isReadOnlyHandle(root)) {
+      // DR-SR-02.5: uploaded files can't be read again without picking the folder.
+      void forgetWorkspace()
+    } else if (root) {
       void rememberWorkspace({
         kind: 'folder',
         handle: root,
@@ -1277,7 +1309,7 @@ export function WorkspaceProvider({ editors, children }: WorkspaceProviderProps)
   const markEdited = useCallback(
     (id: number) => {
       const tab = tabOf(id)
-      if (!tab?.file || !tab.handle || tab.file.notUtf8) return
+      if (!tab?.file || !tab.handle || tab.file.readOnly) return
       clearTimer(id)
       const edited = hasEdits(id)
       // Only between saves: a save in progress, a failed save or a conflict sets the status
@@ -1409,9 +1441,11 @@ export function WorkspaceProvider({ editors, children }: WorkspaceProviderProps)
       downloadFile(tab.name, bytes)
       return
     }
+    // The browser knows nothing of a read-only folder's handles.
+    const ownHandle = isReadOnlyHandle(tab.handle) ? null : tab.handle
     let target: FileSystemFileHandle | null
     try {
-      target = await pickCopyLocation(tab.name, tab.handle)
+      target = await pickCopyLocation(tab.name, ownHandle)
     } catch (error) {
       setNotice({ kind: 'error', message: `Couldn't save a copy: ${errorMessage(error)}.` })
       return
@@ -1419,7 +1453,7 @@ export function WorkspaceProvider({ editors, children }: WorkspaceProviderProps)
     // FR-EX-004: cancelled.
     if (!target) return
     // The open file itself was chosen: that's a save, with its external-change check.
-    if (tab.handle && (await target.isSameEntry(tab.handle))) {
+    if (ownHandle && (await target.isSameEntry(ownHandle))) {
       await run(() => saveTab(tab.id, true))
       return
     }
@@ -1488,7 +1522,7 @@ export function WorkspaceProvider({ editors, children }: WorkspaceProviderProps)
     const onVisibility = () => (document.visibilityState === 'hidden' ? flush() : tick())
     const onBeforeUnload = (event: BeforeUnloadEvent) => {
       const edited = tabsRef.current.some(
-        (tab) => tab.file && !tab.file.notUtf8 && hasEdits(tab.id),
+        (tab) => tab.file && !tab.file.readOnly && hasEdits(tab.id),
       )
       if (!edited) return
       event.preventDefault()
@@ -1900,6 +1934,7 @@ export function WorkspaceProvider({ editors, children }: WorkspaceProviderProps)
   const value = useMemo<Workspace>(
     () => ({
       folder,
+      folderReadOnly: isReadOnlyHandle(folder),
       tree,
       scanning,
       tabs: tabInfos,
@@ -1932,6 +1967,8 @@ export function WorkspaceProvider({ editors, children }: WorkspaceProviderProps)
       rememberLayout,
       canOpenFolder: supportsFolderAccess(),
       openFolder,
+      canOpenReadOnlyFolder: supportsReadOnlyFolder(),
+      openReadOnlyFolder,
       canPickFile: supportsFileHandles(),
       openFile,
       openUploadedFile,
@@ -1989,6 +2026,7 @@ export function WorkspaceProvider({ editors, children }: WorkspaceProviderProps)
       explorerLayout,
       rememberLayout,
       openFolder,
+      openReadOnlyFolder,
       openFile,
       openUploadedFile,
       selectFile,

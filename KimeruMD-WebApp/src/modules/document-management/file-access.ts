@@ -77,6 +77,32 @@ export async function pickFolder(): Promise<FileSystemDirectoryHandle | null> {
   }
 }
 
+/** Whether the browser can hand over a folder's files read-only (KIMP-002 HLR-OP-04). */
+export function supportsReadOnlyFolder(): boolean {
+  return 'webkitdirectory' in HTMLInputElement.prototype
+}
+
+/**
+ * The files of a folder picked through the browser's folder upload, or null if cancelled. Nothing
+ * is uploaded: the files are only read in the page.
+ */
+export function pickFolderFiles(): Promise<File[] | null> {
+  return new Promise((resolve) => {
+    const input = document.createElement('input')
+    input.type = 'file'
+    input.webkitdirectory = true
+    input.hidden = true
+    const finish = (files: File[] | null) => {
+      input.remove()
+      resolve(files)
+    }
+    input.addEventListener('change', () => finish([...(input.files ?? [])]))
+    input.addEventListener('cancel', () => finish(null))
+    document.body.append(input)
+    input.click()
+  })
+}
+
 export async function pickMarkdownFile(): Promise<FileSystemFileHandle | null> {
   try {
     const handles = await window.showOpenFilePicker?.({

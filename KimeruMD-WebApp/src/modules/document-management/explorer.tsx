@@ -102,7 +102,8 @@ export const EXPLORER_TREE_ID = 'explorer-tree'
 
 export function Explorer({ onCollapse, request = null }: ExplorerProps) {
   const workspace = useWorkspace()
-  const { folder, tree, scanning, file, selectFile, explorerLayout, rememberLayout } = workspace
+  const { folder, folderReadOnly, tree, scanning, file, selectFile } = workspace
+  const { explorerLayout, rememberLayout } = workspace
   const [filter, setFilter] = useState('')
   // KIMP-039: the expanded folders are remembered, so they survive collapsing the explorer and a
   // restore.
@@ -211,7 +212,7 @@ export function Explorer({ onCollapse, request = null }: ExplorerProps) {
   }
 
   const startCreate = (kind: 'file' | 'folder', from: string | null = cursor) => {
-    if (!folder) return
+    if (!folder || folderReadOnly) return
     const parent = targetFolder(from)
     setFilter('')
     if (parent) setExpanded((previous) => new Set([...previous, ...ancestorPaths(parent), parent]))
@@ -222,7 +223,7 @@ export function Explorer({ onCollapse, request = null }: ExplorerProps) {
 
   const startRename = (path: string) => {
     const node = findNode(tree, path)
-    if (!node) return
+    if (!node || folderReadOnly) return
     setCursor(path)
     setEditing({ mode: 'rename', path })
     setEditValue(node.name)
@@ -231,7 +232,7 @@ export function Explorer({ onCollapse, request = null }: ExplorerProps) {
 
   const startDelete = async (path: string) => {
     const node = findNode(tree, path)
-    if (!node) return
+    if (!node || folderReadOnly) return
     setCursor(path)
     const files = node.kind === 'folder' ? await workspace.countFiles(path) : 1
     setConfirmation({ kind: 'delete', node, files })
@@ -250,7 +251,7 @@ export function Explorer({ onCollapse, request = null }: ExplorerProps) {
       setExpanded(
         (previous) => new Set([...previous, ...ancestorPaths(request.path), request.path]),
       )
-    } else if (request?.kind === 'delete') {
+    } else if (request?.kind === 'delete' && !folderReadOnly) {
       // A file: a folder would need its files counted first (startDelete).
       const node = findNode(tree, request.path)
       if (node?.kind === 'file') {
@@ -606,7 +607,15 @@ export function Explorer({ onCollapse, request = null }: ExplorerProps) {
             className="size-3.5 animate-spin text-muted-foreground"
           />
         )}
-        {folder && (
+        {folderReadOnly && (
+          <span
+            className="shrink-0 text-xs text-muted-foreground"
+            title="The files are shown as they were when the folder was opened"
+          >
+            Read-only
+          </span>
+        )}
+        {folder && !folderReadOnly && (
           <>
             <Button
               variant="ghost"
@@ -685,7 +694,7 @@ export function Explorer({ onCollapse, request = null }: ExplorerProps) {
             />
           </div>
           <ContextMenu>
-            <ContextMenuTrigger asChild>
+            <ContextMenuTrigger asChild disabled={folderReadOnly}>
               <div
                 ref={treeRef}
                 id={EXPLORER_TREE_ID}
@@ -730,7 +739,7 @@ export function Explorer({ onCollapse, request = null }: ExplorerProps) {
                         title={node.path}
                         data-path={node.path}
                         data-drop-target={target ? '' : undefined}
-                        draggable={!editing}
+                        draggable={!editing && !folderReadOnly}
                         onDragStart={(event) => onRowDragStart(event, node.path)}
                         onDragEnd={endDrag}
                         onClick={() => {

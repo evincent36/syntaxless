@@ -11,6 +11,7 @@ The main way in is to open a repository folder, which becomes the workspace, and
 | HLR-OP-01 | Open a folder as the workspace |
 | HLR-OP-02 | Load a file into the editor |
 | HLR-OP-03 | Open a single file without a folder |
+| HLR-OP-04 | Open a folder read-only |
 
 ## Detailed and functional requirements
 
@@ -40,6 +41,16 @@ The main way in is to open a repository folder, which becomes the workspace, and
   - **FR-OP-011** The picker filters on `.md` and `.markdown`.
   - **FR-OP-012** In Edge and Chrome the file can be saved back in place. In other browsers it opens read-and-download only: changes are kept through "Save a copy" (KIMP-004), and autosave is off.
 
+### HLR-OP-04: Open a folder read-only
+
+Edge and Chrome refuse to open some folders, including every dot-folder directly in the home folder (`~/.claude`, `~/.copilot`), with "can't open this folder because it contains system files". See [ADR-0009](../03-design/decisions/ADR-0009-read-only-folders.md).
+
+- **DR-OP-04.1** "Open read-only folder" is available from the File menu and the start screen, which says when to use it. Syntaxless can't offer it by itself after a refusal: the browser reports a refused folder as a cancelled picker.
+  - **FR-OP-013** It uses the browser's folder upload picker. Nothing leaves the computer. The folder becomes the workspace, with the explorer, tabs, Quick open, links, images and outline working as usual.
+  - **FR-OP-014** Only Markdown files and images are kept. Syntaxless never reads the folder's other files, such as credentials and logs.
+  - **FR-OP-015** Nothing in the folder can be edited, created, renamed, moved or deleted, and the explorer and status bar say it's read-only. "Save a copy" (KIMP-004) still works, to a folder the browser allows.
+  - **FR-OP-016** The files are as they were when the folder was opened. When an open file changes on disk, the status bar says to open the folder again. A changed file that isn't open yet can't be opened, with a message saying the same.
+
 ## Out of scope
 
 - A list of recent folders or files (no session state; see the project scope).
@@ -63,6 +74,10 @@ Tests are in `KimeruMD-WebApp/`: the component tests in `src/app/App.test.tsx` (
 | FR-OP-009 | `App.test.tsx` "warns before loading a file over 1 MB" |
 | FR-OP-010 | `App.test.tsx` "opens a file that is not valid UTF-8 read-only" |
 | FR-OP-011, FR-OP-012 | `App.test.tsx` "opens a picked file with the Markdown filter and saves it in place", "falls back to an upload". "Save a copy" in other browsers: `save-a-copy.test.tsx` "keeps the changes to an uploaded file…" (KIMP-004) |
+| DR-OP-04.1, FR-OP-013 | `read-only-folder.test.tsx` "shows only its Markdown files…", "changes nothing when the picker is cancelled"; `read-only-folder.spec.ts` (a real dot-folder through Chromium's file chooser, from the start screen and the menu). Playwright answers the picker itself, so choosing `~/.claude` in the browser's own dialog is checked manually |
+| FR-OP-014 | `read-only-folder.test.tsx` "shows only its Markdown files, and never reads the others" |
+| FR-OP-015 | `read-only-folder.test.tsx` "opens a file that can’t be edited", "offers no way to create, rename, delete or move", "saves a copy elsewhere"; `read-only-folder.test.ts` "refuse every write" |
+| FR-OP-016 | `read-only-folder.test.tsx` "says when a file has changed…"; `read-only-folder.spec.ts` |
 
 ## Open questions
 

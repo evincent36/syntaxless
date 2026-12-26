@@ -51,6 +51,7 @@ function Shell({ editors }: { editors: RefObject<Map<number, EditorHandle>> }) {
   const {
     file,
     folder,
+    folderReadOnly,
     tree,
     tabs,
     activeTabId,
@@ -130,6 +131,7 @@ function Shell({ editors }: { editors: RefObject<Map<number, EditorHandle>> }) {
   }
 
   const newItem = (kind: 'file' | 'folder') => {
+    if (folderReadOnly) return
     if (folder) requestInExplorer({ kind })
     else if (kind === 'file' && canCreateSingleFile) void newSingleFile()
   }
@@ -368,7 +370,7 @@ function Shell({ editors }: { editors: RefObject<Map<number, EditorHandle>> }) {
                         follow,
                         suggestions: () => (folder ? linkSuggestions(tree, tabFile.path) : []),
                       }}
-                      readOnly={tabFile.notUtf8}
+                      readOnly={tabFile.readOnly}
                       onChange={() => markEdited(id)}
                       images={imagesFor(tabFile.path)}
                       onCommandStateChange={(state) =>

@@ -17,6 +17,8 @@ I built it so I wouldn't have to deal with the noise of the syntax. I use it to 
 
 Use Edge or Chrome on a desktop. Opening a folder and saving in place need the File System Access API. Other browsers can only open a single file and download a copy.
 
+Edge and Chrome won't open some folders for editing, such as `.claude` in your home folder. Use **File > Open read-only folder** to read the Markdown in those. The browser calls it an upload, but the files stay on your computer.
+
 A document that links to an image on the web loads it from that site, as any Markdown preview does.
 
 ## Getting started
